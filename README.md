@@ -35,6 +35,7 @@ Podrobný popis modelu a jeho omezení: [`docs/model.md`](docs/model.md).
 
 ```
 index.html            aplikace
+nahled.html           náhled: celá aplikace v jednom souboru (písma uvnitř)
 css/pyron.css         styl HUD a tokeny
 css/fonts.css         lokální písma
 js/app.js             engine, editor 2D/3D, výsledky
@@ -49,7 +50,7 @@ docs/model.md         popis modelu a omezení
 
 ## Licence písem
 
-IBM Plex a Space Grotesk jsou pod licencí SIL Open Font License 1.1 (`assets/fonts/`).
+Inter je pod licencí SIL Open Font License 1.1 (`assets/fonts/`).
 
 ## Stav
 

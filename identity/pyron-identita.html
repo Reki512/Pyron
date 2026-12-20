@@ -7,49 +7,49 @@
 <link rel="stylesheet" href="../css/fonts.css">
 <style>
 :root{--red:#FF1928;--black:#080808;--warm:#EDEADF;--graphite:#292929;--steel:#929292;
---teal:#19E3C0;--teal2:#0E9E86;--ink:#EEF3F5;--bg:#07090B;--panel:#0F1317;--panel2:#141A1F;--line:rgba(255,255,255,.12);--muted:#8F9BA3;
---green:#61D6A1;--blue:#77B7FF;--amber:#FFC266;--crit:#FF6975;--violet:#B68CFF;--cyan:#52D6F4;--orange:#FF8A3D}
+--teal:#12B79A;--teal2:#0A7F6C;--ink:#10161A;--bg:#EEF2F1;--panel:#FFFFFF;--panel2:#F4F7F6;--line:rgba(8,8,8,.12);--muted:#58646B;
+--green:#1E9E6A;--blue:#2F7FD0;--amber:#B97A06;--crit:#D93B4A;--violet:#7B55C9;--cyan:#1A8FB0;--orange:#E0701A}
 @page{size:A4 landscape;margin:0}
 *{box-sizing:border-box}
-body{margin:0;background:#000;color:var(--ink);font:14px/1.55 "IBM Plex Sans",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-h1,h2,h3{font-family:"Space Grotesk","IBM Plex Sans",sans-serif;letter-spacing:-.03em;margin:0;font-weight:700}
+body{margin:0;background:#D9E0DE;color:var(--ink);font:14px/1.55 "Inter",system-ui,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+h1,h2,h3{font-family:"Inter",system-ui,sans-serif,"Inter",system-ui,sans-serif;letter-spacing:-.03em;margin:0;font-weight:700}
 .page{width:297mm;height:210mm;padding:11mm 16mm 16mm;background:var(--bg);position:relative;margin:0 auto 12px;page-break-after:always;break-after:page;overflow:hidden}
 .page:last-child{page-break-after:auto;break-after:auto}
-.page:before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 80% -10%,rgba(25,227,192,.10),transparent 70%);pointer-events:none}
-.mono{font-family:"IBM Plex Mono",monospace}
-.eyebrow{font:500 11px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
+.page:before{content:"";position:absolute;inset:0;background:radial-gradient(900px 420px at 80% -10%,rgba(18,183,154,.12),transparent 70%);pointer-events:none}
+.mono{font-family:"Inter",system-ui,sans-serif}
+.eyebrow{font:500 11px "Inter",system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--teal)}
 .hd{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5mm;position:relative}
 .hd h2{font-size:28px;margin-top:2px}.hd p{max-width:440px;color:var(--muted);margin:0;font-size:12px;line-height:1.45}
-.foot{position:absolute;left:16mm;right:16mm;bottom:6mm;display:flex;justify-content:space-between;font:11px "IBM Plex Mono",monospace;color:#5F6B73}
+.foot{position:absolute;left:16mm;right:16mm;bottom:6mm;display:flex;justify-content:space-between;font:11px "Inter",system-ui,sans-serif;color:#85909A}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
-.hud{background:rgba(15,19,23,.9);border:1px solid var(--line);border-radius:10px;position:relative;padding:10px 13px}
+.hud{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,22,26,.05);border-radius:10px;position:relative;padding:10px 13px}
 .hud:before,.hud:after{content:"";position:absolute;width:12px;height:12px;border-color:var(--teal)}
 .hud:before{left:-1px;top:-1px;border-left:2px solid;border-top:2px solid;border-radius:10px 0 0 0}
 .hud:after{right:-1px;bottom:-1px;border-right:2px solid;border-bottom:2px solid;border-radius:0 0 10px 0}
 .mk{display:inline-block;background:var(--ink);clip-path:polygon(0 0,74% 0,100% 26%,100% 60%,50% 60%,50% 100%,0 100%);position:relative}
 .mk:after{content:"";position:absolute;background:var(--bg);width:30%;height:25%;left:28%;top:19%;clip-path:polygon(0 0,63% 0,100% 45%,100% 100%,0 100%)}
-.mk.red{background:var(--red)}.mk.red:after{background:var(--black)}
+.mk.red{background:var(--red)}.mk.red:after{background:#fff}
 .mk.dark{background:var(--black)}.mk.dark:after{background:var(--warm)}
-.lockup{display:flex;align-items:center;font:700 1em "Space Grotesk",sans-serif;letter-spacing:-.06em}
-.tile{border-radius:10px;padding:12px;min-height:90px;display:flex;flex-direction:column;justify-content:flex-end;font:12px "IBM Plex Mono",monospace;border:1px solid var(--line)}
-.tile b{font:700 15px "Space Grotesk",sans-serif;letter-spacing:-.02em;display:block}
+.lockup{display:flex;align-items:center;font:700 1em "Inter",system-ui,sans-serif;letter-spacing:-.06em}
+.tile{border-radius:10px;padding:12px;min-height:90px;display:flex;flex-direction:column;justify-content:flex-end;font:12px "Inter",system-ui,sans-serif;border:1px solid var(--line)}
+.tile b{font:700 15px "Inter",system-ui,sans-serif;letter-spacing:-.02em;display:block}
 .sw{height:48px;border-radius:8px;margin-bottom:6px;border:1px solid var(--line)}
-.sw+div{font:11.5px/1.45 "IBM Plex Mono",monospace;color:var(--muted)}.sw+div b{color:var(--ink);font:600 13px "IBM Plex Sans";display:block}
+.sw+div{font:11.5px/1.45 "Inter",system-ui,sans-serif;color:var(--muted)}.sw+div b{color:var(--ink);font:600 13px "Inter",system-ui,sans-serif;display:block}
 .do,.dont{border-radius:10px;padding:12px 14px;border:1px solid var(--line);font-size:13px}
 .do{border-color:rgba(97,214,161,.5)}.dont{border-color:rgba(255,105,117,.5)}
-.do h3,.dont h3{font:600 12px "IBM Plex Mono";letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}.do h3{color:var(--green)}.dont h3{color:var(--crit)}
+.do h3,.dont h3{font:600 12px "Inter",system-ui,sans-serif;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}.do h3{color:var(--green)}.dont h3{color:var(--crit)}
 ul{margin:4px 0 0;padding-left:18px}li{margin:3px 0}
-table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font:500 11px "IBM Plex Mono";letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-code{font:12px "IBM Plex Mono",monospace;color:var(--teal)}
-.btn{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:7px;border:1px solid rgba(255,255,255,.2);background:#141A1F;font-weight:600;font-size:13px;margin:0 6px 6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font:500 11px "Inter",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+code{font:12px "Inter",system-ui,sans-serif;color:var(--teal)}
+.btn{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:7px;border:1px solid rgba(8,8,8,.2);background:#F4F7F6;font-weight:600;font-size:13px;margin:0 6px 6px 0}
 .btn.red{background:var(--red);border-color:var(--red);color:#080808}.btn.teal{background:var(--teal);border-color:var(--teal);color:#032A24}
 .chip{display:inline-block;padding:2px 9px;border-radius:4px;font-weight:600;font-size:12px;margin:0 6px 6px 0}
 .callout{display:inline-block;background:rgba(10,14,17,.85);border:1px solid var(--line);border-left:2px solid var(--teal);border-radius:4px;padding:5px 10px;font-size:12px;line-height:1.35}.callout b{display:block}
-.kpi{display:flex;align-items:center;gap:10px}.kpi .ic{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--teal);display:grid;place-items:center;color:var(--teal);box-shadow:0 0 14px rgba(25,227,192,.3)}.kpi small{display:block;color:var(--muted);font-size:11px;line-height:1.1}.kpi b{font:600 20px "IBM Plex Mono"}
+.kpi{display:flex;align-items:center;gap:10px}.kpi .ic{width:32px;height:32px;border-radius:50%;border:1.5px solid var(--teal);display:grid;place-items:center;color:var(--teal);box-shadow:0 0 14px rgba(25,227,192,.3)}.kpi small{display:block;color:var(--muted);font-size:11px;line-height:1.1}.kpi b{font:600 20px "Inter",system-ui,sans-serif}
 .cover h1{font-size:140px;line-height:.9;letter-spacing:-.07em}
 .note{font-size:12px;color:var(--muted)}
 section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-height:1.4}section.tight .g3+.g3,section.tight .g3+.hud{margin-top:3mm!important}section.tight .kpi b{font-size:17px}section.tight .hd{margin-bottom:3mm}
-@media screen{body{padding:12px 0;background:#000}}
+@media screen{body{padding:12px 0;background:#D9E0DE}}
 @media print{.page{margin:0}}
 </style>
 </head>
@@ -62,15 +62,15 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
     <span class="mk" style="width:150px;height:150px"></span>
     <h1>PYRON</h1>
   </div>
-  <p style="max-width:560px;font-size:20px;line-height:1.45;margin:14mm 0 0;color:#C9D3D8">Platforma pro navrhování, simulaci a ověřování požární bezpečnosti budov. Klidná, věcná, technická. Červená značí oheň, tyrkysová řídí systém.</p>
+  <p style="max-width:560px;font-size:20px;line-height:1.45;margin:14mm 0 0;color:#3B474E">Platforma pro navrhování, simulaci a ověřování požární bezpečnosti budov. Klidná, věcná, technická. Červená značí oheň, tyrkysová řídí systém.</p>
   <div style="position:absolute;left:18mm;right:18mm;bottom:16mm;display:flex;gap:6mm" class="mono">
-    <div class="hud" style="flex:1"><span class="eyebrow">Obsah</span><div style="margin-top:6px;font:12px/1.7 'IBM Plex Mono'">01 Značka · 02 Monogram · 03 Barvy · 04 Písmo · 05 HUD komponenty · 06 Datová vizualizace · 07 Tón a text · 08 Zásady a zákazy · 09 Tokeny</div></div>
+    <div class="hud" style="flex:1"><span class="eyebrow">Obsah</span><div style="margin-top:6px;font:12px/1.7 'Inter',system-ui,sans-serif">01 Značka · 02 Monogram · 03 Barvy · 04 Písmo · 05 HUD komponenty · 06 Datová vizualizace · 07 Tón a text · 08 Zásady a zákazy · 09 Tokeny</div></div>
   </div>
 </section>
 
 <!-- 2 ZNAČKA -->
 <section class="page">
-  <div class="hd"><div><div class="eyebrow">01 · Značka</div><h2>Logo a monogram</h2></div><p>Logo tvoří monogram „P“ s diagonálním zářezem a slovo PYRON v Space Grotesk Bold s těsným prostrkáním. Zářez připomíná plamen i směr úniku.</p></div>
+  <div class="hd"><div><div class="eyebrow">01 · Značka</div><h2>Logo a monogram</h2></div><p>Logo tvoří monogram „P“ s diagonálním zářezem a slovo PYRON v Inter,system-ui,sans-serifBold s těsným prostrkáním. Zářez připomíná plamen i směr úniku.</p></div>
   <div class="g3" style="grid-template-columns:1.3fr 1fr 1fr">
     <div class="hud" style="display:grid;place-items:center;min-height:50mm"><div class="lockup" style="font-size:78px"><span class="mk" style="width:.82em;height:.82em;margin-right:.18em"></span>PYRON</div></div>
     <div class="tile" style="background:var(--warm);color:#080808;align-items:flex-start;justify-content:space-between"><div class="lockup" style="font-size:44px"><span class="mk dark" style="width:.82em;height:.82em;margin-right:.18em"></span>PYRON</div><div><b>Na světlém</b>Warm White #EDEADF</div></div>
@@ -91,7 +91,7 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
 
 <!-- 3 BARVY -->
 <section class="page">
-  <div class="hd"><div><div class="eyebrow">02 · Barvy</div><h2>Paleta</h2></div><p>Značka zůstává černo-bílo-červená. Pro rozhraní typu digitální dvojče přibyla tyrkysová Pulse Teal jako systémový akcent: ovládání, výběr, aktivní stav. Červená patří jen ohni, nebezpečí a hlavní akci.</p></div>
+  <div class="hd"><div><div class="eyebrow">02 · Barvy</div><h2>Paleta</h2></div><p>Značka zůstává černo-bílo-červená. Rozhraní je světlé a klidné; tyrkysová Pulse Teal je jen jemný systémový akcent: ovládání, výběr, aktivní stav. Červená patří jen ohni, nebezpečí a hlavní akci.</p></div>
   <div class="eyebrow" style="margin-bottom:6px">Značkové barvy</div>
   <div class="g4" style="grid-template-columns:repeat(5,1fr)">
     <div><div class="sw" style="background:#FF1928"></div><div><b>Signal Red</b>#FF1928 · RGB 255 25 40<br>oheň, hlavní akce</div></div>
@@ -102,51 +102,51 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
   </div>
   <div class="eyebrow" style="margin:6mm 0 6px">Rozhraní (HUD)</div>
   <div class="g4" style="grid-template-columns:repeat(5,1fr)">
-    <div><div class="sw" style="background:#19E3C0"></div><div><b>Pulse Teal</b>#19E3C0<br>akcent systému, výběr</div></div>
-    <div><div class="sw" style="background:#0E9E86"></div><div><b>Teal Deep</b>#0E9E86<br>přechody grafů</div></div>
-    <div><div class="sw" style="background:#07090B"></div><div><b>Canvas</b>#07090B<br>pozadí aplikace</div></div>
-    <div><div class="sw" style="background:#0F1317"></div><div><b>Panel</b>#0F1317 · 86 %<br>překryv panelů</div></div>
-    <div><div class="sw" style="background:#EEF3F5"></div><div><b>Ink</b>#EEF3F5<br>text na tmavém</div></div>
+    <div><div class="sw" style="background:#12B79A"></div><div><b>Pulse Teal</b>#12B79A<br>akcent systému, výběr</div></div>
+    <div><div class="sw" style="background:#0A7F6C"></div><div><b>Teal Deep</b>#0A7F6C<br>text akcentu</div></div>
+    <div><div class="sw" style="background:#EEF2F1"></div><div><b>Canvas</b>#EEF2F1<br>pozadí aplikace</div></div>
+    <div><div class="sw" style="background:#FFFFFF"></div><div><b>Panel</b>#FFFFFF · 94 %<br>plochy panelů</div></div>
+    <div><div class="sw" style="background:#10161A"></div><div><b>Ink</b>#10161A<br>text na světlém</div></div>
   </div>
   <div class="eyebrow" style="margin:6mm 0 6px">Stavy a data</div>
   <div class="g4" style="grid-template-columns:repeat(7,1fr)">
-    <div><div class="sw" style="background:#61D6A1"></div><div><b>OK</b>#61D6A1</div></div>
-    <div><div class="sw" style="background:#77B7FF"></div><div><b>Info</b>#77B7FF</div></div>
-    <div><div class="sw" style="background:#FFC266"></div><div><b>Pozor</b>#FFC266</div></div>
-    <div><div class="sw" style="background:#FF6975"></div><div><b>Kritické</b>#FF6975</div></div>
-    <div><div class="sw" style="background:#52D6F4"></div><div><b>Dveře, čidla</b>#52D6F4</div></div>
-    <div><div class="sw" style="background:#B68CFF"></div><div><b>Hydrant</b>#B68CFF</div></div>
-    <div><div class="sw" style="background:#8B98A3"></div><div><b>Kouř</b>#8B98A3</div></div>
+    <div><div class="sw" style="background:#1E9E6A"></div><div><b>OK</b>#1E9E6A</div></div>
+    <div><div class="sw" style="background:#2F7FD0"></div><div><b>Info</b>#2F7FD0</div></div>
+    <div><div class="sw" style="background:#B97A06"></div><div><b>Pozor</b>#B97A06</div></div>
+    <div><div class="sw" style="background:#D93B4A"></div><div><b>Kritické</b>#D93B4A</div></div>
+    <div><div class="sw" style="background:#1A8FB0"></div><div><b>Dveře, čidla</b>#1A8FB0</div></div>
+    <div><div class="sw" style="background:#7B55C9"></div><div><b>Hydrant</b>#7B55C9</div></div>
+    <div><div class="sw" style="background:#6B7680"></div><div><b>Kouř</b>#6B7680</div></div>
   </div>
   <div class="g2" style="margin-top:6mm">
     <div class="do"><h3>Pravidla</h3><ul><li>Červená max. 10 % plochy obrazovky, jen oheň, riziko a hlavní tlačítko.</li><li>Teal značí „systém a výběr“, nikdy nebezpečí.</li><li>Stav nikdy jen barvou: vždy text nebo ikona (přístupnost).</li></ul></div>
-    <div class="do"><h3>Kontrast</h3><ul><li>Ink #EEF3F5 na Canvas #07090B: přes 17 : 1.</li><li>Teal #19E3C0 na Canvas: přes 11 : 1; černý text na Tealu je čitelný.</li><li>Sekundární text min. #8F9BA3 (cca 6 : 1).</li></ul></div>
+    <div class="do"><h3>Kontrast</h3><ul><li>Ink #10161A na Canvas #EEF2F1: přes 15 : 1.</li><li>Text akcentu Teal Deep #0A7F6C na Canvas: přes 4,5 : 1; Pulse Teal je jen výplň, text na něm je tmavý.</li><li>Sekundární text min. #58646B (cca 6 : 1).</li></ul></div>
   </div>
   <div class="foot"><span>PYRON · identita 1.0</span><span>02</span></div>
 </section>
 
 <!-- 4 PÍSMO -->
 <section class="page">
-  <div class="hd"><div><div class="eyebrow">03 · Písmo</div><h2>Typografie</h2></div><p>Tři rodiny, všechny pod licencí SIL OFL a s podporou češtiny. Soubory jsou součástí repozitáře (<code>assets/fonts</code>), aplikace funguje i offline.</p></div>
+  <div class="hd"><div><div class="eyebrow">03 · Písmo</div><h2>Typografie</h2></div><p>Jedna rodina Inter (SIL OFL, plná podpora češtiny); hierarchii tvoří váha, velikost a tabulkové číslice. Soubory jsou součástí repozitáře (<code>assets/fonts</code>), aplikace funguje i offline.</p></div>
   <div class="g3">
-    <div class="hud"><span class="eyebrow">Display · Space Grotesk 500 / 700</span><div style="font:700 64px/1 'Space Grotesk';letter-spacing:-.05em;margin:10px 0">Aa Řř Šš</div><div style="font:500 22px 'Space Grotesk';letter-spacing:-.02em">Evakuace bez překvapení</div><div class="note" style="margin-top:8px">Nadpisy, KPI, logo. Prostrkání −2 až −6 %.</div></div>
-    <div class="hud"><span class="eyebrow">Text · IBM Plex Sans 400 / 500 / 600 / 700</span><div style="font:600 64px/1 'IBM Plex Sans';letter-spacing:-.03em;margin:10px 0">Aa Čč Žž</div><div style="font:400 14px/1.5 'IBM Plex Sans'">Ovládací prvky, popisky, tabulky a dlouhé texty. Základní velikost 13,5–14 px, řádkování 1,5.</div></div>
-    <div class="hud"><span class="eyebrow">Čísla · IBM Plex Mono 400 / 500 / 600</span><div style="font:600 64px/1 'IBM Plex Mono';letter-spacing:-.04em;margin:10px 0">01:58</div><div style="font:400 13px/1.5 'IBM Plex Mono'">RSET 1:58 · ASET 8:06 · 154 osob<br>Časy, souřadnice, kódy, štítky panelů.</div></div>
+    <div class="hud"><span class="eyebrow">Display · Inter,system-ui,sans-serif500 / 700</span><div style="font:700 64px/1 'Inter',system-ui,sans-serif;letter-spacing:-.05em;margin:10px 0">Aa Řř Šš</div><div style="font:500 22px 'Inter',system-ui,sans-serif;letter-spacing:-.02em">Evakuace bez překvapení</div><div class="note" style="margin-top:8px">Nadpisy, KPI, logo. Prostrkání −2 až −6 %.</div></div>
+    <div class="hud"><span class="eyebrow">Text · Inter,system-ui,sans-serif400 / 500 / 600 / 700</span><div style="font:600 64px/1 'Inter',system-ui,sans-serif;letter-spacing:-.03em;margin:10px 0">Aa Čč Žž</div><div style="font:400 14px/1.5 'Inter',system-ui,sans-serif">Ovládací prvky, popisky, tabulky a dlouhé texty. Základní velikost 13,5–14 px, řádkování 1,5.</div></div>
+    <div class="hud"><span class="eyebrow">Čísla · Inter,system-ui,sans-serif400 / 500 / 600</span><div style="font:600 64px/1 'Inter',system-ui,sans-serif;letter-spacing:-.04em;margin:10px 0">01:58</div><div style="font:400 13px/1.5 'Inter',system-ui,sans-serif">RSET 1:58 · ASET 8:06 · 154 osob<br>Časy, souřadnice, kódy, štítky panelů.</div></div>
   </div>
   <table style="margin-top:7mm"><thead><tr><th>Úroveň</th><th>Písmo</th><th>Velikost / řádkování</th><th>Použití</th></tr></thead><tbody>
-    <tr><td>Display</td><td>Space Grotesk 700</td><td>34–140 px / 0,9–1,1</td><td>Titulky, přehled, výsledky</td></tr>
-    <tr><td>Nadpis panelu</td><td>IBM Plex Sans 600</td><td>12–18 px / 1,2</td><td>Panely, karty, dialogy</td></tr>
-    <tr><td>Text</td><td>IBM Plex Sans 400</td><td>13,5 px / 1,5</td><td>Popisy, vlastnosti, nápověda</td></tr>
-    <tr><td>Štítek (eyebrow)</td><td>IBM Plex Mono 500 verzálky</td><td>11 px / +10–14 % prostrkání</td><td>Kategorie, kódy, osy grafů</td></tr>
-    <tr><td>Číslo / KPI</td><td>IBM Plex Mono 600, tabulkové číslice</td><td>15–28 px</td><td>Časy, počty, souřadnice</td></tr></tbody></table>
+    <tr><td>Display</td><td>Inter,system-ui,sans-serif700</td><td>34–140 px / 0,9–1,1</td><td>Titulky, přehled, výsledky</td></tr>
+    <tr><td>Nadpis panelu</td><td>Inter,system-ui,sans-serif600</td><td>12–18 px / 1,2</td><td>Panely, karty, dialogy</td></tr>
+    <tr><td>Text</td><td>Inter,system-ui,sans-serif400</td><td>13,5 px / 1,5</td><td>Popisy, vlastnosti, nápověda</td></tr>
+    <tr><td>Štítek (eyebrow)</td><td>Inter,system-ui,sans-serif500 verzálky</td><td>11 px / +10–14 % prostrkání</td><td>Kategorie, kódy, osy grafů</td></tr>
+    <tr><td>Číslo / KPI</td><td>Inter,system-ui,sans-serif600, tabulkové číslice</td><td>15–28 px</td><td>Časy, počty, souřadnice</td></tr></tbody></table>
   <div class="foot"><span>PYRON · identita 1.0</span><span>03</span></div>
 </section>
 
 <!-- 5 HUD KOMPONENTY -->
 <section class="page tight">
-  <div class="hd"><div><div class="eyebrow">04 · Rozhraní</div><h2>HUD komponenty</h2></div><p>Vzhled digitálního dvojčete: tmavé průsvitné panely s tenkým rámem a tyrkysovými rohovými značkami, nahoře pás KPI, uprostřed scéna, dole graf. Panel je vždy rám, ne ozdoba.</p></div>
+  <div class="hd"><div><div class="eyebrow">04 · Rozhraní</div><h2>HUD komponenty</h2></div><p>Vzhled digitálního dvojčete ve světlých odstínech: bílé panely s tenkým rámem a decentními rohovými značkami, nahoře pás KPI, uprostřed scéna, dole graf. Panel je vždy rám, ne ozdoba.</p></div>
   <div class="g3">
-    <div class="hud"><span class="eyebrow">Panel s rohovými značkami</span><p class="note" style="margin:8px 0 0">1 px rám <code>rgba(255,255,255,.09)</code>, poloměr 10 px, rohy vlevo nahoře a vpravo dole 2 px Teal, délka 12 px. Podklad 86 % Panel s rozostřením 6 px.</p></div>
+    <div class="hud"><span class="eyebrow">Panel s rohovými značkami</span><p class="note" style="margin:8px 0 0">1 px rám <code>rgba(255,255,255,.09)</code>, poloměr 10 px, rohy vlevo nahoře a vpravo dole 2 px Teal, délka 12 px. Podklad bílý 94 %, jemný stín.</p></div>
     <div class="hud"><span class="eyebrow">KPI</span><div style="display:grid;gap:10px;margin-top:10px">
       <div class="kpi"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><div><small>Čas evakuace RSET</small><b>1:58</b></div></div>
       <div class="kpi"><span class="ic" style="border-color:var(--amber);color:var(--amber);box-shadow:0 0 14px rgba(255,194,102,.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 4v5c0 5-4 8-9 9-5-1-9-4-9-9V7z"/></svg></span><div><small>Rezerva (varování)</small><b>+0:40</b></div></div></div></div>
@@ -155,12 +155,12 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
   <div class="g3" style="margin-top:5mm">
     <div class="hud"><span class="eyebrow">Tlačítka</span><div style="margin-top:10px"><span class="btn red">Spustit simulaci</span><span class="btn teal">Přehrát</span><span class="btn">Importovat 3D model</span></div><p class="note" style="margin:4px 0 0">Jedna červená akce na obrazovku. Teal = aktivní krok nebo přehrávání.</p></div>
     <div class="hud"><span class="eyebrow">Stavové štítky</span><div style="margin-top:10px"><span class="chip" style="background:rgba(97,214,161,.14);color:var(--green)">Bez fronty</span><span class="chip" style="background:rgba(255,105,117,.14);color:var(--crit)">Úzké místo</span><span class="chip" style="background:rgba(255,194,102,.14);color:var(--amber)">Doplnit</span></div><p class="note" style="margin:4px 0 0">Vždy slovo, ne jen barva.</p></div>
-    <div class="hud"><span class="eyebrow">Bezpečnostní prvky (symboly)</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font:700 13px 'IBM Plex Mono'">
-      <span style="width:26px;height:26px;border-radius:50%;border:2px solid #52D6F4;color:#52D6F4;display:grid;place-items:center">K</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FFC266;color:#FFC266;display:grid;place-items:center">T</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FF3B30;color:#FF3B30;display:grid;place-items:center">H</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #77B7FF;color:#77B7FF;display:grid;place-items:center">S</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FF6975;color:#FF6975;display:grid;place-items:center">P</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #B68CFF;color:#B68CFF;display:grid;place-items:center">Y</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #EEF3F5;color:#EEF3F5;display:grid;place-items:center">N</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #9AA7B2;color:#9AA7B2;display:grid;place-items:center">O</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FF8A3D;color:#FF8A3D;display:grid;place-items:center">A</span></div>
+    <div class="hud"><span class="eyebrow">Bezpečnostní prvky (symboly)</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font:700 13px 'Inter',system-ui,sans-serif">
+      <span style="width:26px;height:26px;border-radius:50%;border:2px solid #1A8FB0;color:#1A8FB0;display:grid;place-items:center">K</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #B97A06;color:#B97A06;display:grid;place-items:center">T</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FF3B30;color:#FF3B30;display:grid;place-items:center">H</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #2F7FD0;color:#2F7FD0;display:grid;place-items:center">S</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #D93B4A;color:#D93B4A;display:grid;place-items:center">P</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #7B55C9;color:#7B55C9;display:grid;place-items:center">Y</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #EEF3F5;color:#EEF3F5;display:grid;place-items:center">N</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #9AA7B2;color:#9AA7B2;display:grid;place-items:center">O</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FF8A3D;color:#FF8A3D;display:grid;place-items:center">A</span></div>
       <p class="note" style="margin:8px 0 0">K kouřové čidlo · T tepelné · H hlásič · S sprinkler · P hasicí přístroj · Y hydrant · N nouzové osvětlení · O OTK · A siréna. Při aktivaci se kruh vyplní červeně.</p></div>
   </div>
   <div class="hud" style="margin-top:5mm"><span class="eyebrow">Rozvržení obrazovky simulace</span>
-    <div style="display:grid;grid-template-columns:36mm 1fr 44mm;grid-template-rows:9mm 24mm 11mm;gap:6px;margin-top:8px;font:11px 'IBM Plex Mono';color:var(--muted)">
+    <div style="display:grid;grid-template-columns:36mm 1fr 44mm;grid-template-rows:9mm 24mm 11mm;gap:6px;margin-top:8px;font:11px 'Inter',system-ui,sans-serif;color:var(--muted)">
       <div style="grid-column:1/4;border:1px dashed var(--teal);border-radius:6px;display:grid;place-items:center">pás KPI: osob · východy · RSET · ASET · rezerva · poplach · zakouřeno</div>
       <div style="border:1px dashed var(--line);border-radius:6px;display:grid;place-items:center;text-align:center">nástroje<br>(konstrukce, osoby, požár, prvky PBŘ)</div>
       <div style="border:1px dashed var(--teal);border-radius:6px;display:grid;place-items:center;text-align:center">scéna 2D půdorys + 3D digitální dvojče<br>s popisky ve scéně a přehrávačem</div>
@@ -171,20 +171,20 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
 
 <!-- 6 DATAVIZ -->
 <section class="page">
-  <div class="hd"><div><div class="eyebrow">05 · Data</div><h2>Datová vizualizace</h2></div><p>Grafy jsou tiché: tenké linky, jedna hlavní barva, osy v IBM Plex Mono 10 px. Mezní hodnoty (RSET, ASET) se značí svislou čarou s popiskem, ne barevnou plochou.</p></div>
+  <div class="hd"><div><div class="eyebrow">05 · Data</div><h2>Datová vizualizace</h2></div><p>Grafy jsou tiché: tenké linky, jedna hlavní barva, osy v Inter,system-ui,sans-serif10 px. Mezní hodnoty (RSET, ASET) se značí svislou čarou s popiskem, ne barevnou plochou.</p></div>
   <div class="g2">
     <div class="hud"><span class="eyebrow">Křivka evakuace (osoby / čas)</span>
-      <svg viewBox="0 0 300 120" style="width:100%;height:auto;margin-top:6px"><line x1="26" y1="100" x2="294" y2="100" stroke="#34444C"/><line x1="26" y1="8" x2="26" y2="100" stroke="#34444C"/><polygon points="26,100 90,100 130,70 170,26 210,12 294,10 294,100" fill="#19E3C0" opacity=".15"/><polyline points="26,100 90,100 130,70 170,26 210,12 294,10" fill="none" stroke="#19E3C0" stroke-width="1.6"/><line x1="210" y1="8" x2="210" y2="100" stroke="#EEF3F5" stroke-dasharray="3 3"/><text x="214" y="20" fill="#EEF3F5" font-size="9" font-family="IBM Plex Mono">RSET</text><line x1="262" y1="8" x2="262" y2="100" stroke="#FF3B30" stroke-dasharray="3 3"/><text x="226" y="34" fill="#FF6975" font-size="9" font-family="IBM Plex Mono">ASET</text></svg></div>
+      <svg viewBox="0 0 300 120" style="width:100%;height:auto;margin-top:6px"><line x1="26" y1="100" x2="294" y2="100" stroke="#C5CED2"/><line x1="26" y1="8" x2="26" y2="100" stroke="#C5CED2"/><polygon points="26,100 90,100 130,70 170,26 210,12 294,10 294,100" fill="#19E3C0" opacity=".15"/><polyline points="26,100 90,100 130,70 170,26 210,12 294,10" fill="none" stroke="#19E3C0" stroke-width="1.6"/><line x1="210" y1="8" x2="210" y2="100" stroke="#10161A" stroke-dasharray="3 3"/><text x="214" y="20" fill="#10161A" font-size="9" font-family="Inter",system-ui,sans-serif>RSET</text><line x1="262" y1="8" x2="262" y2="100" stroke="#FF3B30" stroke-dasharray="3 3"/><text x="226" y="34" fill="#D93B4A" font-size="9" font-family="Inter",system-ui,sans-serif>ASET</text></svg></div>
     <div class="hud"><span class="eyebrow">Pořadí barev řad</span><div style="display:flex;gap:8px;margin:12px 0">
-      <span style="width:44px;height:44px;border-radius:8px;background:#19E3C0"></span><span style="width:44px;height:44px;border-radius:8px;background:#77B7FF"></span><span style="width:44px;height:44px;border-radius:8px;background:#FFC266"></span><span style="width:44px;height:44px;border-radius:8px;background:#B68CFF"></span><span style="width:44px;height:44px;border-radius:8px;background:#FF8A3D"></span></div>
+      <span style="width:44px;height:44px;border-radius:8px;background:#19E3C0"></span><span style="width:44px;height:44px;border-radius:8px;background:#2F7FD0"></span><span style="width:44px;height:44px;border-radius:8px;background:#B97A06"></span><span style="width:44px;height:44px;border-radius:8px;background:#7B55C9"></span><span style="width:44px;height:44px;border-radius:8px;background:#FF8A3D"></span></div>
       <ul><li>Teal je vždy hlavní řada (osoby, systém).</li><li>Červená jen pro kouř, oheň a překročení ASET.</li><li>Víc než 5 řad nezobrazovat, agregovat.</li></ul></div>
   </div>
   <div class="g2" style="margin-top:5mm">
     <div class="hud"><span class="eyebrow">Třídy reakce na oheň místností (2D / 3D podklad)</span>
-      <div style="display:flex;gap:6px;margin:12px 0;font:600 12px 'IBM Plex Mono';color:#080808"><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#61D6A1">A1</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#8FE0B5">A2</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#B5E26A">B</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#FFE066">C</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#FFC266">D</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#FF8A3D">E</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#FF3B30">F</span></div>
+      <div style="display:flex;gap:6px;margin:12px 0;font:600 12px 'Inter',system-ui,sans-serif;color:#080808"><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#1E9E6A">A1</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#8FE0B5">A2</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#B5E26A">B</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#FFE066">C</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#B97A06">D</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#FF8A3D">E</span><span style="flex:1;padding:8px 0;text-align:center;border-radius:5px;background:#FF3B30">F</span></div>
       <p class="note" style="margin:0">Barevná stupnice od zelené (nehořlavé) po červenou. Koeficienty šíření kouře jsou parametry modelu, ne hodnoty z normy.</p></div>
     <div class="hud"><span class="eyebrow">Materiály stěn (3D)</span>
-      <div style="display:flex;gap:6px;margin:12px 0;font:600 11px 'IBM Plex Mono'"><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#7B8791;color:#080808">beton</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#A0634F;color:#080808">cihla</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#B9C2C9;color:#080808">sádrokarton</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#9C7A4E;color:#080808">dřevo</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#5F7A8C;color:#080808">ocel</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#7CC8D8;color:#080808">sklo</span></div>
+      <div style="display:flex;gap:6px;margin:12px 0;font:600 11px 'Inter',system-ui,sans-serif"><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#7B8791;color:#080808">beton</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#A0634F;color:#080808">cihla</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#B9C2C9;color:#080808">sádrokarton</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#9C7A4E;color:#080808">dřevo</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#5F7A8C;color:#080808">ocel</span><span style="flex:1;padding:8px 2px;text-align:center;border-radius:5px;background:#7CC8D8;color:#080808">sklo</span></div>
       <p class="note" style="margin:0">Materiál stěny je informativní. Požární odolnost konstrukce aplikace nepočítá.</p></div>
   </div>
   <div class="foot"><span>PYRON · identita 1.0</span><span>05</span></div>
@@ -235,19 +235,19 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
 <section class="page">
   <div class="hd"><div><div class="eyebrow">08 · Tokeny</div><h2>Design tokeny</h2></div><p>Zdroj pravdy je <code>css/pyron.css</code>. Canvas a 3D čtou proměnné <code>--p-*</code>.</p></div>
   <div class="g2">
-    <div class="hud"><span class="eyebrow">Barvy a písma</span><pre class="mono" style="margin:8px 0 0;font-size:11.5px;line-height:1.55;white-space:pre-wrap;color:#C9D3D8">--bg:#07090B;  --panel:rgba(15,19,23,.86);
---ink:#EEF3F5; --muted:#8F9BA3; --line:rgba(255,255,255,.09)
---red:#FF1928; --fire:#FF3B30; --teal:#19E3C0;
---blue:#77B7FF; --amber:#FFC266; --green:#61D6A1;
---crit:#FF6975; --violet:#B68CFF; --cyan:#52D6F4;
---disp:"Space Grotesk"; --body:"IBM Plex Sans";
---mono:"IBM Plex Mono";</pre></div>
-    <div class="hud"><span class="eyebrow">Canvas a 3D (--p-*)</span><pre class="mono" style="margin:8px 0 0;font-size:11.5px;line-height:1.55;white-space:pre-wrap;color:#C9D3D8">--p-bg:#06090B; --p-grid:#0F171C;
---p-wall:#CFE7EE; --p-door:#52D6F4;
---p-exit:#61D6A1; --p-fire:#FF3B30;
---p-sel:#19E3C0;  --p-person:#77B7FF;
---p-lim:#FFC266;  --p-smoke:#8B98A3;
---p-bg3d:#070B0E; --p-floor3:#0B1115;</pre></div>
+    <div class="hud"><span class="eyebrow">Barvy a písma</span><pre class="mono" style="margin:8px 0 0;font-size:11.5px;line-height:1.55;white-space:pre-wrap;color:#3B474E">--bg:#EEF2F1;  --panel:rgba(255,255,255,.94);
+--ink:#10161A; --muted:#58646B; --line:rgba(8,8,8,.09)
+--red:#FF1928; --fire:#E5281E; --teal:#12B79A;
+--blue:#2F7FD0; --amber:#B97A06; --green:#1E9E6A;
+--crit:#D93B4A; --violet:#7B55C9; --cyan:#1A8FB0;
+--disp:"Inter",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
+--mono:"Inter",system-ui,sans-serif;</pre></div>
+    <div class="hud"><span class="eyebrow">Canvas a 3D (--p-*)</span><pre class="mono" style="margin:8px 0 0;font-size:11.5px;line-height:1.55;white-space:pre-wrap;color:#3B474E">--p-bg:#F8FAF9; --p-grid:#E4EAE8;
+--p-wall:#2B3A42; --p-door:#1A8FB0;
+--p-exit:#1E9E6A; --p-fire:#E5281E;
+--p-sel:#0FA88D;  --p-person:#2F7FD0;
+--p-lim:#D9890B;  --p-smoke:#6B7680;
+--p-bg3d:#EEF2F1; --p-floor3:#DFE6E4;</pre></div>
   </div>
   <div class="hud" style="margin-top:5mm"><span class="eyebrow">Rozměry</span><table style="margin-top:6px"><tbody>
     <tr><td>Poloměr panelu</td><td class="mono">10 px</td><td>Poloměr tlačítka</td><td class="mono">7 px</td></tr>
