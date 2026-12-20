@@ -294,15 +294,22 @@ function movable(sl){ return sl.type==='group'?M.groups[sl.i]:sl.type==='fire'?M
 function changed(keepSim){ dirty3d=true; peopleVer++; redraw=true; if(!keepSim) S=null; updateStatus(); renderProps(); }
 function ptr(e){ var r=c2.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
 c2.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+var ptrs={}, pinch=null;
+function pcnt(){ return Object.keys(ptrs).length; }
 c2.addEventListener('pointerdown',function(e){
-  c2.setPointerCapture(e.pointerId); var p=ptr(e), w=toW(p[0],p[1]);
+  ptrs[e.pointerId]=[e.clientX,e.clientY]; try{ c2.setPointerCapture(e.pointerId); }catch(_){}
+  if(pcnt()===2){ drag=null; var k=Object.keys(ptrs), a=ptrs[k[0]], b=ptrs[k[1]], r=c2.getBoundingClientRect(), cx=(a[0]+b[0])/2-r.left, cy=(a[1]+b[1])/2-r.top; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,s:view.s,wx:(cx-view.ox)/view.s,wy:(cy-view.oy)/view.s}; return; }
+  if(pcnt()>2) return;
+  var p=ptr(e), w=toW(p[0],p[1]);
   if(e.button===1||e.button===2||spaceDown||mode!=='edit'){ drag={type:'pan',sx:e.clientX,sy:e.clientY,ox:view.ox,oy:view.oy}; return; }
-  if(tool==='select'){ sel=hit(w); dirty3d=true; renderProps(); redraw=true; var mo=sel&&movable(sel); if(mo) drag={type:'move',w:w,orig:{x:mo.x,y:mo.y}}; return; }
+  if(tool==='select'){ sel=hit(w); dirty3d=true; renderProps(); redraw=true; var mo=sel&&movable(sel); if(mo) drag={type:'move',w:w,orig:{x:mo.x,y:mo.y}}; else drag={type:'pan',sx:e.clientX,sy:e.clientY,ox:view.ox,oy:view.oy}; return; }
   if(tool==='fire'||tool==='smoke'){ M.fire={x:snap(w.x),y:snap(w.y),z:0,nx:0,ny:1,nz:0,surf:'floor',kind:tool==='smoke'?'smoke':'fire'}; sel={type:'fire'}; changed(); return; }
   if(IT[tool]){ var d0=IT[tool]; M.items.push({id:uid++,type:tool,x:snap(w.x),y:snap(w.y),z:d0.z,name:d0.n+' '+(M.items.length+1),cov:d0.cov}); sel={type:'item',i:M.items.length-1}; changed(); return; }
   var q=[snap(w.x),snap(w.y)]; drag={type:'draw',a:q,b:q.slice()};
 });
 c2.addEventListener('pointermove',function(e){
+  if(ptrs[e.pointerId]) ptrs[e.pointerId]=[e.clientX,e.clientY];
+  if(pinch&&pcnt()>=2){ var k=Object.keys(ptrs), a=ptrs[k[0]], b=ptrs[k[1]], r=c2.getBoundingClientRect(), cx=(a[0]+b[0])/2-r.left, cy=(a[1]+b[1])/2-r.top; view.s=Math.max(1.5,Math.min(150,pinch.s*(Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d))); view.ox=cx-pinch.wx*view.s; view.oy=cy-pinch.wy*view.s; redraw=true; return; }
   if(!drag) return; var p=ptr(e), w=toW(p[0],p[1]);
   if(drag.type==='pan'){ view.ox=drag.ox+e.clientX-drag.sx; view.oy=drag.oy+e.clientY-drag.sy; redraw=true; }
   else if(drag.type==='move'){ var dx=snap(w.x-drag.w.x), dy=snap(w.y-drag.w.y), o=movable(sel); o.x=drag.orig.x+dx; o.y=drag.orig.y+dy; if(sel.type==='group') genPts(o); drag.moved=true; dirty3d=true; peopleVer++; redraw=true; }
@@ -310,7 +317,10 @@ c2.addEventListener('pointermove',function(e){
     if(tool!=='group'){ var ddx=Math.abs(b[0]-a[0]), ddy=Math.abs(b[1]-a[1]); if(e.shiftKey||ddy<ddx*0.08) b[1]=a[1]; else if(ddx<ddy*0.08) b[0]=a[0]; }
     drag.b=b; redraw=true; }
 });
+function pend(e){ delete ptrs[e.pointerId]; if(pcnt()<2) pinch=null; }
+c2.addEventListener('pointercancel',function(e){ pend(e); drag=null; });
 c2.addEventListener('pointerup',function(e){
+  var wasPinch=!!pinch; pend(e); if(wasPinch) return;
   if(!drag) return; var d=drag; drag=null;
   if(d.type==='move'&&d.moved){ changed(); }
   if(d.type==='draw'){ var a=d.a,b=d.b;
@@ -630,7 +640,7 @@ async function importFile(file){
     if(M.demo){ var nm=emptyModel(); nm.name=file.name.replace(/\.[^.]+$/,''); nm.sub='importovaný 3D model'; M=nm; sel=null; }
     else { M.sub='importovaný 3D model'; }
     await init3d(); if(!V3.ok){ toast('3D engine se nepodařilo načíst (WebGL).'); return; }
-    impHolder.add(imp.wrap); applyImp(); setView(viewMode==='2d'?'split':viewMode);
+    impHolder.add(imp.wrap); applyImp(); setView(viewMode==='2d'&&!(window.matchMedia&&matchMedia('(max-width:820px)').matches)?'split':viewMode);
     toast('Model načten. Ve 2D nad podkladem nakreslete zdi, dveře a východy.',7000);
   }catch(err){ console.error(err); toast('Import se nezdařil: '+(err&&err.message?err.message:err)+'. U GLTF s externími soubory použijte GLB.',9000); }
 }
@@ -698,7 +708,7 @@ function renderResults(){
   if(S.trapped) recs.push('Počet osob bez únikové cesty: '+S.trapped+'. Zkontrolujte, zda jsou prostory propojeny dveřmi a vedou k východu.');
   if(m<60) recs.push('Rezerva mezi časem evakuace a kritickými podmínkami je pod 1:00. Zkraťte předevakuační dobu nebo zlepšete únikové cesty.');
   if(!recs.length) recs.push('Při zadaných parametrech nebyl nalezen žádný problém.');
-  el.innerHTML='<div style="display:flex;align-items:center;gap:16px"><div><h1 style="margin:0;font-size:26px;font-weight:800">'+M.name+' · výsledky simulace</h1><div style="font-size:13px;color:var(--muted);margin-top:4px">'+S.n+' osob · mřížka 0,25 m · zjednodušený model, nenahrazuje certifikovaný software</div></div><div class="grow"></div><div class="chip '+(ok?'ok':'no')+'" style="padding:8px 14px;font-size:14px;font-weight:700;border:1px solid '+(ok?'var(--green)':'var(--fire)')+'">'+(ok?'Rezerva dostatečná':'Rezerva nedostatečná')+' · '+(m<0?'−':'')+ms(Math.abs(m))+'</div><button class="btn pri" id="prBtn">Vytvořit PDF report</button></div>'+
+  el.innerHTML='<div class="rhead" style="display:flex;align-items:center;gap:16px"><div><h1 style="margin:0;font-size:26px;font-weight:800">'+M.name+' · výsledky simulace</h1><div style="font-size:13px;color:var(--muted);margin-top:4px">'+S.n+' osob · mřížka 0,25 m · zjednodušený model, nenahrazuje certifikovaný software</div></div><div class="grow"></div><div class="chip '+(ok?'ok':'no')+'" style="padding:8px 14px;font-size:14px;font-weight:700;border:1px solid '+(ok?'var(--green)':'var(--fire)')+'">'+(ok?'Rezerva dostatečná':'Rezerva nedostatečná')+' · '+(m<0?'−':'')+ms(Math.abs(m))+'</div><button class="btn pri" id="prBtn">Vytvořit PDF report</button></div>'+
    '<div class="disclaimer"><b>Orientační výpočet.</b> Zjednodušený model (mřížka 0,25 m, jednopodlažní). Výsledek nedokládá splnění požadavků předpisů a nenahrazuje odborné posouzení ani validovaný výpočetní software. Kritický čas ASET je vstup uživatele, nikoli výsledek výpočtu.</div>'+
    '<div class="kpis"><div class="card"><small>Čas evakuace (RSET)</small><b>'+ms(T)+'</b><small>poslední osoba venku</small></div><div class="card"><small>Kritické podmínky (ASET)</small><b>'+ms(p.aset)+'</b><small>zadáno ve scénáři</small></div><div class="card"><small>Bezpečnostní rezerva</small><b style="color:'+(m>=60?'var(--green)':'var(--fire)')+'">'+(m<0?'−':'+')+ms(Math.abs(m))+'</b><small>požadováno min. +1:00</small></div><div class="card"><small>Nejdelší fronta u východu</small><b style="color:var(--crit)">'+ms(S.stats[wk].maxQ)+'</b><small>'+M.exits[wk].name+'</small></div></div>'+
    '<div class="cols"><div class="box" style="flex:1.6"><div style="display:flex;justify-content:space-between"><b>Počet osob opouštějících podlaží v čase</b><span style="font-size:12px;color:var(--muted)">po 30 s</span></div><div class="chart"><div class="bars">'+bins.map(function(n){return '<i style="height:'+(n?Math.max(3,n/mx*100):1)+'%" title="'+n+' osob"></i>';}).join('')+'</div><div class="mark" style="left:'+(T/axis*100)+'%"><em>RSET '+ms(T)+'</em></div><div class="mark aset" style="left:'+Math.min(99,p.aset/axis*100)+'%"><em>ASET '+ms(p.aset)+'</em></div><div class="axis">'+[0,.25,.5,.75,1].map(function(f){return '<span>'+ms(axis*f)+'</span>';}).join('')+'</div></div></div>'+
@@ -843,6 +853,6 @@ $('topBtn').onclick=function(){ if(V3.ok) fitCamera(true); };
 $('isoBtn').onclick=function(){ if(V3.ok) fitCamera(false); };
 $('fileIn').onchange=function(){ if(this.files[0]) importFile(this.files[0]); this.value=''; };
 new ResizeObserver(function(){ resize2d(); }).observe($('pane2d'));
-setView('split'); setTool('select'); requestAnimationFrame(loop);
+setView(window.matchMedia&&matchMedia('(max-width:820px)').matches?'2d':'split'); setTool('select'); requestAnimationFrame(loop);
 window.__evak={adopt:adoptModel,save:saveProject,serialize:serializeM,dijkstra:dijkstra,Heap:Heap,get M(){return M;},runSim:runSim,buildGrid:buildGrid,setModel:function(m){M=m;}};
 })();

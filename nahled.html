@@ -196,14 +196,6 @@ body[data-mod=home] #home,body[data-mod=proj] #projects{display:block}
 .hud.kpi.warn .ic,.kpi.warn .ic{border-color:var(--amber);color:var(--amber)}
 .kpi.bad .ic{border-color:var(--crit);color:var(--crit)}
 .panel .btn.sm{align-self:flex-start}
-@media(max-width:1000px){
-  body{min-width:0;overflow:auto;height:auto}
-  .top{height:auto;flex-wrap:wrap;padding:8px 12px}.mods button{height:40px;padding:0 12px}
-  .kstrip{flex-wrap:wrap}.kpi{flex:1 1 140px}
-  .row{flex-direction:column}.side{width:auto;flex-direction:row;flex-wrap:wrap;max-height:none}.side h3{width:100%}.tool{width:auto}
-  .panel{width:auto}.stage{flex-direction:column;min-height:620px}.pane{min-height:300px}.pane+.pane{border-left:0;border-top:1px solid var(--line2)}
-  .dock{grid-template-columns:1fr;height:auto}.cols,.kpis{flex-direction:column}.pgrid .c4,.pgrid .c8,.pgrid .c6{grid-column:1/-1}
-}
 
 
 /* ============ Styl Apple: světlé plochy, velké zaoblení, matné sklo, jedna modrá ============ */
@@ -293,6 +285,68 @@ body[data-step=edit] .kstrip{display:none}
 .fld.sl input[type=number]{width:76px;text-align:right;flex:none}
 .fld.sl input.rs{flex:1 0 100%;width:100%;margin:2px 0 4px;accent-color:#0071E3;height:18px}
 #floorBar{flex:none}#floorBar button{min-width:44px}
+
+/* ================= Telefon a tablet na výšku (≤ 820 px) ================= */
+@media(max-width:820px){
+  html{-webkit-text-size-adjust:100%}
+  body{min-width:0;height:auto;min-height:100dvh;overflow-x:hidden;overflow-y:auto;padding:8px;gap:8px;font-size:14px}
+  input[type=number],input[type=text],select{font-size:16px;height:40px;border-radius:12px}
+  input[type=number]{width:84px}select{width:100%;max-width:170px}
+  input[type=checkbox]{width:22px;height:22px}
+  .btn{height:40px;font-size:14px}.btn.sm{height:36px;font-size:13px}
+  /* hlavička */
+  .top{height:auto;flex-wrap:wrap;gap:8px;padding:8px 10px;border-radius:18px}
+  .top .sep,.top .proj,.top .grow{display:none}
+  .logo{font-size:20px;flex:1}.logo .mkimg{width:22px;height:25px}
+  .top .btn.ghost{padding:0 12px;font-size:0}.top .btn.ghost:after{content:"Import 3D";font-size:13px}
+  .mods{order:5;width:100%;margin:0}.mods button{flex:1;padding:0 6px;height:36px}
+  /* KPI jako vodorovný pás */
+  .kstrip{overflow-x:auto;gap:8px;scroll-snap-type:x proximity;margin:0 -8px;padding:0 8px;scrollbar-width:none}
+  .kstrip::-webkit-scrollbar{display:none}
+  .kpi{flex:0 0 128px;padding:9px 12px;gap:8px;scroll-snap-align:start}.kpi .ic{display:none}.kpi b{font-size:20px}.kpi small{font-size:11px}
+  /* kroky + patra */
+  .steps{flex-wrap:wrap;gap:6px}.steps nav{width:100%}.steps nav button{flex:1;justify-content:center;padding:0 8px 0 6px;font-size:13px;height:36px}
+  .hint2{display:none}#floorBar{overflow-x:auto;max-width:100%}#floorBar button{min-width:48px;height:36px}
+  /* pracovní plocha pod sebou: plátno → nástroje → vlastnosti */
+  .screen.on{flex:none;display:flex}.row{flex:none;flex-direction:column;gap:8px}
+  .center{order:1;padding:6px;overflow:visible}.side{order:2}.panel{order:3}
+  .sub{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:6px;gap:8px}.sub::-webkit-scrollbar{display:none}
+  .sub>*{flex:none}#views [data-v=split]{display:none}
+  #subEdit{flex-wrap:nowrap!important}
+  .stage{flex:none;height:62dvh;min-height:340px;flex-direction:column}
+  .pane{min-height:0}.pane+.pane{border-left:0;border-top:1px solid rgba(0,0,0,.06)}
+  .hint{display:none}.tag{font-size:11px}
+  .legend{left:8px;right:8px;top:auto;bottom:8px;flex-wrap:wrap;gap:2px 10px;border-radius:14px;font-size:10.5px;padding:4px 10px}
+  #c2{touch-action:none}
+  .callout{min-width:0;padding:4px 8px;font-size:10.5px}.callout b{font-size:11px}
+  /* nástroje = posuvné „čipy“ */
+  .side{width:auto;flex-direction:row;flex-wrap:nowrap;align-items:center;overflow-x:auto;padding:8px;gap:6px;scrollbar-width:none}.side::-webkit-scrollbar{display:none}
+  .side h3{flex:none;margin:0 2px 0 8px;white-space:nowrap}
+  .side .tool{flex:none;width:auto;height:42px;padding:0 14px;background:rgba(0,0,0,.05);border-radius:980px;white-space:nowrap}
+  .side .tool.on{background:rgba(0,113,227,.14)}.side .tool kbd{display:none}.side details{display:none}
+  .panel{width:auto;overflow:visible;padding:14px}
+  .fld{margin:6px 0}.fld.sl input.rs{height:28px}
+  /* přehrávání */
+  .play{flex-wrap:wrap;gap:8px}.play .btn{min-width:96px!important;height:44px}.seg button{padding:7px 12px}
+  #scrub{order:9;flex:1 0 100%;height:32px}.time{min-width:0;margin-left:auto}
+  /* grafy pod sebou */
+  .dock{display:flex;flex-direction:column;height:auto;gap:8px}.dock .hud{height:auto}.dock svg{height:130px}
+  .status{height:auto;flex-wrap:wrap;gap:4px 12px;font-size:11px}
+  /* výsledky, přehled, projekty */
+  .res{padding:16px 14px}.pgrid .c4,.pgrid .c8,.pgrid .c6,.pgrid .c12,.pgrid .c3{grid-column:1/-1}
+  .cols,.kpis{flex-direction:column}.nums b{font-size:38px}.pg h1{font-size:30px}.isl{padding:16px}
+  .box,.isl,.res{overflow-x:auto}table{font-size:12.5px}
+  .facts2{grid-template-columns:1fr 1fr}
+  #toast{max-width:92vw;font-size:13px;bottom:16px}
+}
+@media(max-width:820px){
+  .side{order:0}.center{order:1}
+  .kstrip{margin:0;padding:0}
+  .fld.sl{margin:2px 0}.fld.sl input.rs{height:24px;margin:0 0 6px}
+  .dock{display:flex!important;flex-direction:column}
+  .play .btn{flex:1 1 40%;justify-content:center}
+}
+@media(max-width:820px){.rhead{flex-wrap:wrap}.rhead h1{font-size:22px!important}.rhead .grow{display:none}}
 </style>
 </head>
 <body data-step="edit" data-mod="sim">
@@ -4352,15 +4406,22 @@ function movable(sl){ return sl.type==='group'?M.groups[sl.i]:sl.type==='fire'?M
 function changed(keepSim){ dirty3d=true; peopleVer++; redraw=true; if(!keepSim) S=null; updateStatus(); renderProps(); }
 function ptr(e){ var r=c2.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; }
 c2.addEventListener('contextmenu',function(e){ e.preventDefault(); });
+var ptrs={}, pinch=null;
+function pcnt(){ return Object.keys(ptrs).length; }
 c2.addEventListener('pointerdown',function(e){
-  c2.setPointerCapture(e.pointerId); var p=ptr(e), w=toW(p[0],p[1]);
+  ptrs[e.pointerId]=[e.clientX,e.clientY]; try{ c2.setPointerCapture(e.pointerId); }catch(_){}
+  if(pcnt()===2){ drag=null; var k=Object.keys(ptrs), a=ptrs[k[0]], b=ptrs[k[1]], r=c2.getBoundingClientRect(), cx=(a[0]+b[0])/2-r.left, cy=(a[1]+b[1])/2-r.top; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,s:view.s,wx:(cx-view.ox)/view.s,wy:(cy-view.oy)/view.s}; return; }
+  if(pcnt()>2) return;
+  var p=ptr(e), w=toW(p[0],p[1]);
   if(e.button===1||e.button===2||spaceDown||mode!=='edit'){ drag={type:'pan',sx:e.clientX,sy:e.clientY,ox:view.ox,oy:view.oy}; return; }
-  if(tool==='select'){ sel=hit(w); dirty3d=true; renderProps(); redraw=true; var mo=sel&&movable(sel); if(mo) drag={type:'move',w:w,orig:{x:mo.x,y:mo.y}}; return; }
+  if(tool==='select'){ sel=hit(w); dirty3d=true; renderProps(); redraw=true; var mo=sel&&movable(sel); if(mo) drag={type:'move',w:w,orig:{x:mo.x,y:mo.y}}; else drag={type:'pan',sx:e.clientX,sy:e.clientY,ox:view.ox,oy:view.oy}; return; }
   if(tool==='fire'||tool==='smoke'){ M.fire={x:snap(w.x),y:snap(w.y),z:0,nx:0,ny:1,nz:0,surf:'floor',kind:tool==='smoke'?'smoke':'fire'}; sel={type:'fire'}; changed(); return; }
   if(IT[tool]){ var d0=IT[tool]; M.items.push({id:uid++,type:tool,x:snap(w.x),y:snap(w.y),z:d0.z,name:d0.n+' '+(M.items.length+1),cov:d0.cov}); sel={type:'item',i:M.items.length-1}; changed(); return; }
   var q=[snap(w.x),snap(w.y)]; drag={type:'draw',a:q,b:q.slice()};
 });
 c2.addEventListener('pointermove',function(e){
+  if(ptrs[e.pointerId]) ptrs[e.pointerId]=[e.clientX,e.clientY];
+  if(pinch&&pcnt()>=2){ var k=Object.keys(ptrs), a=ptrs[k[0]], b=ptrs[k[1]], r=c2.getBoundingClientRect(), cx=(a[0]+b[0])/2-r.left, cy=(a[1]+b[1])/2-r.top; view.s=Math.max(1.5,Math.min(150,pinch.s*(Math.hypot(a[0]-b[0],a[1]-b[1])/pinch.d))); view.ox=cx-pinch.wx*view.s; view.oy=cy-pinch.wy*view.s; redraw=true; return; }
   if(!drag) return; var p=ptr(e), w=toW(p[0],p[1]);
   if(drag.type==='pan'){ view.ox=drag.ox+e.clientX-drag.sx; view.oy=drag.oy+e.clientY-drag.sy; redraw=true; }
   else if(drag.type==='move'){ var dx=snap(w.x-drag.w.x), dy=snap(w.y-drag.w.y), o=movable(sel); o.x=drag.orig.x+dx; o.y=drag.orig.y+dy; if(sel.type==='group') genPts(o); drag.moved=true; dirty3d=true; peopleVer++; redraw=true; }
@@ -4368,7 +4429,10 @@ c2.addEventListener('pointermove',function(e){
     if(tool!=='group'){ var ddx=Math.abs(b[0]-a[0]), ddy=Math.abs(b[1]-a[1]); if(e.shiftKey||ddy<ddx*0.08) b[1]=a[1]; else if(ddx<ddy*0.08) b[0]=a[0]; }
     drag.b=b; redraw=true; }
 });
+function pend(e){ delete ptrs[e.pointerId]; if(pcnt()<2) pinch=null; }
+c2.addEventListener('pointercancel',function(e){ pend(e); drag=null; });
 c2.addEventListener('pointerup',function(e){
+  var wasPinch=!!pinch; pend(e); if(wasPinch) return;
   if(!drag) return; var d=drag; drag=null;
   if(d.type==='move'&&d.moved){ changed(); }
   if(d.type==='draw'){ var a=d.a,b=d.b;
@@ -4688,7 +4752,7 @@ async function importFile(file){
     if(M.demo){ var nm=emptyModel(); nm.name=file.name.replace(/\.[^.]+$/,''); nm.sub='importovaný 3D model'; M=nm; sel=null; }
     else { M.sub='importovaný 3D model'; }
     await init3d(); if(!V3.ok){ toast('3D engine se nepodařilo načíst (WebGL).'); return; }
-    impHolder.add(imp.wrap); applyImp(); setView(viewMode==='2d'?'split':viewMode);
+    impHolder.add(imp.wrap); applyImp(); setView(viewMode==='2d'&&!(window.matchMedia&&matchMedia('(max-width:820px)').matches)?'split':viewMode);
     toast('Model načten. Ve 2D nad podkladem nakreslete zdi, dveře a východy.',7000);
   }catch(err){ console.error(err); toast('Import se nezdařil: '+(err&&err.message?err.message:err)+'. U GLTF s externími soubory použijte GLB.',9000); }
 }
@@ -4756,7 +4820,7 @@ function renderResults(){
   if(S.trapped) recs.push('Počet osob bez únikové cesty: '+S.trapped+'. Zkontrolujte, zda jsou prostory propojeny dveřmi a vedou k východu.');
   if(m<60) recs.push('Rezerva mezi časem evakuace a kritickými podmínkami je pod 1:00. Zkraťte předevakuační dobu nebo zlepšete únikové cesty.');
   if(!recs.length) recs.push('Při zadaných parametrech nebyl nalezen žádný problém.');
-  el.innerHTML='<div style="display:flex;align-items:center;gap:16px"><div><h1 style="margin:0;font-size:26px;font-weight:800">'+M.name+' · výsledky simulace</h1><div style="font-size:13px;color:var(--muted);margin-top:4px">'+S.n+' osob · mřížka 0,25 m · zjednodušený model, nenahrazuje certifikovaný software</div></div><div class="grow"></div><div class="chip '+(ok?'ok':'no')+'" style="padding:8px 14px;font-size:14px;font-weight:700;border:1px solid '+(ok?'var(--green)':'var(--fire)')+'">'+(ok?'Rezerva dostatečná':'Rezerva nedostatečná')+' · '+(m<0?'−':'')+ms(Math.abs(m))+'</div><button class="btn pri" id="prBtn">Vytvořit PDF report</button></div>'+
+  el.innerHTML='<div class="rhead" style="display:flex;align-items:center;gap:16px"><div><h1 style="margin:0;font-size:26px;font-weight:800">'+M.name+' · výsledky simulace</h1><div style="font-size:13px;color:var(--muted);margin-top:4px">'+S.n+' osob · mřížka 0,25 m · zjednodušený model, nenahrazuje certifikovaný software</div></div><div class="grow"></div><div class="chip '+(ok?'ok':'no')+'" style="padding:8px 14px;font-size:14px;font-weight:700;border:1px solid '+(ok?'var(--green)':'var(--fire)')+'">'+(ok?'Rezerva dostatečná':'Rezerva nedostatečná')+' · '+(m<0?'−':'')+ms(Math.abs(m))+'</div><button class="btn pri" id="prBtn">Vytvořit PDF report</button></div>'+
    '<div class="disclaimer"><b>Orientační výpočet.</b> Zjednodušený model (mřížka 0,25 m, jednopodlažní). Výsledek nedokládá splnění požadavků předpisů a nenahrazuje odborné posouzení ani validovaný výpočetní software. Kritický čas ASET je vstup uživatele, nikoli výsledek výpočtu.</div>'+
    '<div class="kpis"><div class="card"><small>Čas evakuace (RSET)</small><b>'+ms(T)+'</b><small>poslední osoba venku</small></div><div class="card"><small>Kritické podmínky (ASET)</small><b>'+ms(p.aset)+'</b><small>zadáno ve scénáři</small></div><div class="card"><small>Bezpečnostní rezerva</small><b style="color:'+(m>=60?'var(--green)':'var(--fire)')+'">'+(m<0?'−':'+')+ms(Math.abs(m))+'</b><small>požadováno min. +1:00</small></div><div class="card"><small>Nejdelší fronta u východu</small><b style="color:var(--crit)">'+ms(S.stats[wk].maxQ)+'</b><small>'+M.exits[wk].name+'</small></div></div>'+
    '<div class="cols"><div class="box" style="flex:1.6"><div style="display:flex;justify-content:space-between"><b>Počet osob opouštějících podlaží v čase</b><span style="font-size:12px;color:var(--muted)">po 30 s</span></div><div class="chart"><div class="bars">'+bins.map(function(n){return '<i style="height:'+(n?Math.max(3,n/mx*100):1)+'%" title="'+n+' osob"></i>';}).join('')+'</div><div class="mark" style="left:'+(T/axis*100)+'%"><em>RSET '+ms(T)+'</em></div><div class="mark aset" style="left:'+Math.min(99,p.aset/axis*100)+'%"><em>ASET '+ms(p.aset)+'</em></div><div class="axis">'+[0,.25,.5,.75,1].map(function(f){return '<span>'+ms(axis*f)+'</span>';}).join('')+'</div></div></div>'+
@@ -4901,7 +4965,7 @@ $('topBtn').onclick=function(){ if(V3.ok) fitCamera(true); };
 $('isoBtn').onclick=function(){ if(V3.ok) fitCamera(false); };
 $('fileIn').onchange=function(){ if(this.files[0]) importFile(this.files[0]); this.value=''; };
 new ResizeObserver(function(){ resize2d(); }).observe($('pane2d'));
-setView('split'); setTool('select'); requestAnimationFrame(loop);
+setView(window.matchMedia&&matchMedia('(max-width:820px)').matches?'2d':'split'); setTool('select'); requestAnimationFrame(loop);
 window.__evak={adopt:adoptModel,save:saveProject,serialize:serializeM,dijkstra:dijkstra,Heap:Heap,get M(){return M;},runSim:runSim,buildGrid:buildGrid,setModel:function(m){M=m;}};
 })();</script>
 </body>
