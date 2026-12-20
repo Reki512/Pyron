@@ -6,7 +6,7 @@ Webová aplikace pro modelování scénářů evakuace osob v požární ochran�
 
 ## Spuštění
 
-Otevřete `index.html` v prohlížeči (Chrome, Edge, Firefox, Safari). Půdorys 2D, simulace a výsledky fungují offline. 3D zobrazení a import 3D modelu načítají Three.js 0.160 z CDN jsDelivr, takže potřebují internet.
+Otevřete `index.html` v prohlížeči (Chrome, Edge, Firefox, Safari). Půdorys 2D, simulace a výsledky fungují offline. 3D zobrazení a import 3D modelu (OBJ, GLB/GLTF, STL) fungují také offline: Three.js 0.160 (MIT) je přiložen v `assets/vendor/`. Projekty se ukládají v prohlížeči (modul Projekty) a lze je exportovat do JSON.
 
 Doporučeno spustit přes lokální server (kvůli písmům a modulům):
 
@@ -54,4 +54,7 @@ Inter je pod licencí SIL Open Font License 1.1 (`assets/fonts/`).
 
 ## Stav
 
-Hotovo a ověřeno: 2D editor, engine, výsledky, HUD (headless test v Chromiu). Neověřeno v prohlížeči s internetem: 3D zobrazení, import 3D modelu, popisky ve 3D a umístění prvků ve 3D.
+Hotovo a ověřeno: 2D editor, engine, výsledky, HUD (headless test v Chromiu). Ověřeno v headless Chromiu (swiftshader): 3D scéna, popisky, import OBJ, uložení a otevření projektu. Neověřeno: reálné soubory GLB/GLTF, skutečná GPU, mobilní zařízení.
+
+## Testy
+`tests/eng.js` (scénáře enginu) a `tests/t2.js` (celý tok v Chromiu, vyžaduje Playwright). Cesty v nich upravte podle svého prostředí.

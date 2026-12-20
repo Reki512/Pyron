@@ -8,9 +8,8 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/fonts.css">
 <link rel="stylesheet" href="css/pyron.css">
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
-<body data-mod="sim">
+<body data-step="edit" data-mod="sim">
 <header class="top hud">
   <div class="logo"><img class="mkimg" src="assets/mark.svg" alt="" width="28" height="32"><span>Pyron</span></div><div class="sep"></div>
   <div class="proj"><b id="projName">Projekt</b><span id="projSub"></span></div>
@@ -42,14 +41,14 @@
       <div class="sub">
         <div class="seg" id="views" role="group" aria-label="Zobrazení"><button data-v="2d">2D</button><button data-v="3d">3D</button><button data-v="split" class="on">2D + 3D</button></div>
         <span id="subEdit" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-          <button class="btn sm" id="fitBtn">Přizpůsobit pohled</button>
-          <button class="btn sm" id="newBtn">Prázdný půdorys</button>
-          <button class="btn sm" id="demoBtn">Ukázková budova</button>
+          <button class="btn sm" id="fitBtn">Přizpůsobit</button>
+          <button class="btn sm" id="newBtn">Nový půdorys</button>
+          <button class="btn sm" id="demoBtn">Ukázka</button>
         </span>
         <span id="subSim" style="display:none;align-items:center;gap:14px"><b>Vrstvy</b>
           <label><input type="checkbox" id="lPeople" checked>Osoby</label><label><input type="checkbox" id="lSmoke" checked>Kouř</label></span>
         <span class="grow"></span>
-        <button class="btn sm" id="topBtn">3D: shora</button><button class="btn sm" id="isoBtn">3D: perspektiva</button>
+        <button class="btn sm" id="topBtn">3D shora</button><button class="btn sm" id="isoBtn">3D perspektiva</button>
       </div>
       <div class="stage" id="stage">
         <div class="pane" id="pane2d"><canvas id="c2"></canvas><div class="tag">2D půdorys</div><div class="hint">Kolečko = zoom · pravé tlačítko / mezerník = posun · Del = smazat</div>
@@ -83,6 +82,7 @@
 <section class="modscr" id="home"></section>
 <section class="modscr" id="projects"></section>
 <div id="toast" role="status"></div>
+<script src="assets/vendor/three-bundle.min.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

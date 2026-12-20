@@ -220,8 +220,8 @@ function sx(x){ return view.ox+x*view.s; } function sy(y){ return view.oy+y*view
 function toW(px,py){ return {x:(px-view.ox)/view.s, y:(py-view.oy)/view.s}; }
 function fitView(){
   var b=contentBounds(), cw=c2.clientWidth||600, ch=c2.clientHeight||500, bw=Math.max(1,b.x1-b.x0), bh=Math.max(1,b.y1-b.y0);
-  view.s=Math.max(2,Math.min(80,Math.min((cw-90)/bw,(ch-90)/bh)));
-  view.ox=(cw-bw*view.s)/2-b.x0*view.s; view.oy=(ch-bh*view.s)/2-b.y0*view.s; redraw=true;
+  view.s=Math.max(2,Math.min(80,Math.min((cw-90)/bw,(ch-140)/bh)));
+  view.ox=(cw-bw*view.s)/2-b.x0*view.s; view.oy=(ch-bh*view.s)/2-b.y0*view.s-18; redraw=true;
 }
 function resize2d(){ var dpr=window.devicePixelRatio||1, w=c2.clientWidth, h=c2.clientHeight; if(!w||!h) return; c2.width=Math.round(w*dpr); c2.height=Math.round(h*dpr); ctx.setTransform(dpr,0,0,dpr,0,0); redraw=true; }
 function smokeCanvas(tt){
@@ -243,7 +243,7 @@ function draw2d(){
   ctx.stroke();
   if(M.under&&M.under.show){ ctx.save(); ctx.globalAlpha=M.under.alpha; try{ ctx.filter=PAL.underFilter; }catch(e){} ctx.drawImage(M.under.canvas,sx(0),sy(0),M.under.w*s,M.under.d*s); ctx.restore(); }
   M.rooms.forEach(function(r,i){ ctx.fillStyle=(RC[r.mat||'C']||RC.C).c+'1A'; ctx.fillRect(sx(r.x),sy(r.y),r.w*s,r.h*s); if(sel&&sel.type==='room'&&sel.i===i){ ctx.strokeStyle=PAL.sel; ctx.lineWidth=2; ctx.strokeRect(sx(r.x),sy(r.y),r.w*s,r.h*s); } });
-  if(M.rooms.length&&s>6){ M.rooms.forEach(function(r){ ctx.fillStyle=PAL.ink; ctx.font='700 '+Math.max(11,Math.min(14,s*0.65))+'px Inter,system-ui,sans-serif'; ctx.fillText(r.c,sx(r.x)+8,sy(r.y)+20); ctx.fillStyle=PAL.muted; ctx.font='12px Inter,system-ui,sans-serif'; ctx.fillText(r.n+' · '+(r.mat||'C'),sx(r.x)+8,sy(r.y)+36); }); }
+  if(M.rooms.length&&s>6){ M.rooms.forEach(function(r){ ctx.save(); ctx.beginPath(); ctx.rect(sx(r.x)+2,sy(r.y)+2,r.w*s-4,r.h*s-4); ctx.clip(); ctx.fillStyle=PAL.ink; ctx.font='700 '+Math.max(11,Math.min(14,s*0.65))+'px Inter,system-ui,sans-serif'; ctx.fillText(r.c,sx(r.x)+8,sy(r.y)+20); ctx.fillStyle=PAL.muted; ctx.font='12px Inter,system-ui,sans-serif'; ctx.fillText(r.n+' · '+(r.mat||'C'),sx(r.x)+8,sy(r.y)+36); ctx.restore(); }); }
   var simView=(mode!=='edit')&&S;
   if(simView&&$('lSmoke').checked){ var sc=smokeCanvas(simT); if(sc){ ctx.imageSmoothingEnabled=false; ctx.drawImage(sc,sx(S.g.x0),sy(S.g.y0),S.g.W*RES*s,S.g.H*RES*s); } }
   if(!simView){ M.groups.forEach(function(g,i){ var on=sel&&sel.type==='group'&&sel.i===i; ctx.fillStyle=on?PAL.person+'24':PAL.person+'0D'; ctx.fillRect(sx(g.x),sy(g.y),g.w*s,g.h*s); ctx.setLineDash([6,4]); ctx.strokeStyle=PAL.sel; ctx.lineWidth=on?2:1; ctx.strokeRect(sx(g.x),sy(g.y),g.w*s,g.h*s); ctx.setLineDash([]); }); }
@@ -345,8 +345,8 @@ function buildTools(){
     var b=document.createElement('button'); b.className='tool'+(d[2]===tool?' on':''); b.dataset.t=d[2];
     b.innerHTML='<i style="background:'+d[3]+'"></i><span>'+d[0]+'</span>'+(d[1]?'<kbd>'+d[1]+'</kbd>':''); b.onclick=function(){ setTool(d[2]); }; el.appendChild(b);
   });
-  var tip=document.createElement('div'); tip.style.cssText='margin-top:14px;font-size:12px;color:var(--muted);line-height:1.5';
-  tip.innerHTML='<b style="color:var(--ink)">Jak kreslit</b><br>Zeď, dveře, východ a místnost táhněte myší. Prvky PBŘ a zdroj požáru umístíte jedním kliknutím ve 2D i ve 3D. Se Shiftem kreslíte přesně vodorovně/svisle.<br><br><b style="color:var(--ink)">Co ovlivňuje výpočet</b><br>Třída hořlavosti místností, čidla, hlásiče, sprinklery, OTK a požárně odolné dveře. Hasicí přístroje, hydranty, nouzové osvětlení a sirény se jen zobrazují.';
+  var tip=document.createElement('details'); tip.style.cssText='margin-top:14px;font-size:12px;color:var(--muted);line-height:1.5';
+  tip.innerHTML='<summary style="cursor:pointer;font-weight:600;color:var(--ink)">Nápověda</summary><br>Zeď, dveře, východ a místnost táhněte myší. Prvky PBŘ a zdroj požáru umístíte jedním kliknutím ve 2D i ve 3D. Se Shiftem kreslíte přesně vodorovně/svisle.<br><br><b style="color:var(--ink)">Co ovlivňuje výpočet</b><br>Třída hořlavosti místností, čidla, hlásiče, sprinklery, OTK a požárně odolné dveře. Hasicí přístroje, hydranty, nouzové osvětlení a sirény se jen zobrazují.';
   el.appendChild(tip);
 }
 function setTool(t){ tool=t; if(typeof cancel3d==='function') cancel3d(); if(V3.ok) renderer.domElement.style.cursor=t!=='select'?'crosshair':'grab'; document.querySelectorAll('.tool').forEach(function(b){ b.classList.toggle('on',b.dataset.t===t); }); c2.style.cursor=t==='select'?'default':'crosshair'; }
@@ -430,30 +430,28 @@ function updateStatus(){
 /* ================= 3D ================= */
 var TH=null, OrbitControls, GLTFLoader, OBJLoader, STLLoader;
 var V3={ok:false,loading:false,failed:false}, imp=null;
-var scene,camera,renderer,controls,modelG,impHolder,peopleG,fxG,agentsMesh,smokeMesh,fireMesh,fireLight,peopleKey='';
+var dirLight,scene,camera,renderer,controls,modelG,impHolder,peopleG,fxG,agentsMesh,smokeMesh,fireMesh,fireLight,peopleKey='';
 async function loadThree(){
   if(TH) return;
-  TH=await import('three');
-  OrbitControls=(await import('three/addons/controls/OrbitControls.js')).OrbitControls;
-  GLTFLoader=(await import('three/addons/loaders/GLTFLoader.js')).GLTFLoader;
-  OBJLoader=(await import('three/addons/loaders/OBJLoader.js')).OBJLoader;
-  STLLoader=(await import('three/addons/loaders/STLLoader.js')).STLLoader;
+  if(!window.PyronThree) throw new Error('Knihovna Three.js není načtena (assets/vendor/three-bundle.min.js).');
+  var P=window.PyronThree; TH=P.TH; OrbitControls=P.OrbitControls; GLTFLoader=P.GLTFLoader; OBJLoader=P.OBJLoader; STLLoader=P.STLLoader;
 }
 var initP=null;
 function init3d(){ if(!initP) initP=init3dReal(); return initP; }
 async function init3dReal(){
   V3.loading=true;
   var pane=$('pane3d'), msg=document.createElement('div'); msg.className='empty'; msg.id='msg3d'; msg.textContent='Načítám 3D engine (Three.js)…'; pane.appendChild(msg);
-  try{ await loadThree(); }catch(err){ V3.failed=true; V3.loading=false; msg.textContent='3D zobrazení vyžaduje připojení k internetu (Three.js z CDN). 2D režim funguje i offline.'; return; }
+  try{ await loadThree(); }catch(err){ V3.failed=true; V3.loading=false; msg.textContent='3D zobrazení se nepodařilo spustit (WebGL není dostupné?). 2D režim funguje dál.'; return; }
   msg.remove();
   renderer=new TH.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1)); pane.appendChild(renderer.domElement);
   renderer.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%';
   scene=new TH.Scene(); scene.background=new TH.Color(PAL.bg3d);
   camera=new TH.PerspectiveCamera(50,1,0.1,5000);
   controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.maxPolarAngle=Math.PI/2-0.02;
-  scene.add(new TH.HemisphereLight('#ffffff','#9AA4B2',1.0)); var dl=new TH.DirectionalLight('#ffffff',1.6); dl.position.set(30,50,20); scene.add(dl);
+  scene.add(new TH.HemisphereLight('#ffffff','#B8C0C8',1.0)); dirLight=new TH.DirectionalLight('#fff7ec',1.7); dirLight.castShadow=true; dirLight.shadow.mapSize.set(2048,2048); var sc0=dirLight.shadow.camera; sc0.left=-45; sc0.right=45; sc0.top=45; sc0.bottom=-45; sc0.near=1; sc0.far=200; dirLight.shadow.bias=-0.0005; dirLight.position.set(30,50,20); scene.add(dirLight,dirLight.target);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.type=TH.PCFSoftShadowMap; renderer.toneMapping=TH.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
   modelG=new TH.Group(); impHolder=new TH.Group(); peopleG=new TH.Group(); fxG=new TH.Group(); scene.add(modelG,impHolder,peopleG,fxG);
-  fireMesh=new TH.Mesh(new TH.ConeGeometry(0.7,1.8,10),new TH.MeshBasicMaterial({color:'#F97316'})); fireMesh.visible=false; fireLight=new TH.PointLight('#FB923C',30,12); fireMesh.add(fireLight); fireLight.position.y=1; fxG.add(fireMesh);
+  fireMesh=new TH.Mesh(new TH.ConeGeometry(0.7,1.8,10),new TH.MeshBasicMaterial({color:'#F97316'})); var fin=new TH.Mesh(new TH.ConeGeometry(0.4,1.2,10),new TH.MeshBasicMaterial({color:'#FFD36B'})); fin.position.y=-0.2; fireMesh.add(fin); fireMesh.visible=false; fireLight=new TH.PointLight('#FB923C',30,12); fireMesh.add(fireLight); fireLight.position.y=1; fxG.add(fireMesh);
   new ResizeObserver(resize3d).observe(pane);
   raycaster=new TH.Raycaster(); ndc=new TH.Vector2(); setup3dPicking();
   V3.ok=true; V3.loading=false; resize3d(); dirty3d=true; fitCamera(false);
@@ -463,15 +461,15 @@ function resize3d(){ if(!V3.ok) return; var p=$('pane3d'), w=p.clientWidth, h=p.
 function sceneBounds(){ var b=contentBounds(); if(imp){ b.x0=Math.min(b.x0,0); b.y0=Math.min(b.y0,0); b.x1=Math.max(b.x1,imp.W); b.y1=Math.max(b.y1,imp.D); } return b; }
 function fitCamera(top){
   if(!V3.ok) return; var b=sceneBounds(), cx=(b.x0+b.x1)/2, cz=(b.y0+b.y1)/2, sz=Math.max(b.x1-b.x0,b.y1-b.y0,10), d=sz*1.25;
-  controls.target.set(cx,0,cz); if(top) camera.position.set(cx,d*1.15,cz+0.01); else camera.position.set(cx+d*0.55,d*0.8,cz+d*0.95); camera.near=0.1; camera.far=sz*20+100; camera.updateProjectionMatrix(); controls.update();
+  controls.target.set(cx,0,cz); if(dirLight){ dirLight.target.position.set(cx,0,cz); dirLight.position.set(cx+30,50,cz+20); } if(top) camera.position.set(cx,d*1.15,cz+0.01); else camera.position.set(cx+d*0.55,d*0.8,cz+d*0.95); camera.near=0.1; camera.far=sz*20+100; camera.updateProjectionMatrix(); controls.update();
 }
 function disposeG(g){ while(g.children.length){ var c=g.children.pop(); if(c.geometry) c.geometry.dispose(); if(c.material&&c.material.dispose) c.material.dispose(); if(c.children&&c.children.length) disposeG(c); } }
 function rebuild3d(){
   disposeG(modelG); var b=contentBounds(), W=b.x1-b.x0+10, D=b.y1-b.y0+10;
-  var floor=new TH.Mesh(new TH.PlaneGeometry(W,D),new TH.MeshStandardMaterial({color:PAL.floor3})); floor.rotation.x=-Math.PI/2; floor.position.set((b.x0+b.x1)/2,-0.02,(b.y0+b.y1)/2); modelG.add(floor);
+  var floor=new TH.Mesh(new TH.PlaneGeometry(W,D),new TH.MeshStandardMaterial({color:PAL.floor3})); floor.rotation.x=-Math.PI/2; floor.position.set((b.x0+b.x1)/2,-0.02,(b.y0+b.y1)/2); floor.receiveShadow=true; modelG.add(floor);
   M.rooms.forEach(function(r){ var m=new TH.Mesh(new TH.PlaneGeometry(r.w,r.h),new TH.MeshStandardMaterial({color:new TH.Color((RC[r.mat||'C']||RC.C).c).multiplyScalar(0.28)})); m.rotation.x=-Math.PI/2; m.position.set(r.x+r.w/2,0,r.y+r.h/2); modelG.add(m); });
   var wallMat=new TH.MeshStandardMaterial({color:PAL.wall3}), doorMat=new TH.MeshStandardMaterial({color:PAL.door3}), exitMat=new TH.MeshStandardMaterial({color:PAL.exit,emissive:PAL.exit,emissiveIntensity:0.5});
-  function box(s,h,y,th,mat){ var l=len(s); if(l<0.01) return; var m=new TH.Mesh(new TH.BoxGeometry(l,h,th),mat); m.position.set((s.a[0]+s.b[0])/2,y,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); modelG.add(m); }
+  function box(s,h,y,th,mat){ var l=len(s); if(l<0.01) return; var m=new TH.Mesh(new TH.BoxGeometry(l,h,th),mat); m.position.set((s.a[0]+s.b[0])/2,y,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; m.receiveShadow=true; modelG.add(m); }
   M.groups.forEach(function(g,i){ var on=sel&&sel.type==='group'&&sel.i===i; var m=new TH.Mesh(new TH.PlaneGeometry(g.w,g.h),new TH.MeshBasicMaterial({color:PAL.sel,transparent:true,opacity:on?0.4:0.2,side:TH.DoubleSide,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(g.x+g.w/2,(g.z||0)+0.03,g.y+g.h/2); m.userData.noPick=true; modelG.add(m); });
   var wmc={}; function wmat(k){ k=k||'beton'; if(!wmc[k]) wmc[k]=new TH.MeshStandardMaterial({color:WMAT[k]||WMAT.beton,transparent:k==='sklo',opacity:k==='sklo'?0.45:1}); return wmc[k]; }
   M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });
@@ -487,7 +485,7 @@ function buildPeople(list){
   if(agentsMesh){ peopleG.remove(agentsMesh); agentsMesh.geometry.dispose(); agentsMesh.material.dispose(); agentsMesh.dispose(); agentsMesh=null; }
   if(!list.length) return;
   agentsMesh=new TH.InstancedMesh(new TH.CapsuleGeometry(0.22,0.9,4,8),new TH.MeshStandardMaterial({color:'#ffffff'}),list.length);
-  var cA=new TH.Color(PAL.sel), cB=new TH.Color(PAL.lim); list.forEach(function(lim,i){ agentsMesh.setColorAt(i,lim?cB:cA); }); agentsMesh.instanceColor.needsUpdate=true; peopleG.add(agentsMesh);
+  var cA=new TH.Color(PAL.sel), cB=new TH.Color(PAL.lim); list.forEach(function(lim,i){ agentsMesh.setColorAt(i,lim?cB:cA); }); agentsMesh.instanceColor.needsUpdate=true; agentsMesh.castShadow=true; peopleG.add(agentsMesh);
 }
 function buildSmoke(){
   if(smokeMesh){ fxG.remove(smokeMesh); smokeMesh.geometry.dispose(); smokeMesh.material.dispose(); smokeMesh.dispose(); smokeMesh=null; }
@@ -501,10 +499,10 @@ function updCallouts(){
   var box=$('lab3d'); if(!box||!V3.ok) return; var list=[], w=$('pane3d').clientWidth, h=$('pane3d').clientHeight;
   if(M.fire) list.push({v:[M.fire.x,(M.fire.z||0)+2.4,M.fire.y],t:M.fire.kind==='smoke'?'Zdroj kouře':'Zdroj požáru',s:(M.fire.surf==='ceiling'?'strop':M.fire.surf==='wall'?'stěna':'podlaha')+' · z '+(M.fire.z||0).toString().replace('.',','),c:'fire'});
   M.exits.forEach(function(e){ list.push({v:[(e.a[0]+e.b[0])/2,2.9,(e.a[1]+e.b[1])/2],t:e.name,s:'šířka '+len(e).toFixed(1).replace('.',',')+' m',c:''}); });
-  M.items.forEach(function(it,i){ if(['ks','kt','sp','ot','th'].indexOf(it.type)<0||list.length>=14) return; var tt=S&&S.itemT[i]; list.push({v:[it.x,(it.z||2.7)+0.3,it.y],t:it.name,s:(S&&tt!=null&&isFinite(tt)&&mode!=='edit')?(tt<=simT?'aktivní od '+ms(tt):'aktivace '+ms(tt)):IT[it.type].n,c:(S&&mode!=='edit'&&tt!=null&&isFinite(tt)&&tt<=simT)?'fire':''}); });
+  M.items.forEach(function(it,i){ var tt=S&&S.itemT[i]; var act=S&&mode!=='edit'&&tt!=null&&isFinite(tt)&&tt<=simT, isel=sel&&sel.type==='item'&&sel.i===i; if(!(act||isel)||list.length>=10) return; list.push({v:[it.x,(it.z||2.7)+0.3,it.y],t:it.name,s:(S&&tt!=null&&isFinite(tt)&&mode!=='edit')?(tt<=simT?'aktivní od '+ms(tt):'aktivace '+ms(tt)):IT[it.type].n,c:(S&&mode!=='edit'&&tt!=null&&isFinite(tt)&&tt<=simT)?'fire':''}); });
   var key=list.map(function(l){ return l.t+'|'+l.s+'|'+l.c; }).join(';');
   if(key!==callKey){ callKey=key; box.innerHTML=''; callEls=list.map(function(l){ var d=document.createElement('div'); d.className='callout '+l.c; d.innerHTML='<b>'+esc(l.t)+'</b>'+esc(l.s); box.appendChild(d); return d; }); }
-  var v=new TH.Vector3(); list.forEach(function(l,i){ v.set(l.v[0],l.v[1],l.v[2]).project(camera); var el=callEls[i]; if(!el) return; if(v.z>1||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){ el.style.display='none'; return; } el.style.display=''; el.style.transform='translate('+Math.round((v.x+1)/2*w)+'px,calc('+Math.round((1-v.y)/2*h)+'px - 100% - 26px))'; });
+  var v=new TH.Vector3(); list.forEach(function(l,i){ v.set(l.v[0],l.v[1],l.v[2]).project(camera); var el=callEls[i]; if(!el) return; if(v.z>1||Math.abs(v.x)>1.02||Math.abs(v.y)>1.02){ el.style.display='none'; return; } el.style.display=''; var ew=el.offsetWidth||120, px=Math.max(ew/2+8,Math.min(w-ew/2-8,(v.x+1)/2*w)); el.style.transform='translate('+Math.round(px)+'px,calc('+Math.round((1-v.y)/2*h)+'px - 100% - 26px))'; });
 }
 var dummy=null, g3=null, previewMesh=null, hoverMarker=null, raycaster=null, ndc=null;
 function update3d(){
@@ -583,7 +581,7 @@ async function importFile(file){
     imp.wrap.add(obj);
     if(M.demo){ var nm=emptyModel(); nm.name=file.name.replace(/\.[^.]+$/,''); nm.sub='importovaný 3D model'; M=nm; sel=null; }
     else { M.sub='importovaný 3D model'; }
-    await init3d(); if(!V3.ok){ toast('3D engine se nepodařilo načíst. Zkontrolujte připojení k internetu.'); return; }
+    await init3d(); if(!V3.ok){ toast('3D engine se nepodařilo načíst (WebGL).'); return; }
     impHolder.add(imp.wrap); applyImp(); setView(viewMode==='2d'?'split':viewMode);
     toast('Model načten. Ve 2D nad podkladem nakreslete zdi, dveře a východy.',7000);
   }catch(err){ console.error(err); toast('Import se nezdařil: '+(err&&err.message?err.message:err)+'. U GLTF s externími soubory použijte GLB.',9000); }
@@ -603,8 +601,11 @@ function bakeUnder(){
     var r=new TH.WebGLRenderer({antialias:true,preserveDrawingBuffer:true}); r.setSize(cw,ch,false); r.setPixelRatio(1); r.localClippingEnabled=true; r.setClearColor('#ffffff',1);
     var sc=new TH.Scene(), cam=new TH.OrthographicCamera(-imp.W/2,imp.W/2,imp.D/2,-imp.D/2,0.1,imp.H*4+200);
     cam.position.set(imp.W/2,imp.H*2+100,imp.D/2); cam.up.set(0,0,-1); cam.lookAt(imp.W/2,0,imp.D/2);
-    sc.overrideMaterial=new TH.MeshNormalMaterial({side:TH.DoubleSide,clippingPlanes:[new TH.Plane(new TH.Vector3(0,-1,0),imp.cut)]});
-    var cl=imp.wrap.clone(true); cl.visible=true; sc.add(cl); r.render(sc,cam);
+    var pl=[new TH.Plane(new TH.Vector3(0,-1,0),imp.cut)];
+    var fm=new TH.MeshBasicMaterial({color:'#F2F3F5',side:TH.DoubleSide,clippingPlanes:pl,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1}), lm=new TH.LineBasicMaterial({color:'#1D1D1F',clippingPlanes:pl});
+    var cl=imp.wrap.clone(true); cl.visible=true; var ms=[]; cl.traverse(function(o){ if(o.isMesh) ms.push(o); });
+    ms.forEach(function(o){ o.material=fm; o.add(new TH.LineSegments(new TH.EdgesGeometry(o.geometry,25),lm)); });   /* světlá výplň + tmavé hrany = čitelný podklad */
+    sc.add(cl); r.render(sc,cam);
     var cv=document.createElement('canvas'); cv.width=cw; cv.height=ch; cv.getContext('2d').drawImage(r.domElement,0,0); r.dispose();
     var old=M.under; M.under={canvas:cv,w:imp.W,d:imp.D,alpha:old?old.alpha:0.7,show:old?old.show:true};
   }catch(err){ console.error(err); toast('Podklad pro 2D se nepodařilo vykreslit (WebGL).'); }
@@ -668,7 +669,7 @@ function setView(v){
 }
 function show(m){
   if(document.body.dataset.mod!=='sim') setMod('sim',true);
-  mode=m; document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.tab===m); });
+  mode=m; document.body.dataset.step=m; document.querySelectorAll('nav button').forEach(function(b){ b.classList.toggle('on',b.dataset.tab===m); });
   var work=(m!=='res'); $('work').classList.toggle('on',work); $('res').classList.toggle('on',!work);
   $('leftSide').style.display=m==='edit'?'':'none'; $('rightEdit').style.display=m==='edit'?'':'none'; $('rightSim').style.display=m==='sim'?'':'none';
   $('dock').style.display=m==='sim'?'grid':'none'; $('subEdit').style.display=m==='edit'?'flex':'none'; $('subSim').style.display=m==='sim'?'flex':'none'; $('playBar').style.display=m==='sim'?'flex':'none';
@@ -699,11 +700,32 @@ function renderHome(){
   if($('hRes')) $('hRes').onclick=function(){ mode='res'; setMod('sim'); };
   document.querySelectorAll('#home [data-go]').forEach(function(b){ b.onclick=function(){ mode=b.dataset.go; setMod('sim'); }; });
 }
+var PKEY='pyron.projects.v1';
+function pLoad(){ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}; }catch(e){ return {}; } }
+function pStore(o){ try{ localStorage.setItem(PKEY,JSON.stringify(o)); return true; }catch(e){ toast('Uložení do prohlížeče se nepodařilo (úložiště je plné nebo zakázané). Použijte export do souboru.',6000); return false; } }
+function serializeM(){ return JSON.stringify(M,function(k,v){ return k==='under'?undefined:v; }); }
+function adoptModel(raw){
+  var m=raw, e=emptyModel(); m.p=Object.assign(e.p,m.p||{}); ['walls','doors','exits','groups','rooms','items'].forEach(function(k){ if(!Array.isArray(m[k])) m[k]=[]; });
+  m.under=null; m.demo=!!m.demo; if(!m.name) m.name='Projekt'; if(m.sub==null) m.sub='';
+  var mx=0; m.groups.forEach(function(g){ mx=Math.max(mx,g.id||0); if(!g.pts) genPts(g); }); m.items.forEach(function(t){ mx=Math.max(mx,t.id||0); }); uid=mx+1;
+  if(imp){ if(V3.ok) disposeG(impHolder); imp=null; }
+  M=m; sel=null; S=null; changed(); fitView(); if(V3.ok) fitCamera(false);
+}
+function saveProject(name){ var all=pLoad(), id=(M.pid&&all[M.pid])?M.pid:('p'+Date.now()); M.pid=id; if(name) M.name=name; all[id]={id:id,name:M.name,saved:Date.now(),n:stats().n,data:serializeM()}; if(pStore(all)){ toast('Projekt „'+M.name+'“ je uložen v tomto prohlížeči.',3500); updateStatus(); return true; } return false; }
+function downloadText(fn,txt){ var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([txt],{type:'application/json'})); a.download=fn; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500); }
 function renderProj(){
-  var st=stats();
-  $('projects').innerHTML='<div class="pg"><div class="crumb">PYRON / Projekty</div><h1>Projekty</h1><p class="sub2">V tomto prototypu se pracuje s jedním otevřeným modelem. Ukládání více projektů zatím není k dispozici.</p><div class="pgrid"><section class="hud isl c12"><h3>Otevřený projekt</h3><div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center"><div><div style="font:500 30px \'Inter,system-ui,sans-serif\',sans-serif;letter-spacing:-.03em">'+M.name+'</div><div style="color:#58646B">'+M.sub+'</div></div><div class="acts"><button class="pbtn pri" id="pOpen">Otevřít v simulaci</button><button class="pbtn" id="pDemo">Ukázková budova</button><button class="pbtn" id="pNew">Nový prázdný půdorys</button></div></div>'+
-   '<div class="facts2"><div><small>Osob</small><b>'+st.n+'</b></div><div><small>Zdí / dveří / východů</small><b>'+st.w+' / '+st.d+' / '+st.ex+'</b></div><div><small>3D model</small><b>'+(imp?'importován':'bez importu')+'</b></div><div><small>ASET (vstup)</small><b>'+mm(M.p.aset)+'</b></div><div><small>Zdroj požáru</small><b>'+(M.fire?'umístěn':'neumístěn')+'</b></div><div><small>Požární výška</small><span class="todo2">doplnit</span></div><div><small>Požární úseky</small><span class="todo2">doplnit</span></div><div><small>Projektant</small><span class="todo2">doplnit</span></div></div></section></div></div>';
+  var st=stats(), all=pLoad(), ids=Object.keys(all).sort(function(a,b){ return all[b].saved-all[a].saved; });
+  var rows=ids.map(function(id){ var p=all[id], d=new Date(p.saved); return '<tr><td><b>'+esc(p.name)+'</b></td><td>'+p.n+' osob</td><td>'+d.toLocaleDateString('cs-CZ')+' '+d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'})+'</td><td style="text-align:right"><button class="btn sm" data-open="'+id+'">Otevřít</button> <button class="btn sm" data-del="'+id+'" aria-label="Smazat projekt '+esc(p.name)+'">Smazat</button></td></tr>'; }).join('');
+  $('projects').innerHTML='<div class="pg"><div class="crumb">Pyron / Projekty</div><h1>Projekty</h1><p class="sub2">Projekty se ukládají v tomto prohlížeči. Pro přenos na jiný počítač je exportujte do souboru. Importovaný 3D model se do projektu neukládá, nahrajte ho znovu.</p><div class="pgrid">'+
+   '<section class="hud isl c12"><h3>Otevřený projekt</h3><div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center"><div style="flex:1;min-width:260px"><label class="note" for="pName">Název projektu</label><input type="text" id="pName" value="'+esc(M.name)+'" style="width:100%;max-width:420px;height:40px;font-size:16px;margin-top:4px"><div class="note" style="margin-top:6px">'+esc(M.sub)+'</div></div><div class="acts"><button class="pbtn red" id="pSave">Uložit</button><button class="pbtn" id="pOpen">Otevřít v simulaci</button><button class="pbtn" id="pExp">Exportovat JSON</button><label class="pbtn" for="pImp" style="display:inline-flex;align-items:center;cursor:pointer">Importovat JSON</label><input type="file" id="pImp" accept=".json,application/json" hidden></div></div>'+
+   '<div class="facts2"><div><small>Osob</small><b>'+st.n+'</b></div><div><small>Zdí / dveří / východů</small><b>'+st.w+' / '+st.d+' / '+st.ex+'</b></div><div><small>Místností</small><b>'+M.rooms.length+'</b></div><div><small>Prvků PBŘ</small><b>'+M.items.length+'</b></div><div><small>ASET (vstup)</small><b>'+mm(M.p.aset)+'</b></div><div><small>Požární výška</small><span class="todo2">doplnit</span></div><div><small>Požární úseky</small><span class="todo2">doplnit</span></div><div><small>Projektant</small><span class="todo2">doplnit</span></div></div></section>'+
+   '<section class="hud isl c12"><h3>Uložené projekty</h3>'+(rows?'<table><thead><tr><th scope="col">Název</th><th scope="col">Osoby</th><th scope="col">Uloženo</th><th scope="col"></th></tr></thead><tbody>'+rows+'</tbody></table>':'<p class="note">Zatím nic uloženo.</p>')+'<div class="acts" style="margin-top:14px"><button class="pbtn" id="pDemo">Ukázková budova</button><button class="pbtn" id="pNew">Nový prázdný půdorys</button></div></section></div></div>';
+  $('pSave').onclick=function(){ var nm=$('pName').value.trim(); if(!nm){ toast('Zadejte název projektu.'); return; } if(saveProject(nm)) renderProj(); };
   $('pOpen').onclick=function(){ mode='edit'; setMod('sim'); };
+  $('pExp').onclick=function(){ downloadText((M.name||'projekt').replace(/[^\w\- ]+/g,'').trim().replace(/\s+/g,'-')+'.pyron.json',serializeM()); };
+  $('pImp').onchange=function(){ var f=this.files[0]; this.value=''; if(!f) return; f.text().then(function(t){ try{ var o=JSON.parse(t); if(!o||!Array.isArray(o.walls)) throw new Error('Soubor nevypadá jako projekt Pyron.'); delete o.pid; adoptModel(o); toast('Projekt „'+M.name+'“ načten ze souboru.',3500); renderProj(); }catch(err){ toast('Import se nezdařil: '+err.message,6000); } }); };
+  document.querySelectorAll('#projects [data-open]').forEach(function(b){ b.onclick=function(){ var p=pLoad()[b.dataset.open]; if(!p) return; var o=JSON.parse(p.data); o.pid=p.id; adoptModel(o); mode='edit'; setMod('sim'); }; });
+  document.querySelectorAll('#projects [data-del]').forEach(function(b){ b.onclick=function(){ var a=pLoad(); delete a[b.dataset.del]; pStore(a); renderProj(); }; });
   $('pDemo').onclick=function(){ $('demoBtn').click(); renderProj(); };
   $('pNew').onclick=function(){ $('newBtn').click(); mode='edit'; setMod('sim'); };
 }
@@ -769,5 +791,5 @@ $('isoBtn').onclick=function(){ if(V3.ok) fitCamera(false); };
 $('fileIn').onchange=function(){ if(this.files[0]) importFile(this.files[0]); this.value=''; };
 new ResizeObserver(function(){ resize2d(); }).observe($('pane2d'));
 setView('split'); setTool('select'); requestAnimationFrame(loop);
-window.__evak={dijkstra:dijkstra,Heap:Heap,get M(){return M;},runSim:runSim,buildGrid:buildGrid,setModel:function(m){M=m;}};
+window.__evak={adopt:adoptModel,save:saveProject,serialize:serializeM,dijkstra:dijkstra,Heap:Heap,get M(){return M;},runSim:runSim,buildGrid:buildGrid,setModel:function(m){M=m;}};
 })();
