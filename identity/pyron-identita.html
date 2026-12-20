@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PYRON – vizuální identita</title>
+<title>Pyron – vizuální identita</title>
 <link rel="stylesheet" href="../css/fonts.css">
 <style>
 :root{--red:#FF1928;--black:#080808;--warm:#EDEADF;--graphite:#292929;--steel:#929292;
---teal:#12B79A;--teal2:#0A7F6C;--ink:#10161A;--bg:#EEF2F1;--panel:#FFFFFF;--panel2:#F4F7F6;--line:rgba(8,8,8,.12);--muted:#58646B;
+--teal:#0071E3;--teal2:#0058B0;--ink:#1D1D1F;--bg:#F5F5F7;--panel:#FFFFFF;--panel2:#F4F7F6;--line:rgba(8,8,8,.12);--muted:#6E6E73;
 --green:#1E9E6A;--blue:#2F7FD0;--amber:#B97A06;--crit:#D93B4A;--violet:#7B55C9;--cyan:#1A8FB0;--orange:#E0701A}
 @page{size:A4 landscape;margin:0}
 *{box-sizing:border-box}
@@ -22,15 +22,14 @@ h1,h2,h3{font-family:"Inter",system-ui,sans-serif,"Inter",system-ui,sans-serif;l
 .hd h2{font-size:28px;margin-top:2px}.hd p{max-width:440px;color:var(--muted);margin:0;font-size:12px;line-height:1.45}
 .foot{position:absolute;left:16mm;right:16mm;bottom:6mm;display:flex;justify-content:space-between;font:11px "Inter",system-ui,sans-serif;color:#85909A}
 .g2{display:grid;grid-template-columns:1fr 1fr;gap:6mm}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:5mm}.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:4mm}
-.hud{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,22,26,.05);border-radius:10px;position:relative;padding:10px 13px}
-.hud:before,.hud:after{content:"";position:absolute;width:12px;height:12px;border-color:var(--teal)}
+.hud{background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(16,22,26,.05);border-radius:20px;position:relative;padding:12px 16px}
+.hud:before,.hud:after{display:none}
 .hud:before{left:-1px;top:-1px;border-left:2px solid;border-top:2px solid;border-radius:10px 0 0 0}
 .hud:after{right:-1px;bottom:-1px;border-right:2px solid;border-bottom:2px solid;border-radius:0 0 10px 0}
-.mk{display:inline-block;background:var(--ink);clip-path:polygon(0 0,74% 0,100% 26%,100% 60%,50% 60%,50% 100%,0 100%);position:relative}
-.mk:after{content:"";position:absolute;background:var(--bg);width:30%;height:25%;left:28%;top:19%;clip-path:polygon(0 0,63% 0,100% 45%,100% 100%,0 100%)}
-.mk.red{background:var(--red)}.mk.red:after{background:#fff}
-.mk.dark{background:var(--black)}.mk.dark:after{background:var(--warm)}
-.lockup{display:flex;align-items:center;font:700 1em "Inter",system-ui,sans-serif;letter-spacing:-.06em}
+.mk{display:inline-block;background:url(../assets/mark.svg) center/contain no-repeat}
+.mk:after{display:none}
+.mk.white{background-image:url(../assets/mark-white.svg)}
+.lockup{display:flex;align-items:center;font:600 1em "Inter",system-ui,sans-serif;letter-spacing:-.06em}
 .tile{border-radius:10px;padding:12px;min-height:90px;display:flex;flex-direction:column;justify-content:flex-end;font:12px "Inter",system-ui,sans-serif;border:1px solid var(--line)}
 .tile b{font:700 15px "Inter",system-ui,sans-serif;letter-spacing:-.02em;display:block}
 .sw{height:48px;border-radius:8px;margin-bottom:6px;border:1px solid var(--line)}
@@ -41,7 +40,7 @@ h1,h2,h3{font-family:"Inter",system-ui,sans-serif,"Inter",system-ui,sans-serif;l
 ul{margin:4px 0 0;padding-left:18px}li{margin:3px 0}
 table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font:500 11px "Inter",system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 8px;border-bottom:1px solid var(--line)}td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 code{font:12px "Inter",system-ui,sans-serif;color:var(--teal)}
-.btn{display:inline-flex;align-items:center;height:34px;padding:0 14px;border-radius:7px;border:1px solid rgba(8,8,8,.2);background:#F4F7F6;font-weight:600;font-size:13px;margin:0 6px 6px 0}
+.btn{display:inline-flex;align-items:center;height:34px;padding:0 16px;border-radius:980px;border:0;background:rgba(0,0,0,.06);font-weight:600;font-size:13px;margin:0 6px 6px 0}
 .btn.red{background:var(--red);border-color:var(--red);color:#080808}.btn.teal{background:var(--teal);border-color:var(--teal);color:#032A24}
 .chip{display:inline-block;padding:2px 9px;border-radius:4px;font-weight:600;font-size:12px;margin:0 6px 6px 0}
 .callout{display:inline-block;background:rgba(10,14,17,.85);border:1px solid var(--line);border-left:2px solid var(--teal);border-radius:4px;padding:5px 10px;font-size:12px;line-height:1.35}.callout b{display:block}
@@ -60,7 +59,7 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
   <div class="hd" style="margin-bottom:0"><div class="eyebrow">Vizuální identita · verze 1.0 · prosinec 2026</div><div class="eyebrow">PYRON Design · Simulate · Protect · Intelligence · Connect</div></div>
   <div style="display:flex;align-items:center;gap:36px;margin-top:30mm">
     <span class="mk" style="width:150px;height:150px"></span>
-    <h1>PYRON</h1>
+    <h1>Pyron</h1>
   </div>
   <p style="max-width:560px;font-size:20px;line-height:1.45;margin:14mm 0 0;color:#3B474E">Platforma pro navrhování, simulaci a ověřování požární bezpečnosti budov. Klidná, věcná, technická. Červená značí oheň, tyrkysová řídí systém.</p>
   <div style="position:absolute;left:18mm;right:18mm;bottom:16mm;display:flex;gap:6mm" class="mono">
@@ -70,20 +69,20 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
 
 <!-- 2 ZNAČKA -->
 <section class="page">
-  <div class="hd"><div><div class="eyebrow">01 · Značka</div><h2>Logo a monogram</h2></div><p>Logo tvoří monogram „P“ s diagonálním zářezem a slovo PYRON v Inter,system-ui,sans-serifBold s těsným prostrkáním. Zářez připomíná plamen i směr úniku.</p></div>
+  <div class="hd"><div><div class="eyebrow">01 · Značka</div><h2>Logo a plamen</h2></div><p>Logo tvoří ilustrovaný plamen ve dvou vrstvách (červená a žlutooranžová) a slovo Pyron v písmu Inter Semibold s těsným prostrkáním. Plamen je jediný barevný prvek značky.</p></div>
   <div class="g3" style="grid-template-columns:1.3fr 1fr 1fr">
-    <div class="hud" style="display:grid;place-items:center;min-height:50mm"><div class="lockup" style="font-size:78px"><span class="mk" style="width:.82em;height:.82em;margin-right:.18em"></span>PYRON</div></div>
-    <div class="tile" style="background:var(--warm);color:#080808;align-items:flex-start;justify-content:space-between"><div class="lockup" style="font-size:44px"><span class="mk dark" style="width:.82em;height:.82em;margin-right:.18em"></span>PYRON</div><div><b>Na světlém</b>Warm White #EDEADF</div></div>
-    <div class="tile" style="background:var(--red);color:#080808;align-items:flex-start;justify-content:space-between"><div class="lockup" style="font-size:44px;color:#080808"><span class="mk dark" style="width:.82em;height:.82em;margin-right:.18em"></span>PYRON</div><div><b>Na Signal Red</b>Černé logo, bez efektů</div></div>
+    <div class="hud" style="display:grid;place-items:center;min-height:50mm"><div class="lockup" style="font-size:78px"><span class="mk" style="width:.8em;height:1em;margin-right:.12em"></span>Pyron</div></div>
+    <div class="tile" style="background:var(--warm);color:#080808;align-items:flex-start;justify-content:space-between"><div class="lockup" style="font-size:44px"><span class="mk dark" style="width:.8em;height:1em;margin-right:.12em"></span>Pyron</div><div><b>Na světlém</b>Warm White #EDEADF</div></div>
+    <div class="tile" style="background:var(--red);color:#080808;align-items:flex-start;justify-content:space-between"><div class="lockup" style="font-size:44px;color:#080808"><span class="mk white" style="width:.8em;height:1em;margin-right:.12em"></span>Pyron</div><div><b>Na Signal Red</b>Jednobarevná bílá verze</div></div>
   </div>
   <div class="g4" style="margin-top:6mm">
-    <div class="hud"><span class="eyebrow">Monogram</span><div style="display:grid;place-items:center;height:30mm"><span class="mk" style="width:22mm;height:22mm"></span></div><div class="note">Konstrukce: čtverec, zkosení 26 % shora vpravo, výřez 50 × 40 %, vnitřní zářez 30 × 25 %.</div></div>
-    <div class="hud"><span class="eyebrow">Ochranná zóna</span><div style="display:grid;place-items:center;height:30mm"><div style="border:1px dashed var(--teal);padding:8px"><div class="lockup" style="font-size:24px"><span class="mk" style="width:.82em;height:.82em;margin-right:.18em"></span>PYRON</div></div></div><div class="note">Volný prostor kolem loga min. výška písmene „P“.</div></div>
-    <div class="hud"><span class="eyebrow">Minimální velikost</span><div style="display:flex;gap:12px;align-items:center;height:30mm"><span class="mk" style="width:16px;height:16px"></span><div class="lockup" style="font-size:16px"><span class="mk" style="width:.82em;height:.82em;margin-right:.18em"></span>PYRON</div></div><div class="note">Monogram 16 px, logo s textem 80 px / 20 mm na šířku.</div></div>
+    <div class="hud"><span class="eyebrow">Plamen</span><div style="display:grid;place-items:center;height:30mm"><span class="mk" style="width:19mm;height:22mm"></span></div><div class="note">Dvě vrstvy: vnější plamen s přechodem červená → karmínová, vnitřní s přechodem žlutá → oranžová.</div></div>
+    <div class="hud"><span class="eyebrow">Ochranná zóna</span><div style="display:grid;place-items:center;height:30mm"><div style="border:1px dashed var(--teal);padding:8px"><div class="lockup" style="font-size:24px"><span class="mk" style="width:.8em;height:1em;margin-right:.12em"></span>Pyron</div></div></div><div class="note">Volný prostor kolem loga min. výška plamene.</div></div>
+    <div class="hud"><span class="eyebrow">Minimální velikost</span><div style="display:flex;gap:12px;align-items:center;height:30mm"><span class="mk" style="width:14px;height:16px"></span><div class="lockup" style="font-size:16px"><span class="mk" style="width:.8em;height:1em;margin-right:.12em"></span>Pyron</div></div><div class="note">Plamen 16 px, logo s textem 80 px / 20 mm na šířku.</div></div>
     <div class="hud"><span class="eyebrow">Favicon / ikona aplikace</span><div style="display:flex;gap:12px;align-items:center;height:30mm"><img src="../assets/favicon.svg" width="56" height="56" alt="Ikona PYRON"><img src="../assets/favicon.svg" width="32" height="32" alt=""><img src="../assets/favicon.svg" width="16" height="16" alt=""></div><div class="note">Soubor <code>assets/favicon.svg</code>.</div></div>
   </div>
   <div class="g2" style="margin-top:6mm">
-    <div class="do"><h3>Ano</h3><ul><li>Monogram a text v jedné barvě: Warm White, Carbon Black nebo Signal Red.</li><li>Logo vždy na rovném pozadí s dostatečným kontrastem.</li></ul></div>
+    <div class="do"><h3>Ano</h3><ul><li>Barevný plamen na světlém. Na barevném pozadí jednobarevná bílá nebo černá verze.</li><li>Logo vždy na rovném pozadí s dostatečným kontrastem.</li></ul></div>
     <div class="dont"><h3>Ne</h3><ul><li>Neměnit poměr, neotáčet, nestínovat, nepřidávat záři ani přechody.</li><li>Neuvádět slogan o „souladu s předpisy“ ani certifikaci, které produkt nemá.</li></ul></div>
   </div>
   <div class="foot"><span>PYRON · identita 1.0</span><span>01</span></div>
@@ -91,7 +90,7 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
 
 <!-- 3 BARVY -->
 <section class="page">
-  <div class="hd"><div><div class="eyebrow">02 · Barvy</div><h2>Paleta</h2></div><p>Značka zůstává černo-bílo-červená. Rozhraní je světlé a klidné; tyrkysová Pulse Teal je jen jemný systémový akcent: ovládání, výběr, aktivní stav. Červená patří jen ohni, nebezpečí a hlavní akci.</p></div>
+  <div class="hd"><div><div class="eyebrow">02 · Barvy</div><h2>Paleta</h2></div><p>Značka zůstává černo-bílo-červená. Rozhraní je světlé, vzdušné a v duchu Apple; modrá Pyron Blue je jen jemný systémový akcent: ovládání, výběr, aktivní stav. Červená patří jen ohni a nebezpečí, hlavní akce je modrá.</p></div>
   <div class="eyebrow" style="margin-bottom:6px">Značkové barvy</div>
   <div class="g4" style="grid-template-columns:repeat(5,1fr)">
     <div><div class="sw" style="background:#FF1928"></div><div><b>Signal Red</b>#FF1928 · RGB 255 25 40<br>oheň, hlavní akce</div></div>
@@ -102,8 +101,8 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
   </div>
   <div class="eyebrow" style="margin:6mm 0 6px">Rozhraní (HUD)</div>
   <div class="g4" style="grid-template-columns:repeat(5,1fr)">
-    <div><div class="sw" style="background:#12B79A"></div><div><b>Pulse Teal</b>#12B79A<br>akcent systému, výběr</div></div>
-    <div><div class="sw" style="background:#0A7F6C"></div><div><b>Teal Deep</b>#0A7F6C<br>text akcentu</div></div>
+    <div><div class="sw" style="background:#0071E3"></div><div><b>Pyron Blue</b>#0071E3<br>akcent systému, výběr</div></div>
+    <div><div class="sw" style="background:#0058B0"></div><div><b>Blue Deep</b>#0058B0<br>text akcentu</div></div>
     <div><div class="sw" style="background:#EEF2F1"></div><div><b>Canvas</b>#EEF2F1<br>pozadí aplikace</div></div>
     <div><div class="sw" style="background:#FFFFFF"></div><div><b>Panel</b>#FFFFFF · 94 %<br>plochy panelů</div></div>
     <div><div class="sw" style="background:#10161A"></div><div><b>Ink</b>#10161A<br>text na světlém</div></div>
@@ -119,8 +118,8 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
     <div><div class="sw" style="background:#6B7680"></div><div><b>Kouř</b>#6B7680</div></div>
   </div>
   <div class="g2" style="margin-top:6mm">
-    <div class="do"><h3>Pravidla</h3><ul><li>Červená max. 10 % plochy obrazovky, jen oheň, riziko a hlavní tlačítko.</li><li>Teal značí „systém a výběr“, nikdy nebezpečí.</li><li>Stav nikdy jen barvou: vždy text nebo ikona (přístupnost).</li></ul></div>
-    <div class="do"><h3>Kontrast</h3><ul><li>Ink #10161A na Canvas #EEF2F1: přes 15 : 1.</li><li>Text akcentu Teal Deep #0A7F6C na Canvas: přes 4,5 : 1; Pulse Teal je jen výplň, text na něm je tmavý.</li><li>Sekundární text min. #58646B (cca 6 : 1).</li></ul></div>
+    <div class="do"><h3>Pravidla</h3><ul><li>Červená jen pro oheň, riziko a plamen v logu. Hlavní tlačítko je modré.</li><li>Modrá značí „systém a výběr“, nikdy nebezpečí.</li><li>Stav nikdy jen barvou: vždy text nebo ikona (přístupnost).</li></ul></div>
+    <div class="do"><h3>Kontrast</h3><ul><li>Ink #10161A na Canvas #EEF2F1: přes 15 : 1.</li><li>Text akcentu Blue Deep #0058B0 na Canvas: přes 4,5 : 1; Pyron Blue je výplň tlačítek, text na ní je bílý.</li><li>Sekundární text min. #58646B (cca 6 : 1).</li></ul></div>
   </div>
   <div class="foot"><span>PYRON · identita 1.0</span><span>02</span></div>
 </section>
@@ -144,16 +143,16 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
 
 <!-- 5 HUD KOMPONENTY -->
 <section class="page tight">
-  <div class="hd"><div><div class="eyebrow">04 · Rozhraní</div><h2>HUD komponenty</h2></div><p>Vzhled digitálního dvojčete ve světlých odstínech: bílé panely s tenkým rámem a decentními rohovými značkami, nahoře pás KPI, uprostřed scéna, dole graf. Panel je vždy rám, ne ozdoba.</p></div>
+  <div class="hd"><div><div class="eyebrow">04 · Rozhraní</div><h2>HUD komponenty</h2></div><p>Vzhled ve stylu Apple: bílé matné panely s velkým zaoblením, jemný stín, segmentové přepínače a jediný modrý akcent, nahoře pás KPI, uprostřed scéna, dole graf. Panel je vždy rám, ne ozdoba.</p></div>
   <div class="g3">
-    <div class="hud"><span class="eyebrow">Panel s rohovými značkami</span><p class="note" style="margin:8px 0 0">1 px rám <code>rgba(255,255,255,.09)</code>, poloměr 10 px, rohy vlevo nahoře a vpravo dole 2 px Teal, délka 12 px. Podklad bílý 94 %, jemný stín.</p></div>
+    <div class="hud"><span class="eyebrow">Panel (matné sklo)</span><p class="note" style="margin:8px 0 0">1 px rám <code>rgba(255,255,255,.09)</code>, poloměr 22 px, bez rohových značek. Podklad bílý 94 %, jemný stín.</p></div>
     <div class="hud"><span class="eyebrow">KPI</span><div style="display:grid;gap:10px;margin-top:10px">
       <div class="kpi"><span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg></span><div><small>Čas evakuace RSET</small><b>1:58</b></div></div>
       <div class="kpi"><span class="ic" style="border-color:var(--amber);color:var(--amber);box-shadow:0 0 14px rgba(255,194,102,.3)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l9 4v5c0 5-4 8-9 9-5-1-9-4-9-9V7z"/></svg></span><div><small>Rezerva (varování)</small><b>+0:40</b></div></div></div></div>
     <div class="hud"><span class="eyebrow">Popisek ve scéně (callout)</span><div style="margin-top:12px"><div class="callout" style="border-left-color:var(--red)"><b style="color:var(--crit)">Zdroj požáru</b>podlaha · z 0</div></div><div style="margin-top:10px"><div class="callout"><b>Východ B</b>šířka 1,1 m</div></div><p class="note" style="margin:8px 0 0">Vodicí linka k bodu ve scéně, okraj 2 px v barvě významu.</p></div>
   </div>
   <div class="g3" style="margin-top:5mm">
-    <div class="hud"><span class="eyebrow">Tlačítka</span><div style="margin-top:10px"><span class="btn red">Spustit simulaci</span><span class="btn teal">Přehrát</span><span class="btn">Importovat 3D model</span></div><p class="note" style="margin:4px 0 0">Jedna červená akce na obrazovku. Teal = aktivní krok nebo přehrávání.</p></div>
+    <div class="hud"><span class="eyebrow">Tlačítka</span><div style="margin-top:10px"><span class="btn red">Spustit simulaci</span><span class="btn teal">Přehrát</span><span class="btn">Importovat 3D model</span></div><p class="note" style="margin:4px 0 0">Jedna modrá hlavní akce na obrazovku. Červená patří jen ohni.</p></div>
     <div class="hud"><span class="eyebrow">Stavové štítky</span><div style="margin-top:10px"><span class="chip" style="background:rgba(97,214,161,.14);color:var(--green)">Bez fronty</span><span class="chip" style="background:rgba(255,105,117,.14);color:var(--crit)">Úzké místo</span><span class="chip" style="background:rgba(255,194,102,.14);color:var(--amber)">Doplnit</span></div><p class="note" style="margin:4px 0 0">Vždy slovo, ne jen barva.</p></div>
     <div class="hud"><span class="eyebrow">Bezpečnostní prvky (symboly)</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font:700 13px 'Inter',system-ui,sans-serif">
       <span style="width:26px;height:26px;border-radius:50%;border:2px solid #1A8FB0;color:#1A8FB0;display:grid;place-items:center">K</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #B97A06;color:#B97A06;display:grid;place-items:center">T</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FF3B30;color:#FF3B30;display:grid;place-items:center">H</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #2F7FD0;color:#2F7FD0;display:grid;place-items:center">S</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #D93B4A;color:#D93B4A;display:grid;place-items:center">P</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #7B55C9;color:#7B55C9;display:grid;place-items:center">Y</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #EEF3F5;color:#EEF3F5;display:grid;place-items:center">N</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #9AA7B2;color:#9AA7B2;display:grid;place-items:center">O</span><span style="width:26px;height:26px;border-radius:50%;border:2px solid #FF8A3D;color:#FF8A3D;display:grid;place-items:center">A</span></div>
@@ -177,7 +176,7 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
       <svg viewBox="0 0 300 120" style="width:100%;height:auto;margin-top:6px"><line x1="26" y1="100" x2="294" y2="100" stroke="#C5CED2"/><line x1="26" y1="8" x2="26" y2="100" stroke="#C5CED2"/><polygon points="26,100 90,100 130,70 170,26 210,12 294,10 294,100" fill="#19E3C0" opacity=".15"/><polyline points="26,100 90,100 130,70 170,26 210,12 294,10" fill="none" stroke="#19E3C0" stroke-width="1.6"/><line x1="210" y1="8" x2="210" y2="100" stroke="#10161A" stroke-dasharray="3 3"/><text x="214" y="20" fill="#10161A" font-size="9" font-family="Inter",system-ui,sans-serif>RSET</text><line x1="262" y1="8" x2="262" y2="100" stroke="#FF3B30" stroke-dasharray="3 3"/><text x="226" y="34" fill="#D93B4A" font-size="9" font-family="Inter",system-ui,sans-serif>ASET</text></svg></div>
     <div class="hud"><span class="eyebrow">Pořadí barev řad</span><div style="display:flex;gap:8px;margin:12px 0">
       <span style="width:44px;height:44px;border-radius:8px;background:#19E3C0"></span><span style="width:44px;height:44px;border-radius:8px;background:#2F7FD0"></span><span style="width:44px;height:44px;border-radius:8px;background:#B97A06"></span><span style="width:44px;height:44px;border-radius:8px;background:#7B55C9"></span><span style="width:44px;height:44px;border-radius:8px;background:#FF8A3D"></span></div>
-      <ul><li>Teal je vždy hlavní řada (osoby, systém).</li><li>Červená jen pro kouř, oheň a překročení ASET.</li><li>Víc než 5 řad nezobrazovat, agregovat.</li></ul></div>
+      <ul><li>Modrá je vždy hlavní řada (osoby, systém).</li><li>Červená jen pro kouř, oheň a překročení ASET.</li><li>Víc než 5 řad nezobrazovat, agregovat.</li></ul></div>
   </div>
   <div class="g2" style="margin-top:5mm">
     <div class="hud"><span class="eyebrow">Třídy reakce na oheň místností (2D / 3D podklad)</span>
@@ -220,7 +219,7 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
   <div class="hd"><div><div class="eyebrow">07 · Zásady</div><h2>Pohyb, přístupnost, zákazy</h2></div><p>Rozhraní pomáhá se orientovat, nezdobí. Animace jen tam, kde nese informaci (přehrávání evakuace, aktivace čidla).</p></div>
   <div class="g3">
     <div class="hud"><span class="eyebrow">Pohyb</span><ul><li>Přechody 120–200 ms, ease-out.</li><li>Přehrávání simulace je jediná trvalá animace.</li><li>Respektovat <code>prefers-reduced-motion</code>: bez přechodů.</li></ul></div>
-    <div class="hud"><span class="eyebrow">Přístupnost</span><ul><li>Viditelný focus: 2 px Teal, odsazení 2 px.</li><li>Ovládání z klávesnice: V W D R E G F S, Del, Esc.</li><li>Stav = text + ikona + barva.</li><li>Cílová plocha ovládacích prvků min. 28 px (desktop), 40 px (mobil).</li></ul></div>
+    <div class="hud"><span class="eyebrow">Přístupnost</span><ul><li>Viditelný focus: 2 px modrý, odsazení 2 px.</li><li>Ovládání z klávesnice: V W D R E G F S, Del, Esc.</li><li>Stav = text + ikona + barva.</li><li>Cílová plocha ovládacích prvků min. 28 px (desktop), 40 px (mobil).</li></ul></div>
     <div class="hud"><span class="eyebrow">Responzivita</span><ul><li>Desktop: tři sloupce a dok s grafy.</li><li>Pod 1000 px: sloupce pod sebe, grafy v jednom sloupci.</li><li>2D funguje offline, 3D vyžaduje načtení Three.js.</li></ul></div>
   </div>
   <div class="dont" style="margin-top:6mm"><h3>Zákazy</h3><ul>
@@ -236,8 +235,8 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
   <div class="hd"><div><div class="eyebrow">08 · Tokeny</div><h2>Design tokeny</h2></div><p>Zdroj pravdy je <code>css/pyron.css</code>. Canvas a 3D čtou proměnné <code>--p-*</code>.</p></div>
   <div class="g2">
     <div class="hud"><span class="eyebrow">Barvy a písma</span><pre class="mono" style="margin:8px 0 0;font-size:11.5px;line-height:1.55;white-space:pre-wrap;color:#3B474E">--bg:#EEF2F1;  --panel:rgba(255,255,255,.94);
---ink:#10161A; --muted:#58646B; --line:rgba(8,8,8,.09)
---red:#FF1928; --fire:#E5281E; --teal:#12B79A;
+--ink:#10161A; --muted:#6E6E73; --line:rgba(8,8,8,.09)
+--red:#FF1928; --fire:#E5281E; --teal:#0071E3;
 --blue:#2F7FD0; --amber:#B97A06; --green:#1E9E6A;
 --crit:#D93B4A; --violet:#7B55C9; --cyan:#1A8FB0;
 --disp:"Inter",system-ui,sans-serif; --body:"Inter",system-ui,sans-serif;
@@ -250,7 +249,7 @@ section.tight .hud{padding:7px 11px}section.tight .note{font-size:11px;line-heig
 --p-bg3d:#EEF2F1; --p-floor3:#DFE6E4;</pre></div>
   </div>
   <div class="hud" style="margin-top:5mm"><span class="eyebrow">Rozměry</span><table style="margin-top:6px"><tbody>
-    <tr><td>Poloměr panelu</td><td class="mono">10 px</td><td>Poloměr tlačítka</td><td class="mono">7 px</td></tr>
+    <tr><td>Poloměr panelu</td><td class="mono">22 px</td><td>Poloměr tlačítka</td><td class="mono">pilulka</td></tr>
     <tr><td>Rám</td><td class="mono">1 px / rohy 2 px × 12 px</td><td>Mezery mezi panely</td><td class="mono">10 px</td></tr>
     <tr><td>Výška horní lišty</td><td class="mono">54 px</td><td>Výška doku s grafy</td><td class="mono">184 px</td></tr></tbody></table></div>
   <div class="foot"><span>PYRON · identita 1.0 · písma SIL OFL 1.1</span><span>08</span></div>
