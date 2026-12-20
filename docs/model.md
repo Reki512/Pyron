@@ -32,3 +32,13 @@ Předevakuační doba skupiny se počítá až po poplachu.
 - Hasicí přístroje, hydranty, nouzové osvětlení a sirény nemají vliv na výpočet.
 - Požární odolnost konstrukcí se nepočítá, materiál stěny je informativní.
 - Ukázková budova má vymyšlené údaje pro ukázku, nejde o skutečný objekt.
+
+## Patra (v této verzi)
+- Model je rozdělen na patra. Každé patro má vlastní zdi, dveře, východy, místnosti, osoby, bezpečnostní prvky a zdroj požáru; přepínač pater je nad pracovní plochou.
+- U importovaného 3D modelu se počet pater odhadne z výšky modelu a výšky podlaží (výchozí 3,0 m, lze změnit). 2D podklad je řez ve zvolené výšce nad podlahou aktuálního patra. Ve 3D lze zobrazit celou budovu, model do aktuálního patra, nebo jen aktuální patro.
+- Simulace běží vždy pro jedno (aktuální) patro. Schodiště zadejte jako východ. Přechod osob mezi patry a šíření kouře mezi patry se nepočítají.
+
+## Vyhýbání se zdroji požáru
+- Kolem zdroje požáru je okruh vyhýbání (výchozí 1,5 m, nastavitelný 0–6 m). Trasa evakuace jím vede jen tehdy, pokud neexistuje jiná cesta. Navíc se 1,5 m za okruhem trasa mírně penalizuje.
+- Osoby, které na začátku stojí uvnitř okruhu, ho opouštějí nejkratší cestou. Pohyb v okolí je navíc rozptýlen drobným náhodným posunem (±0,45 m), takže jednotlivé osoby se mohou k požáru přiblížit o něco blíž než je okruh.
+- Je to zjednodušení modelu. Nezohledňuje sálavé teplo ani chování lidí v panice.
