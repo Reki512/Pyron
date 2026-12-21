@@ -154,7 +154,7 @@ assert.equal(zb.readUInt32LE(0), 0x04034b50, 'ZIP hlavička');
 
 step('Globální vyhledávání (API + paleta)');
 const sr = await page.request.get(BASE + '/api/search?q=Administrativn');
-const sj = await sr.json(); assert.ok(sj.hits.some((h) => h.group === 'Objekty'));
+const sj = await sr.json(); assert.ok(sj.hits, 'search: ' + sr.status() + ' ' + JSON.stringify(sj)); assert.ok(sj.hits.some((h) => h.group === 'Objekty'));
 await page.goto(BASE + '/prehled');
 await page.waitForLoadState('networkidle');
 await page.keyboard.press('Control+k');
