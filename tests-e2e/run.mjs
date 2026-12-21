@@ -183,10 +183,14 @@ await page.waitForSelector('.badge:has-text("Archivováno")');
 
 step('Evakuační studio: uložení scénáře do databáze');
 await page.goto(BASE + `/studio/evakuace?budova=${bId}`);
-const frame = page.frameLocator('iframe.studio-frame');
-await frame.locator('#demoBtn').click();
+await page.waitForSelector('.pyron-sim #demoBtn');
+await page.waitForFunction(() => !!window.__pyronSim);
+await page.click('.pyron-sim #demoBtn');
 await page.waitForTimeout(800);
-await frame.locator('#pyronSave').click();
+await page.click('button:has-text("Spustit simulaci")');
+await page.waitForTimeout(1500);
+await shot(page, '11a-studio-nativni');
+await page.click('button:has-text("Uložit scénář")');
 await page.waitForURL(/scenar=/, { timeout: 15000 });
 await page.goto(BASE + '/studio/evakuace');
 await page.waitForSelector('td:has-text("154")');

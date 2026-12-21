@@ -38,4 +38,4 @@ export async function middleware(req: NextRequest) {
   }
   return res;
 }
-export const config = { matcher: ['/((?!_next/|fonts/|brand/|legacy/|favicon).*)'] };
+export const config = { matcher: ['/((?!_next/|fonts/|brand/|legacy/|sim/|favicon).*)'] };

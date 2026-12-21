@@ -43,7 +43,7 @@ Princip přístupu k datům: každý dotaz běží v transakci pod rolí `authen
 | Dashboard | ✅ | Ukazatele ze skutečných dat, filtr klienta a období, graf nahraných dokumentů, lhůty dokumentů (90 dnů), rozložení dle kategorií a typů, objekty s GPS, poslední aktivity |
 | Auditní historie | ✅ | Trigger na 13 tabulkách: autor, čas, důvod (volitelný), původní a nová hodnota, změněná pole |
 | Globální vyhledávání + command palette | ✅ | Ctrl+K nebo `/`, výsledky přes RLS |
-| Evacuation Simulation | ✅ (prototyp) | Původní simulátor vložen v iframe, scénáře se ukládají k budově do DB (postMessage, stejný původ, validace velikosti a struktury). **Výsledky jsou orientační** |
+| Evacuation Simulation | ✅ (prototyp) | Simulátor je vložený přímo do stránky (bez iframe): styly omezené na `.pyron-sim` a napojené na barvy design systému (světlý/tmavý režim), akce v liště PYRONu, scénáře se ukládají k budově do DB. Sestavení: `node scripts/build-sim.mjs` ze zdroje `public/legacy/evakuace`. **Výsledky jsou orientační** |
 | Layout | ✅ | Sbalitelný sidebar, horní lišta, výběr organizace, drobečková navigace, světlý/tmavý režim, responzivní (telefon: výsuvné menu) |
 
 Navigace zobrazuje jen implementované moduly, ke kterým má uživatel oprávnění. Neimplementované části nejsou v menu jako nefunkční odkazy; karta budovy je uvádí jako „připravované části“ s číslem fáze.

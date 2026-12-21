@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { q } from '@/lib/org';
 import { PageHead, Empty } from '@/components/page';
-import { StudioFrame } from '@/components/studio-frame';
+import { NativeSim } from '@/components/native-sim';
 import { ConfirmButton } from '@/components/confirm';
 import { deleteScenarioAction } from '@/lib/actions/sim';
 import { fmtDateTime, fmtNum } from '@/lib/format';
@@ -32,8 +32,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
           crumbs={[{ href: '/prehled', label: 'Pyron' }, { href: '/studio/evakuace', label: 'Evacuation Simulation' }, { label: d.scen ? d.scen.name : 'Nový scénář' }]}>
           <Link className="btn" href="/studio/evakuace">Zpět na scénáře</Link>
         </PageHead>
-        <p className="notice warn small">Orientační agentní prototyp (zjednodušený model na mřížce 0,25 m, jedno patro na výpočet). Výsledky nesmí sloužit k odbornému posouzení budovy a nenahrazují verifikovaný evakuační software. Uložení: tlačítko „Uložit do PYRONu“ v simulátoru.</p>
-        <StudioFrame building={d.building.id} buildingName={d.building.name} scenario={d.scen?.id || null} model={d.scen?.model || null} name={d.scen?.name || `Scénář – ${d.building.name}`} canSave={d.ctx.can('simulations.run')} />
+        <p className="notice warn small">Orientační agentní prototyp (zjednodušený model na mřížce 0,25 m, jedno patro na výpočet). Výsledky nesmí sloužit k odbornému posouzení budovy a nenahrazují verifikovaný evakuační software.</p>
+        <NativeSim building={d.building.id} buildingName={d.building.name} scenario={d.scen?.id || null} model={d.scen?.model || null} name={d.scen?.name || `Scénář – ${d.building.name}`} canSave={d.ctx.can('simulations.run')} />
       </>
     );
   }
