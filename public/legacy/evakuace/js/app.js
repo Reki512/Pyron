@@ -854,5 +854,26 @@ $('isoBtn').onclick=function(){ if(V3.ok) fitCamera(false); };
 $('fileIn').onchange=function(){ if(this.files[0]) importFile(this.files[0]); this.value=''; };
 new ResizeObserver(function(){ resize2d(); }).observe($('pane2d'));
 setView(window.matchMedia&&matchMedia('(max-width:820px)').matches?'2d':'split'); setTool('select'); requestAnimationFrame(loop);
+
+/* ================= Napojení na platformu PYRON (vložení v iframe) =================
+   Rodičovská stránka (stejný původ) posílá model ke stažení a přijímá uložený scénář.
+   Výsledek simulace je orientační – předává se jen souhrn (počet osob, RSET, ASET). */
+(function(){
+  if(window.parent===window) return;
+  var origin=window.location.origin;
+  document.body.classList.add('embedded');
+  var btn=$('pyronSave'); if(btn){ btn.hidden=false; btn.onclick=function(){
+    var st=stats(); var sum={persons:st.n,exits:M.exits.length,aset_s:M.p.aset,rset_s:S?Math.round(S.T*10)/10:null,trapped:S?S.trapped:null,floors:(M.fl&&M.fl.n)||1};
+    window.parent.postMessage({type:'pyron:save',model:JSON.parse(serializeM()),summary:sum,name:M.name},origin);
+    btn.disabled=true; btn.textContent='Ukládám…';
+  }; }
+  window.addEventListener('message',function(e){
+    if(e.origin!==origin||e.source!==window.parent||!e.data||typeof e.data!=='object') return;
+    if(e.data.type==='pyron:load'&&e.data.model){ try{ adoptModel(e.data.model); mode='edit'; setMod('sim'); toast('Scénář načten z PYRONu.'); }catch(err){ toast('Scénář se nepodařilo načíst.'); } }
+    if(e.data.type==='pyron:new'){ try{ var nm=emptyModel(); nm.name=e.data.name||'Nový scénář'; nm.sub=e.data.sub||''; adoptModel(nm); mode='edit'; setMod('sim'); }catch(err){} }
+    if(e.data.type==='pyron:saved'){ if(btn){ btn.disabled=false; btn.textContent='Uložit do PYRONu'; } toast(e.data.ok?'Scénář uložen do PYRONu.':(e.data.error||'Uložení se nezdařilo.')); }
+  });
+  window.parent.postMessage({type:'pyron:ready'},origin);
+})();
 window.__evak={adopt:adoptModel,save:saveProject,serialize:serializeM,dijkstra:dijkstra,Heap:Heap,get M(){return M;},runSim:runSim,buildGrid:buildGrid,setModel:function(m){M=m;}};
 })();

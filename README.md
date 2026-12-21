@@ -1,60 +1,50 @@
-# PYRON – evakuační simulace
+# PYRON – Fire Safety Management & Simulation Platform
 
-Webová aplikace pro modelování scénářů evakuace osob v požární ochraně. Jeden HTML soubor s JavaScriptem, bez sestavování a bez serveru.
+Webová platforma pro správu požární ochrany budov. Stav vývoje a ověření: **[PYRON_IMPLEMENTATION.md](PYRON_IMPLEMENTATION.md)**.
 
-> **Orientační výpočet.** Jde o zjednodušený model (mřížka 0,25 m, jednopodlažní). Výsledek nedokládá splnění požadavků předpisů a nenahrazuje odborné posouzení ani validovaný výpočetní software. Kritický čas ASET je vstup uživatele, ne výsledek výpočtu.
+**Fáze 1 (hotovo):** organizace a role (RBAC + Row Level Security), klienti, objekty (areál → budova → podlaží → místnost), dokumentové centrum s verzemi a schvalováním, dashboard, auditní historie, globální vyhledávání a orientační evakuační simulátor napojený na databázi.
 
-## Spuštění
+## Spuštění lokálně
 
-Otevřete `index.html` v prohlížeči (Chrome, Edge, Firefox, Safari). Půdorys 2D, simulace a výsledky fungují offline. 3D zobrazení a import 3D modelu (OBJ, GLB/GLTF, STL) fungují také offline: Three.js 0.160 (MIT) je přiložen v `assets/vendor/`. Projekty se ukládají v prohlížeči (modul Projekty) a lze je exportovat do JSON.
+Požadavky: Node.js 20+, PostgreSQL 15+.
 
-Doporučeno spustit přes lokální server (kvůli písmům a modulům):
-
-```
-python3 -m http.server 8000
-```
-
-a otevřít `http://localhost:8000`.
-
-## Funkce
-
-| Oblast | Co aplikace umí |
-|---|---|
-| Import 3D | GLB, GLTF, OBJ, STL. Nastavení jednotek, osy Z, průhlednosti. IFC je potřeba převést do GLB. |
-| 2D půdorys | Z importovaného modelu se vykreslí řez ve zvolené výšce (výchozí 1,2 m) jako podklad. Nad ním se kreslí zdi, dveře, východy a místnosti. |
-| Osoby | Plochy s osobami na podlaze ve 2D i 3D: počet, hustota, podíl normálních osob a osob s omezenou mobilitou (rychlost invalidů se nastavuje ve scénáři). |
-| Požár a kouř | Zdroj požáru nebo kouře kamkoli: podlaha, stěna, strop (ve 3D klikem na plochu modelu). |
-| Hořlavost | Třída reakce na oheň místností A1 až F. Ovlivňuje rychlost a dosah šíření kouře. Materiál stěn (beton, cihla, sádrokarton, dřevo, ocel, sklo) je informativní. |
-| Bezpečnostní prvky | Kouřová a tepelná čidla, tlačítkové hlásiče, sprinklery, odvod kouře a tepla (OTK), požárně odolné dveře ovlivňují výpočet. Hasicí přístroje, hydranty, nouzové osvětlení a sirény se zobrazují bez vlivu na výpočet. |
-| Simulace | Přehrání ve 2D a 3D, popisky ve scéně, grafy v doku, KPI pás. |
-| Výsledky | RSET, ASET, rezerva, využití východů, fronty, předpoklady a zařízení, tisk do PDF. |
-
-Podrobný popis modelu a jeho omezení: [`docs/model.md`](docs/model.md).
-
-## Struktura repozitáře
-
-```
-index.html            aplikace
-nahled.html           náhled: celá aplikace v jednom souboru (písma uvnitř)
-css/pyron.css         styl HUD a tokeny
-css/fonts.css         lokální písma
-js/app.js             engine, editor 2D/3D, výsledky
-assets/               logo, favicon, písma (SIL OFL)
-identity/             vizuální identita (HTML + PDF)
-docs/model.md         popis modelu a omezení
+```bash
+npm install
+cp .env.example .env.local        # doplňte SESSION_SECRET a FILE_SIGNING_SECRET (min. 32 znaků)
+createdb -h 127.0.0.1 -p 54322 -U postgres pyron
+npm run db:migrate                # lokálně aplikuje i db/local (náhrada Supabase Auth)
+npm run build && npm start        # http://localhost:3000
 ```
 
-## Identita
+Pak se zaregistrujte a založte organizaci.
 
-`identity/pyron-identita.html` a `identity/pyron-identita.pdf`: logo, barvy, písmo, HUD komponenty, tón a text, tokeny.
-
-## Licence písem
-
-Inter je pod licencí SIL Open Font License 1.1 (`assets/fonts/`).
-
-## Stav
-
-Hotovo a ověřeno: 2D editor, engine, výsledky, HUD (headless test v Chromiu). Ověřeno v headless Chromiu (swiftshader): 3D scéna, popisky, import OBJ, uložení a otevření projektu. Neověřeno: reálné soubory GLB/GLTF, skutečná GPU, mobilní zařízení.
+Přechod na Supabase: [docs/SUPABASE.md](docs/SUPABASE.md).
 
 ## Testy
-`tests/eng.js` (scénáře enginu) a `tests/t2.js` (celý tok v Chromiu, vyžaduje Playwright). Cesty v nich upravte podle svého prostředí.
+
+```bash
+npm run typecheck
+npm test                          # RLS: izolace organizací a oprávnění přímo v databázi
+BASE_URL=http://localhost:3000 npm run test:e2e   # Playwright (musí být nainstalovaný)
+```
+
+## Struktura
+
+| Cesta | Obsah |
+|---|---|
+| `src/app/` | stránky (App Router) a API (soubory, export, vyhledávání, ZIP) |
+| `src/lib/` | databáze (`withUser` + RLS), autentizace, úložiště, server actions |
+| `src/components/` | design systém: shell, formuláře, dialogy, toast, command palette |
+| `supabase/migrations/` | schéma databáze (Supabase-kompatibilní) |
+| `db/local/` | jen lokální náhrada Supabase (`auth.users`, `auth.uid()`) |
+| `public/legacy/evakuace/` | původní 2D/3D evakuační simulátor (orientační prototyp) |
+| `identity/` | identita značky PYRON (HTML + PDF) |
+| `docs/` | dokumentace, model simulátoru, jednosouborový náhled simulátoru |
+
+## Důležité omezení
+
+Evakuační simulátor je orientační prototyp. Výsledky nenahrazují odborné posouzení ani certifikovaný software a nedokládají soulad s předpisy.
+
+## Licence třetích stran
+
+Inter (SIL OFL 1.1) – `public/fonts/LICENSE-Inter.txt` · Three.js (MIT) – `public/legacy/evakuace/assets/vendor/LICENSE-three.txt` · Next.js, React, pg, zod, jose, bcryptjs, lucide-react (MIT/ISC).

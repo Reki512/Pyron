@@ -1,4 +1,7 @@
 node_modules/
-.DS_Store
-*.log
-/tmp/
+.next/
+.env.local
+.env*.local
+storage/
+*.tsbuildinfo
+next-env.d.ts
