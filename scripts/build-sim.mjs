@@ -35,6 +35,8 @@ css.walkRules((rule) => {
   if (rule.selector === ROOT) rule.walkDecls((d) => { if (OWN_VARS.has(d.prop)) d.remove(); });
 });
 css.walkAtRules('font-face', (a) => a.remove());
+// Rozvržení podle šířky plochy simulátoru (ne celého okna): media → container query
+css.walkAtRules('media', (a) => { if (/max-width|min-width/.test(a.params)) { a.name = 'container'; a.raws.afterName = ' '; a.params = 'pyronsim ' + a.params.trim(); } });
 const theme = `
 /* ===== Napojení na design systém PYRON ===== */
 ${ROOT}{--bg2:var(--surface);--panel:var(--surface);--panel2:var(--surface-2);--panel3:var(--surface-3);--line2:var(--line-2);--teal:var(--accent);--teal2:var(--accent-hover);--blue:var(--accent);
@@ -54,7 +56,18 @@ ${ROOT} .callout{background:color-mix(in srgb,var(--surface) 92%,transparent);co
 ${ROOT} .callout span,${ROOT} .callout small{color:var(--muted)}
 :root[data-theme=dark] ${ROOT}{--p-bg:#151517;--p-grid:#242428;--p-room:#1E1E22;--p-ink:#F5F5F7;--p-muted:#A1A1A6;--p-wall:#E5E5EA;--p-edge:#1A1A1D;--p-bg3d:#141416;--p-floor3:#26262B;--p-room3:#2C2C31;--p-wall3:#6E7880;--under-filter:grayscale(1) invert(.85)}
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]) ${ROOT}{--p-bg:#151517;--p-grid:#242428;--p-room:#1E1E22;--p-ink:#F5F5F7;--p-muted:#A1A1A6;--p-wall:#E5E5EA;--p-edge:#1A1A1D;--p-bg3d:#141416;--p-floor3:#26262B;--p-room3:#2C2C31;--p-wall3:#6E7880;--under-filter:grayscale(1) invert(.85)}}
-@media (max-width:820px){${ROOT}{height:auto;min-height:0;overflow:visible}}
+@container pyronsim (max-width:820px){${ROOT}{height:auto;min-height:0;overflow:visible}}
+/* Tablet a menší notebook (plocha 821–1180 px): užší panely, méně popisků */
+@container pyronsim (min-width:821px) and (max-width:1180px){
+  ${ROOT} .side{width:176px;padding:12px 8px}
+  ${ROOT} .side .tool{font-size:12.5px;padding:0 8px}
+  ${ROOT} .side .tool kbd{display:none}
+  ${ROOT} .panel{width:272px;padding:14px}
+  ${ROOT} .kpi{padding:8px 10px}${ROOT} .kpi .ic{display:none}
+  ${ROOT} .steps .hint2{display:none}
+  ${ROOT} .sub{flex-wrap:wrap;gap:6px}
+}
+.pyron-sim-wrap{container:pyronsim / inline-size;width:100%}
 `;
 fs.mkdirSync('public/sim', { recursive: true });
 fs.writeFileSync('public/sim/sim.css', '/* GENEROVÁNO scripts/build-sim.mjs – neupravovat ručně */\n' + css.toString() + theme);
@@ -69,10 +82,14 @@ must('document.querySelectorAll(', 'SIMROOT.querySelectorAll(');
 must("window.addEventListener('keydown',", "__on('keydown',");
 must("window.addEventListener('keyup',", "__on('keyup',");
 must('function loop(ts){', 'function loop(ts){ if(__dead) return;');
+must("window.matchMedia&&matchMedia('(max-width:820px)').matches", '(SIMROOT.clientWidth<=820)');
 must("'Knihovna Three.js není načtena (assets/vendor/three-bundle.min.js).'", "'Knihovna Three.js není načtena.'");
 must('window.__evak={', `// Přepnutí světlého/tmavého režimu PYRONu: překreslit barvy plánu
 var __mo=new MutationObserver(function(){ loadPal(); try{ if(scene) scene.background=new TH.Color(PAL.bg3d); }catch(e){} redraw=true; dirty3d=true; peopleVer++; });
 __mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// Změna šířky (otočení tabletu, zúžení okna): na úzké ploše jen jeden pohled, překreslení plátna
+var __ro=new ResizeObserver(function(){ if(__dead) return; if(SIMROOT.clientWidth<=820&&viewMode==='split') setView('2d'); resize2d(); redraw=true; });
+__ro.observe(SIMROOT);
 window.__pyronSim={
   adopt:function(m){ adoptModel(m); },
   newModel:function(name,sub){ var nm=emptyModel(); nm.name=name||'Nový scénář'; nm.sub=sub||''; adoptModel(nm); },
@@ -82,7 +99,7 @@ window.__pyronSim={
   run:function(){ $('runBtn').click(); },
   importFile:function(){ $('fileIn').click(); },
   toast:toast,
-  destroy:function(){ __dead=true; __mo.disconnect(); __ls.forEach(function(x){ window.removeEventListener(x[0],x[1]); }); try{ if(V3.ok&&renderer){ renderer.dispose(); } }catch(e){} }
+  destroy:function(){ __dead=true; __mo.disconnect(); __ro.disconnect(); __ls.forEach(function(x){ window.removeEventListener(x[0],x[1]); }); try{ if(V3.ok&&renderer){ renderer.dispose(); } }catch(e){} }
 };
 window.__evak={`);
 js = renameClasses(js);

@@ -40,13 +40,13 @@ export function NativeSim({ building, buildingName, scenario, model, name, canSa
       try {
         // Styly a HTML simulátoru se vkládají mimo správu Reactu (React je při překreslení nepřepíše)
         if (!document.getElementById('pyron-sim-css')) {
-          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=5';
+          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=7';
           await new Promise<void>((res) => { l.onload = () => res(); l.onerror = () => res(); document.head.appendChild(l); });
         }
         if (!alive || !rootRef.current) return;
         rootRef.current.innerHTML = SIM_MARKUP;
         if (!window.PyronThree) await loadScript('/legacy/evakuace/assets/vendor/three-bundle.min.js', 'pyron-three');
-        await loadScript('/sim/sim.js?v=5', 'pyron-sim-js');
+        await loadScript('/sim/sim.js?v=7', 'pyron-sim-js');
         if (!alive || !window.__pyronSim) return;
         if (model) window.__pyronSim.adopt(model); else window.__pyronSim.newModel(name, buildingName);
         setReady(true);
@@ -76,7 +76,7 @@ export function NativeSim({ building, buildingName, scenario, model, name, canSa
         {canSave && <button className="btn" onClick={save} disabled={!ready || saving}><Save size={16} />{saving ? 'Ukládám…' : 'Uložit scénář'}</button>}
         <button className="btn primary" onClick={() => window.__pyronSim?.run()} disabled={!ready}><Play size={16} />Spustit simulaci</button>
       </div>
-      <div ref={rootRef} className="pyron-sim" data-step="edit" data-mod="sim" aria-busy={!ready}>{null}</div>
+      <div className="pyron-sim-wrap"><div ref={rootRef} className="pyron-sim" data-step="edit" data-mod="sim" aria-busy={!ready}>{null}</div></div>
     </>
   );
 }

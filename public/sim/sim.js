@@ -644,7 +644,7 @@ async function importFile(file){
     if(M.demo){ var nm=emptyModel(); nm.name=file.name.replace(/\.[^.]+$/,''); nm.sub='importovaný 3D model'; M=nm; sel=null; }
     else { M.sub='importovaný 3D model'; }
     await init3d(); if(!V3.ok){ toast('3D engine se nepodařilo načíst (WebGL).'); return; }
-    impHolder.add(imp.wrap); applyImp(); setView(viewMode==='2d'&&!(window.matchMedia&&matchMedia('(max-width:820px)').matches)?'split':viewMode);
+    impHolder.add(imp.wrap); applyImp(); setView(viewMode==='2d'&&!((SIMROOT.clientWidth<=820))?'split':viewMode);
     toast('Model načten. Ve 2D nad podkladem nakreslete zdi, dveře a východy.',7000);
   }catch(err){ console.error(err); toast('Import se nezdařil: '+(err&&err.message?err.message:err)+'. U GLTF s externími soubory použijte GLB.',9000); }
 }
@@ -857,7 +857,7 @@ $('topBtn').onclick=function(){ if(V3.ok) fitCamera(true); };
 $('isoBtn').onclick=function(){ if(V3.ok) fitCamera(false); };
 $('fileIn').onchange=function(){ if(this.files[0]) importFile(this.files[0]); this.value=''; };
 new ResizeObserver(function(){ resize2d(); }).observe($('pane2d'));
-setView(window.matchMedia&&matchMedia('(max-width:820px)').matches?'2d':'split'); setTool('select'); requestAnimationFrame(loop);
+setView((SIMROOT.clientWidth<=820)?'2d':'split'); setTool('select'); requestAnimationFrame(loop);
 
 /* ================= Napojení na platformu PYRON (vložení v iframe) =================
    Rodičovská stránka (stejný původ) posílá model ke stažení a přijímá uložený scénář.
@@ -882,6 +882,9 @@ setView(window.matchMedia&&matchMedia('(max-width:820px)').matches?'2d':'split')
 // Přepnutí světlého/tmavého režimu PYRONu: překreslit barvy plánu
 var __mo=new MutationObserver(function(){ loadPal(); try{ if(scene) scene.background=new TH.Color(PAL.bg3d); }catch(e){} redraw=true; dirty3d=true; peopleVer++; });
 __mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+// Změna šířky (otočení tabletu, zúžení okna): na úzké ploše jen jeden pohled, překreslení plátna
+var __ro=new ResizeObserver(function(){ if(__dead) return; if(SIMROOT.clientWidth<=820&&viewMode==='split') setView('2d'); resize2d(); redraw=true; });
+__ro.observe(SIMROOT);
 window.__pyronSim={
   adopt:function(m){ adoptModel(m); },
   newModel:function(name,sub){ var nm=emptyModel(); nm.name=name||'Nový scénář'; nm.sub=sub||''; adoptModel(nm); },
@@ -891,7 +894,7 @@ window.__pyronSim={
   run:function(){ $('runBtn').click(); },
   importFile:function(){ $('fileIn').click(); },
   toast:toast,
-  destroy:function(){ __dead=true; __mo.disconnect(); __ls.forEach(function(x){ window.removeEventListener(x[0],x[1]); }); try{ if(V3.ok&&renderer){ renderer.dispose(); } }catch(e){} }
+  destroy:function(){ __dead=true; __mo.disconnect(); __ro.disconnect(); __ls.forEach(function(x){ window.removeEventListener(x[0],x[1]); }); try{ if(V3.ok&&renderer){ renderer.dispose(); } }catch(e){} }
 };
 window.__evak={adopt:adoptModel,save:saveProject,serialize:serializeM,dijkstra:dijkstra,Heap:Heap,get M(){return M;},runSim:runSim,buildGrid:buildGrid,setModel:function(m){M=m;}};
 })();
