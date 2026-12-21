@@ -48,3 +48,4 @@ Evakuační simulátor je orientační prototyp. Výsledky nenahrazují odborné
 ## Licence třetích stran
 
 Inter (SIL OFL 1.1) – `public/fonts/LICENSE-Inter.txt` · Three.js (MIT) – `public/legacy/evakuace/assets/vendor/LICENSE-three.txt` · Next.js, React, pg, zod, jose, bcryptjs, lucide-react (MIT/ISC).
+
