@@ -95,3 +95,20 @@ Neověřeno: skutečná Supabase instance, reálná GPU / prohlížeče mimo Chr
 
 **Fáze 2 – Fire Safety Management:** evidence zařízení (karta zařízení, QR štítky), kontroly a revize (šablony, checklisty, protokoly, životní cyklus Naplánováno → … → Archivováno), závady (workflow Nová → … → Uzavřená), Risk Center (konfigurovatelná matice), kalendář a úkoly, notifikační centrum.
 Potom Fáze 3 (2D/3D Model Studio na společném datovém modelu budovy), 4 (simulační infrastruktura + FDS), 5 (PBŘ Studio), 6 (CRM, portál), 7 (PWA, offline, integrace, předplatné).
+
+## 10. Produkční nasazení (21. 12. 2026)
+
+| Část | Stav |
+|---|---|
+| Aplikace | https://pyron-app.netlify.app (Netlify, Next.js Runtime, automatické nasazení z `Reki512/pyron`, větev `main`) |
+| Databáze | Supabase projekt `pyron` (eu-central-1), migrace `core_platform_1–3` + `supabase_integration_auth_storage` |
+| Spojení | Supavisor pooler (transakční režim, port 6543), role `pyron_app` bez vlastních práv → `set local role authenticated` + `request.jwt.claims` |
+| Přihlášení | Supabase Auth (heslo); access a refresh token v httpOnly cookies, obnova v middleware, ověření podpisu přes JWKS |
+| Soubory | Supabase Storage, privátní bucket `documents`; nahrání přímo z prohlížeče přes podepsanou adresu, stažení přes podepsané odkazy (5 min) |
+| Ověřeno | `/api/health` → databáze OK; přihlašovací stránka se načítá |
+| Neověřeno | registrace a celý průchod na produkci (vyžaduje e-mail člena týmu Supabase, viz níže) |
+
+Omezení:
+- Výchozí e-mailová služba Supabase posílá potvrzovací e-maily jen členům týmu projektu a má nízký limit. Pro registraci klientů je potřeba vlastní SMTP (Supabase → Authentication → Emails → SMTP Settings).
+- Funkce Netlify běží v us-east-2, databáze ve Frankfurtu. Každý dotaz má delší latenci; zvážit přesun funkcí do regionu eu-central-1.
+- Proměnná `DATABASE_URL` je na bezplatném plánu Netlify uložená jako běžná (ne tajná) proměnná.
