@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { q } from '@/lib/org';
+import { isSupabase } from '@/lib/config';
 import { docOptions } from '@/lib/queries';
 import { PageHead, Empty, Badge } from '@/components/page';
 import { UploadForm } from '@/components/doc-forms';
@@ -44,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       </PageHead>
       {sp.nahrat && canW && (
         <section className="card" style={{ marginBottom: 16 }}><h2 style={{ marginBottom: 14 }}>Nahrát dokument</h2>
-          <UploadForm buildings={d.opts.buildings} clients={d.opts.clients} building={building || undefined} /></section>
+          <UploadForm buildings={d.opts.buildings} clients={d.opts.clients} building={building || undefined} direct={isSupabase()} /></section>
       )}
       <div className="grid docs-layout">
         <aside className="card desktop-only" aria-label="Složky a kategorie" style={{ alignSelf: 'start' }}>

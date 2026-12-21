@@ -8,9 +8,18 @@ pg.types.setTypeParser(1082, (v) => v); // date jako 'YYYY-MM-DD'
 
 const g = globalThis as unknown as { __pyronPool?: pg.Pool; __pyronAdmin?: pg.Pool };
 
+export function appPoolForHealth() { return appPool(); }
+
 /** Pool aplikační role (bez vlastních práv – vše běží pod rolí authenticated + RLS). */
 function appPool() {
-  if (!g.__pyronPool) g.__pyronPool = new pg.Pool({ connectionString: process.env.DATABASE_URL, max: 10 });
+  if (!g.__pyronPool) g.__pyronPool = new pg.Pool({
+    connectionString: process.env.DATABASE_URL,
+    max: Number(process.env.DATABASE_POOL_MAX || 10),
+    idleTimeoutMillis: 10_000,
+    connectionTimeoutMillis: 10_000,
+    // Supabase pooler: šifrované spojení (certifikát Supabase CA není ve výchozím úložišti Node.js)
+    ssl: process.env.DATABASE_SSL === 'require' ? { rejectUnauthorized: false } : undefined,
+  });
   return g.__pyronPool;
 }
 /** Privilegovaný pool – POUZE pro autentizaci (auth.users). Nikdy pro data organizací. */

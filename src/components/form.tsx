@@ -7,9 +7,11 @@ import { toast } from './toaster';
 type Action = (s: FormState, fd: FormData) => Promise<FormState>;
 
 /** Formulář napojený na server action: chyby polí, souhrnná chyba, toast po úspěchu. */
-export function ActionForm({ action, children, className = 'form', resetOnOk, onOk, ...rest }:
-  { action: Action; children: React.ReactNode; className?: string; resetOnOk?: boolean; onOk?: () => void } & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'action'>) {
-  const [state, formAction, pending] = useActionState(action, undefined);
+export function ActionForm({ action, children, className = 'form', resetOnOk, onOk, transform, ...rest }:
+  { action: Action; children: React.ReactNode; className?: string; resetOnOk?: boolean; onOk?: () => void; transform?: (fd: FormData) => Promise<FormData> } & Omit<React.FormHTMLAttributes<HTMLFormElement>, 'action'>) {
+  const [state, formAction, actionPending] = useActionState(action, undefined);
+  const [busy, setBusy] = useState(false);
+  const pending = actionPending || busy;
   const ref = useRef<HTMLFormElement>(null);
   const router = useRouter();
   useEffect(() => {
@@ -21,11 +23,20 @@ export function ActionForm({ action, children, className = 'form', resetOnOk, on
   return (
     // Odeslání přes onSubmit: React by jinak po akci vyprázdnil formulář a uživatel by při chybě validace přišel o data.
     <form ref={ref} method="post" className={className} noValidate {...rest} aria-busy={pending}
-      onSubmit={(e) => { e.preventDefault(); if (pending) return; const fd = new FormData(e.currentTarget); startTransition(() => formAction(fd)); }}>
+      onSubmit={async (e) => {
+        e.preventDefault(); if (pending) return;
+        let fd = new FormData(e.currentTarget);
+        if (transform) {
+          setBusy(true);
+          try { fd = await transform(fd); } catch (err) { toast((err as Error).message || 'Operace se nezdařila.', 'bad'); setBusy(false); return; }
+          setBusy(false);
+        }
+        startTransition(() => formAction(fd));
+      }}>
       <Pending.Provider value={pending}>
       <FieldErrors.Provider value={state?.fieldErrors || {}}>
         {state?.error && <div className="form-error" role="alert">{state.error}</div>}
-        {children}
+        {state?.done ? <div className="notice" role="status">{state.ok}</div> : children}
       </FieldErrors.Provider>
       </Pending.Provider>
     </form>

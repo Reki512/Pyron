@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { q } from '@/lib/org';
 import { docOptions } from '@/lib/queries';
-import { signedUrl } from '@/lib/storage';
+import { fileUrl } from '@/lib/storage';
+import { isSupabase } from '@/lib/config';
 import { PageHead, Badge, Tabs } from '@/components/page';
 import { ConfirmButton } from '@/components/confirm';
 import { EditDocForm, VersionForm } from '@/components/doc-forms';
@@ -27,7 +28,8 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const { doc, versions, opts, audit, ctx } = d;
   const cur = versions.find((v) => v.version === doc.current_version);
   // Podepsané odkazy se vydávají až po načtení záznamu přes RLS (= uživatel má k dokumentu přístup).
-  const view = cur ? signedUrl(cur.id) : null, dl = cur ? signedUrl(cur.id, { download: true }) : null;
+  const view = cur ? await fileUrl(cur) : null, dl = cur ? await fileUrl(cur, { download: true }) : null;
+  const vlinks = tab === 'verze' ? Object.fromEntries(await Promise.all(versions.map(async (x) => [x.id, await fileUrl(x, { download: true })] as const))) : {};
   const previewable = cur && (cur.mime_type === 'application/pdf' || /^image\/(png|jpeg|webp)$/.test(cur.mime_type));
   const w = ctx.can('documents.write') && !doc.deleted_at;
   const v = validity(doc.valid_until);
@@ -89,9 +91,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
             <h2 style={{ marginBottom: 12 }}>Historie verzí</h2>
             <div className="table-wrap"><table className="table"><thead><tr><th>Verze</th><th>Soubor</th><th>Velikost</th><th>Poznámka</th><th>Autor</th><th>Nahráno</th><th /></tr></thead>
               <tbody>{versions.map((x) => <tr key={x.id}><td><b>v{x.version}</b>{x.version === doc.current_version && <> <Badge tone="info">aktuální</Badge></>}</td><td className="small">{x.file_name}</td><td className="small">{fmtBytes(x.size_bytes)}</td><td className="small">{x.note || '—'}</td><td className="small">{x.author || '—'}</td><td className="small muted">{fmtDateTime(x.created_at)}</td>
-                <td className="num"><a className="btn ghost sm" href={signedUrl(x.id, { download: true })}>Stáhnout</a></td></tr>)}</tbody></table></div>
+                <td className="num"><a className="btn ghost sm" href={vlinks[x.id] || '#'}>Stáhnout</a></td></tr>)}</tbody></table></div>
           </section>
-          {w && <section className="card"><h2 style={{ marginBottom: 12 }}>Nahrát novou verzi</h2><VersionForm id={id} /></section>}
+          {w && <section className="card"><h2 style={{ marginBottom: 12 }}>Nahrát novou verzi</h2><VersionForm id={id} direct={isSupabase()} /></section>}
         </div>
       )}
 

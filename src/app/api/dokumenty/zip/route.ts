@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getOrgCtx } from '@/lib/org';
 import { withUser } from '@/lib/db';
-import { readFile } from '@/lib/storage';
+import { getObject } from '@/lib/storage';
 import { makeZip } from '@/lib/zip';
 
 /** Hromadné stažení aktuálních verzí vybraných dokumentů (documents.export; přístup přes RLS). */
@@ -19,7 +19,7 @@ export async function GET(req: Request) {
     let n = r.file_name.replace(/[\\/:*?"<>|]/g, '_'), k = 1;
     while (used.has(n)) n = r.file_name.replace(/(\.[^.]*)?$/, ` (${++k})$1`);
     used.add(n);
-    try { const data = await readFile(r.storage_key); total += data.length; if (total > 500 * 1024 * 1024) break; files.push({ name: n, data }); } catch { /* chybějící soubor přeskočit */ }
+    try { const data = await getObject(r.storage_key); total += data.length; if (total > 500 * 1024 * 1024) break; files.push({ name: n, data }); } catch { /* chybějící soubor přeskočit */ }
   }
   const zip = makeZip(files);
   return new NextResponse(new Uint8Array(zip), { headers: { 'Content-Type': 'application/zip', 'Content-Disposition': `attachment; filename="pyron-dokumenty-${new Date().toISOString().slice(0, 10)}.zip"` } });
