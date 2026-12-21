@@ -37,10 +37,11 @@ export type Tx = pg.PoolClient;
 export async function withUser<T>(userId: string, fn: (tx: Tx) => Promise<T>, opts?: { reason?: string }): Promise<T> {
   const c = await appPool().connect();
   try {
-    await c.query('begin');
-    await c.query("select set_config('request.jwt.claims', $1, true)", [JSON.stringify({ sub: userId, role: 'authenticated' })]);
-    if (opts?.reason) await c.query("select set_config('pyron.change_reason', $1, true)", [opts.reason.slice(0, 500)]);
-    await c.query('set local role authenticated');
+    if (!/^[0-9a-f-]{36}$/i.test(userId)) throw new Error('Neplatné ID uživatele');
+    // Začátek transakce, nastavení identity a role v JEDNOM dotazu (jedna cesta k databázi místo čtyř).
+    const claims = c.escapeLiteral(JSON.stringify({ sub: userId, role: 'authenticated' }));
+    const reason = opts?.reason ? `select set_config('pyron.change_reason', ${c.escapeLiteral(opts.reason.slice(0, 500))}, true);` : '';
+    await c.query(`begin; select set_config('request.jwt.claims', ${claims}, true); ${reason} set local role authenticated;`);
     const r = await fn(c);
     await c.query('commit');
     return r;

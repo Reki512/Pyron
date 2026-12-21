@@ -22,12 +22,14 @@ export const getOrgCtx = cache(async (): Promise<OrgCtx> => {
   const user = await requireUser();
   const wanted = (await cookies()).get(ORG_COOKIE)?.value;
   const data = await withUser(user.id, async (tx) => {
+    // Organizace i oprávnění jedním dotazem (méně cest k databázi)
     const orgs = (await tx.query(
-      `select o.id, o.name, r.key role_key, r.name role_name, m.client_id
+      `select o.id, o.name, r.key role_key, r.name role_name, m.client_id,
+              (select coalesce(array_agg(rp.permission_key), '{}') from role_permissions rp where rp.role_id = m.role_id) perms
        from organization_members m join organizations o on o.id=m.organization_id join roles r on r.id=m.role_id
        where m.user_id = auth.uid() order by o.name`)).rows;
     const cur = orgs.find((o) => o.id === wanted) || orgs[0];
-    const perms = cur ? (await tx.query('select my_permissions($1) p', [cur.id])).rows.map((r) => r.p as string) : [];
+    const perms: string[] = cur ? cur.perms : [];
     return { orgs, cur, perms };
   });
   if (!data.cur) redirect('/zalozit-organizaci');
