@@ -39,8 +39,10 @@ export function collectSlices(dir, info) {
 }
 
 // ---------- Worker ----------
+/** Přepínače --url --token --fds --mpi --cores --dir mají přednost před proměnnými prostředí. */
+export function cliEnv(a) { const K = { url: 'PYRON_URL', token: 'PYRON_WORKER_TOKEN', fds: 'FDS_BIN', mpi: 'MPIEXEC', cores: 'PYRON_CORES', dir: 'PYRON_WORKDIR' }; const o = {}; for (let i = 0; i < a.length; i++) { const m = /^--(\w+)(?:=(.*))?$/.exec(a[i]); if (m && K[m[1]]) o[K[m[1]]] = m[2] ?? a[++i] ?? ''; } return o; }
 export async function main(env = process.env, { once = false } = {}) {
-  const url = (env.PYRON_URL || '').replace(/\/$/, ''), token = env.PYRON_WORKER_TOKEN || ''; if (!/^https?:\/\//.test(url) || token.length < 20) throw new Error('Nastavte PYRON_URL a PYRON_WORKER_TOKEN (viz README.md).');
+  const url = (env.PYRON_URL || '').replace(/\/$/, ''), token = env.PYRON_WORKER_TOKEN || ''; if (!/^https?:\/\//.test(url) || token.length < 20) throw new Error('Zadejte --url a --token, nebo nastavte PYRON_URL a PYRON_WORKER_TOKEN (viz README.md).');
   const bin = env.FDS_BIN || 'fds', mpi = env.MPIEXEC || 'mpiexec', cores = Number(env.PYRON_CORES) || Math.max(1, os.cpus().length), base = env.PYRON_WORKDIR || path.join(os.tmpdir(), 'pyron-worker'); const log = (...a) => console.log(new Date().toISOString().slice(11, 19), ...a);
   const v = spawnSync(bin, [], { input: '', encoding: 'utf8', timeout: 20000, env }); const engine = /FDS[- ]?([\d.]+[-\w]*)/.exec((v.stdout || '') + (v.stderr || ''))?.[0] || (/Version\s*:?\s*(\S+)/.exec((v.stdout || '') + (v.stderr || '')) || [])[1]; if (v.error) throw new Error(`FDS nelze spustit (${bin}): ${v.error.message}`);
   const eng = engine ? (/^FDS/.test(engine) ? engine : 'FDS ' + engine) : 'FDS'; log(`Worker běží. ${eng}, ${cores} jader, ${url}`);
@@ -57,4 +59,4 @@ export async function main(env = process.env, { once = false } = {}) {
     } catch (e) { log('Chyba úlohy:', e.message); try { await call(`${job.id}/finish`, { status: 'chyba', error: e.message, cpu }); } catch (x) { log(x.message); } }
     if (!env.PYRON_KEEP) fs.rmSync(dir, { recursive: true, force: true }); if (once) return; }
 }
-if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) main(process.env, { once: process.argv.includes('--once') }).catch((e) => { console.error(e.message); process.exit(1); });
+if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) main({ ...process.env, ...cliEnv(process.argv.slice(2)) }, { once: process.argv.includes('--once') }).catch((e) => { console.error(e.message); process.exit(1); });

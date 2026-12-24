@@ -9,7 +9,7 @@ export async function GET(req: Request) {
   const ctx = await getOrgCtx();
   if (!ctx.can('documents.export')) return NextResponse.json({ error: 'Chybí oprávnění documents.export' }, { status: 403 });
   const ids = new URL(req.url).searchParams.getAll('id').filter((x) => /^[0-9a-f-]{36}$/.test(x)).slice(0, 200);
-  if (!ids.length) return NextResponse.redirect(new URL('/dokumenty', req.url));
+  if (!ids.length) return new NextResponse(null, { status: 303, headers: { Location: '/dokumenty' } });
   const rows = await withUser(ctx.user.id, async (tx) => (await tx.query(
     `select d.title, v.storage_key, v.file_name from documents d join document_versions v on v.document_id=d.id and v.version=d.current_version
      where d.id = any($1::uuid[]) and d.deleted_at is null`, [ids])).rows);

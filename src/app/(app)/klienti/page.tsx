@@ -1,5 +1,6 @@
+import { redirect } from 'next/navigation';
 import Link from 'next/link';
-import { q } from '@/lib/org';
+import { getOrgCtx, q } from '@/lib/org';
 import { PageHead, Empty, Badge } from '@/components/page';
 import { ClientForm } from '@/components/client-form';
 import { fmtDate } from '@/lib/format';
@@ -7,6 +8,7 @@ import { fmtDate } from '@/lib/format';
 export const metadata = { title: 'Klienti' };
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; archiv?: string; novy?: string }> }) {
+  if ((await getOrgCtx()).clientScope) redirect('/portal');
   const sp = await searchParams;
   const term = (sp.q || '').trim().slice(0, 100);
   const archived = sp.archiv === '1';

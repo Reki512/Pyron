@@ -2,7 +2,7 @@ import 'server-only';
 import PDFDocument from 'pdfkit';
 import { BOLD, REG } from '../pdf-fonts';
 import { bounds, planPrims } from '../plan';
-import { niceMax, PALETTE, rich, type Block, type Chart, type Doc } from './model';
+import { niceMax, PALETTE, pieColor, rich, type Block, type Chart, type Doc } from './model';
 
 const R = Buffer.from(REG, 'base64'), B = Buffer.from(BOLD, 'base64');
 const INK = '#1D1D1F', MUTED = '#6E6E73', LINE = '#E3E3E8', SOFT = '#F5F5F7';
@@ -49,8 +49,8 @@ async function pass(doc: Doc, toc: Head[] | null): Promise<{ buf: Buffer; heads:
   const chart = (c: Chart) => {
     const H = 170; need(H + 30); text(c.title, X, { b: true, size: 10 }); const y0 = pdf.y + 8, h = H - 38, x0 = X + 34, w = W - 40; const all = c.series.flatMap((s) => s.values).filter((v): v is number => v != null);
     if (!all.length) { pdf.moveDown(0.3); text('Bez dat.', X, { color: MUTED }); return; }
-    if (c.kind === 'pie') { const v = c.series[0].values.map((x) => x || 0), sum = v.reduce((a, b2) => a + b2, 0) || 1; let a = -Math.PI / 2; const cx = X + 80, cy = y0 + 66, r = 60; v.forEach((x, i) => { if (!x) return; const e = a + (x / sum) * 2 * Math.PI; pdf.moveTo(cx, cy); if (x === sum) pdf.circle(cx, cy, r); else { pdf.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); const n = Math.max(2, Math.ceil((e - a) / 0.08)); for (let k = 1; k <= n; k++) { const t = a + ((e - a) * k) / n; pdf.lineTo(cx + r * Math.cos(t), cy + r * Math.sin(t)); } pdf.closePath(); } pdf.fill(PALETTE[i % PALETTE.length]); a = e; });
-      c.labels.forEach((l, i) => { const y = y0 + i * 14; if (y > y0 + H - 30) return; pdf.rect(X + 170, y + 1, 8, 8).fill(PALETTE[i % PALETTE.length]); pdf.font('r').fontSize(8.5).fillColor(INK).text(`${l}: ${v[i].toLocaleString('cs-CZ')} (${Math.round(v[i] / sum * 100)} %)`, X + 184, y, { lineBreak: false }); }); pdf.x = X; pdf.y = y0 + H - 25; return; }
+    if (c.kind === 'pie') { const v = c.series[0].values.map((x) => x || 0), sum = v.reduce((a, b2) => a + b2, 0) || 1; let a = -Math.PI / 2; const cx = X + 80, cy = y0 + 66, r = 60; v.forEach((x, i) => { if (!x) return; const e = a + (x / sum) * 2 * Math.PI; pdf.moveTo(cx, cy); if (x === sum) pdf.circle(cx, cy, r); else { pdf.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); const n = Math.max(2, Math.ceil((e - a) / 0.08)); for (let k = 1; k <= n; k++) { const t = a + ((e - a) * k) / n; pdf.lineTo(cx + r * Math.cos(t), cy + r * Math.sin(t)); } pdf.closePath(); } pdf.fill(pieColor(c.labels[i], i)); a = e; });
+      c.labels.forEach((l, i) => { const y = y0 + i * 14; if (y > y0 + H - 30) return; pdf.rect(X + 170, y + 1, 8, 8).fill(pieColor(l, i)); pdf.font('r').fontSize(8.5).fillColor(INK).text(`${l}: ${v[i].toLocaleString('cs-CZ')} (${Math.round(v[i] / sum * 100)} %)`, X + 184, y, { lineBreak: false }); }); pdf.x = X; pdf.y = y0 + H - 25; return; }
     const max = niceMax(Math.max(...all)), min = Math.min(0, ...all); const Y = (v: number) => y0 + h - ((v - min) / (max - min || 1)) * h; pdf.lineWidth(0.4);
     for (let i = 0; i <= 4; i++) { const v = min + ((max - min) * i) / 4; pdf.moveTo(x0, Y(v)).lineTo(x0 + w, Y(v)).strokeColor(LINE).stroke(); pdf.font('r').fontSize(7).fillColor(MUTED).text(v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }), X, Y(v) - 4, { width: 30, align: 'right', lineBreak: false }); }
     const n = c.labels.length, bw = w / n; const every = Math.ceil(n / 14);

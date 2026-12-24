@@ -64,7 +64,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 
       {tab === '' && (
         <div className="grid g3">
-          {([['Zařízení', n.assets, n.late ? `${n.late} po termínu kontroly` : 'kontroly v pořádku', '?tab=ochrana', n.late], ['Otevřené závady', n.defects, `${n.insp} kontrol v evidenci`, `/zavady?budova=${id}&otevrene=1`, n.defects], ['Podlaží a místnosti', floors.length, `${rooms.length} místností, ${fmtNum(totalRoomArea, 1)} m²`, '?tab=podlazi', 0]] as [string, number, string, string, number][]).map(([l, v, hint, h, bad]) => <Link key={l} href={h.startsWith('?') ? base + h : h} className="card stat" style={{ color: 'inherit', textDecoration: 'none' }}><small>{l}</small><b style={{ color: bad ? 'var(--bad)' : undefined }}>{v}</b><span className="hint">{hint}</span></Link>)}
+          {([['Zařízení', n.assets, n.late ? `${n.late} po termínu kontroly` : 'kontroly v pořádku', '?tab=ochrana', n.late], ['Otevřené závady', n.defects, `kontrol v evidenci: ${n.insp}`, `/zavady?budova=${id}&otevrene=1`, n.defects], ['Podlaží a místnosti', floors.length, `${rooms.length} místností, ${fmtNum(totalRoomArea, 1)} m²`, '?tab=podlazi', 0]] as [string, number, string, string, number][]).map(([l, v, hint, h, bad]) => <Link key={l} href={h.startsWith('?') ? base + h : h} className="card stat" style={{ color: 'inherit', textDecoration: 'none' }}><small>{l}</small><b style={{ color: bad ? 'var(--bad)' : undefined }}>{v}</b><span className="hint">{hint}</span></Link>)}
           <section className="card span2">
             <h2 style={{ marginBottom: 12 }}>Karta objektu</h2>
             <dl className="kv">
@@ -124,7 +124,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <div className="card-head"><h2>Dokumenty budovy</h2>{ctx.can('documents.write') && <Link className="btn sm primary" href={`/dokumenty?nahrat=1&budova=${id}`}>Nahrát dokument</Link>}</div>
           {docs.length === 0 ? <Empty title="K budově zatím nejsou žádné dokumenty" /> : (
             <div className="table-wrap"><table className="table"><thead><tr><th>Název</th><th>Kategorie</th><th>Stav</th><th>Platnost</th><th>Verze</th><th>Změněno</th></tr></thead>
-              <tbody>{docs.map((x) => { const v = validity(x.valid_until); return <tr key={x.id}><td><Link className="rowlink" href={`/dokumenty/${x.id}`}>{x.title}</Link></td><td>{DOC_CATEGORIES[x.category]}</td><td><Badge tone={DOC_STATUS[x.status].tone}>{DOC_STATUS[x.status].label}</Badge></td><td>{v ? <Badge tone={v.tone}>{v.label}</Badge> : '—'}</td><td>{x.current_version || '—'}</td><td className="small muted">{fmtDateTime(x.updated_at)}</td></tr>; })}</tbody></table></div>
+              <tbody>{docs.map((x) => { const v = validity(x.valid_until); return <tr key={x.id}><td><Link className="rowlink" href={`/dokumenty/${x.id}`}>{x.title}</Link></td><td>{DOC_CATEGORIES[x.category] || 'Vlastní kategorie'}</td><td><Badge tone={DOC_STATUS[x.status].tone}>{DOC_STATUS[x.status].label}</Badge></td><td>{v ? <Badge tone={v.tone}>{v.label}</Badge> : '—'}</td><td>{x.current_version || '—'}</td><td className="small muted">{fmtDateTime(x.updated_at)}</td></tr>; })}</tbody></table></div>
           )}
         </section>
       )}

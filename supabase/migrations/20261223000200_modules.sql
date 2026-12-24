@@ -86,8 +86,12 @@ create table public.document_categories (
   id uuid primary key default gen_random_uuid(), organization_id uuid not null references public.organizations(id) on delete cascade,
   key text not null check (key ~ '^x_[a-z0-9_]{1,40}$'), name text not null check (char_length(name) between 1 and 100), created_at timestamptz not null default now(), unique (organization_id, key)
 );
+alter table public.documents add column asset_id uuid;
 alter table public.documents drop constraint documents_category_check;
 alter table public.documents add constraint documents_category_check check (category ~ '^(x_)?[a-z0-9_]{2,42}$');
+
+-- České názvy výchozích rolí
+update public.roles set name = case key when 'super_admin' then 'Správce platformy' when 'org_admin' then 'Správce organizace' when 'fire_specialist' then 'Specialista PO' when 'engineer' then 'Projektant' when 'technician' then 'Technik' when 'facility_manager' then 'Správce objektů' when 'employee' then 'Zaměstnanec' when 'client' then 'Klient' when 'auditor' then 'Auditor' when 'viewer' then 'Čtenář' else name end where organization_id is null;
 
 -- ============ Číselné řady ============
 create table public.counters (organization_id uuid not null references public.organizations(id) on delete cascade, key text not null, n int not null default 0, primary key (organization_id, key));
@@ -388,6 +392,8 @@ create table public.simulation_files (
   meta jsonb not null default '{}', data bytea not null check (octet_length(data) <= 12000000), created_at timestamptz not null default now(), unique (job_id, name),
   foreign key (job_id, organization_id) references public.simulation_jobs(id, organization_id) on delete cascade
 );
+alter table public.documents add foreign key (asset_id, organization_id) references public.assets(id, organization_id) on delete set null (asset_id);
+create index documents_asset on public.documents(asset_id) where asset_id is not null;
 alter table public.evacuation_scenarios add column client_id uuid, add column profiles jsonb not null default '[]', add column result jsonb check (pg_column_size(result) < 6000000), add constraint evac_id_org unique (id, organization_id);
 
 -- ============ FÁZE 5: PBŘ, výpočty, šablony, legislativa, reporty ============

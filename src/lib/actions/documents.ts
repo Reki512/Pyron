@@ -48,8 +48,8 @@ export async function uploadDocumentAction(_: FormState, fd: FormData): Promise<
     id = await q(async (tx) => {
       let client = d.client;
       if (d.building) client = (await tx.query('select client_id from buildings where id=$1', [d.building])).rows[0]?.client_id ?? null;
-      const doc = (await tx.query(`insert into documents(organization_id,client_id,building_id,category,folder,title,description,tags,valid_until,current_version)
-        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,1) returning id`, [ctx.org.id, client, d.building, d.category, d.folder, d.title, d.description, d.tags, d.valid_until])).rows[0].id;
+      const doc = (await tx.query(`insert into documents(organization_id,client_id,building_id,category,folder,title,description,tags,valid_until,asset_id,current_version)
+        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,1) returning id`, [ctx.org.id, client, d.building, d.category, d.folder, d.title, d.description, d.tags, d.valid_until, /^[0-9a-f-]{36}$/.test(String(fd.get('asset') || '')) ? String(fd.get('asset')) : null])).rows[0].id;
       await tx.query(`insert into document_versions(organization_id,document_id,version,storage_key,file_name,mime_type,size_bytes,sha256,note) values ($1,$2,1,$3,$4,$5,$6,$7,'První verze')`,
         [ctx.org.id, doc, file.key, file.name, file.mime, file.size, file.sha]);
       return doc as string;

@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { q } from '@/lib/org';
 import { isSupabase } from '@/lib/config';
-import { docOptions } from '@/lib/queries';
+import { docCats, docOptions } from '@/lib/queries';
 import { PageHead, Empty, Badge } from '@/components/page';
 import { UploadForm } from '@/components/doc-forms';
-import { DOC_CATEGORIES, DOC_STATUS, fmtDateTime, validity } from '@/lib/format';
+import { DOC_STATUS, fmtDateTime, validity } from '@/lib/format';
 
-export const metadata = { title: 'Dokumentové centrum' };
+export const metadata = { title: 'Dokumenty' };
 
 export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
@@ -26,9 +26,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
       order by d.updated_at desc limit 300`, args)).rows;
     const folders = (await tx.query(`select folder, count(*)::int n from documents where organization_id=$1 and deleted_at is null and folder<>'' group by folder order by folder`, [ctx.org.id])).rows;
     const cats = (await tx.query(`select category, count(*)::int n from documents where organization_id=$1 and deleted_at is null group by category`, [ctx.org.id])).rows;
-    const opts = sp.nahrat ? await docOptions(tx, ctx.org.id) : { buildings: [], clients: [] };
+    const opts = sp.nahrat ? await docOptions(tx, ctx.org.id) : { buildings: [], clients: [], cats: await docCats(tx, ctx.org.id) };
+    const asset = sp.nahrat && /^[0-9a-f-]{36}$/.test(sp.zarizeni || '') ? (await tx.query("select id, code||' · '||name as name, building_id from assets where id=$1", [sp.zarizeni])).rows[0] : undefined;
     const bname = building ? (await tx.query('select name from buildings where id::text=$1', [building])).rows[0]?.name : null;
-    return { rows, folders, cats, opts, bname, ctx };
+    return { rows, folders, cats, opts, bname, ctx, asset };
   });
   const base = { ...(term && { q: term }), ...(cat && { kategorie: cat }), ...(status && { stav: status }), ...(folder && { slozka: folder }), ...(building && { budova: building }), ...(valid && { platnost: valid }), ...(trash && { kos: '1' }) };
   const link = (o: Record<string, string | null>) => { const x: Record<string, string> = { ...base }; for (const [k, v] of Object.entries(o)) { if (v === null) delete x[k]; else x[k] = v; } return '/dokumenty?' + new URLSearchParams(x).toString(); };
@@ -38,14 +39,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const canW = d.ctx.can('documents.write');
   return (
     <>
-      <PageHead title={trash ? 'Koš' : 'Dokumentové centrum'} sub={trash ? 'Dokumenty v koši lze obnovit nebo trvale smazat.' : 'Požární dokumentace, revize, certifikáty a další podklady.'}
+      <PageHead title={trash ? 'Koš' : 'Dokumenty'} sub={trash ? 'Dokumenty v koši lze obnovit nebo trvale smazat.' : 'Požární dokumentace, revize, certifikáty a další podklady.'}
         crumbs={[{ href: '/prehled', label: 'Pyron' }, { href: '/dokumenty', label: 'Dokumenty' }, ...(trash ? [{ label: 'Koš' }] : [])]}>
         <Link className="btn" href={trash ? '/dokumenty' : '/dokumenty?kos=1'}>{trash ? 'Zpět na dokumenty' : 'Koš'}</Link>
         {canW && !trash && !sp.nahrat && <Link className="btn primary" href={link({ nahrat: '1' })}>Nahrát dokument</Link>}
       </PageHead>
       {sp.nahrat && canW && (
         <section className="card" style={{ marginBottom: 16 }}><h2 style={{ marginBottom: 14 }}>Nahrát dokument</h2>
-          <UploadForm buildings={d.opts.buildings} clients={d.opts.clients} building={building || undefined} direct={isSupabase()} /></section>
+          <UploadForm buildings={d.opts.buildings} clients={d.opts.clients} cats={d.opts.cats} asset={d.asset} building={building || undefined} direct={isSupabase()} /></section>
       )}
       <div className="grid docs-layout">
         <aside className="card desktop-only" aria-label="Složky a kategorie" style={{ alignSelf: 'start' }}>
@@ -57,14 +58,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
           </nav>
           <h3 style={{ margin: '16px 0 8px' }}>Kategorie</h3>
           <nav className="stack" style={{ gap: 2 }}>
-            {d.cats.sort((a, b) => b.n - a.n).map((c) => <Link key={c.category} className={'nav-item' + (cat === c.category ? ' on' : '')} href={link({ kategorie: cat === c.category ? null : c.category })}><span>{DOC_CATEGORIES[c.category]}</span><span className="dim small" style={{ marginLeft: 'auto' }}>{c.n}</span></Link>)}
+            {d.cats.sort((a, b) => b.n - a.n).map((c) => <Link key={c.category} className={'nav-item' + (cat === c.category ? ' on' : '')} href={link({ kategorie: cat === c.category ? null : c.category })}><span>{d.opts.cats[c.category] || 'Zrušená kategorie'}</span><span className="dim small" style={{ marginLeft: 'auto' }}>{c.n}</span></Link>)}
           </nav>
         </aside>
         <section className="card" style={{ minWidth: 0 }}>
           <form className="filters" role="search">
             {Object.entries(base).filter(([k]) => ['slozka', 'budova', 'kos'].includes(k)).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
             <input className="input" name="q" defaultValue={term} placeholder="Fulltext: název, popis, štítky, soubor" aria-label="Hledat dokumenty" style={{ minWidth: 240 }} />
-            <select className="input" name="kategorie" defaultValue={cat} aria-label="Kategorie"><option value="">Všechny kategorie</option>{Object.entries(DOC_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+            <select className="input" name="kategorie" defaultValue={cat} aria-label="Kategorie"><option value="">Všechny kategorie</option>{Object.entries(d.opts.cats).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
             <select className="input" name="stav" defaultValue={status} aria-label="Stav"><option value="">Všechny stavy</option>{Object.entries(DOC_STATUS).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}</select>
             <select className="input" name="platnost" defaultValue={valid} aria-label="Platnost"><option value="">Jakákoli platnost</option><option value="brzy">Končí do 30 dnů</option><option value="prosla">Prošlá</option></select>
             <button className="btn sm" type="submit">Filtrovat</button>
@@ -82,7 +83,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
                     {d.ctx.can('documents.export') && !trash && <td><input type="checkbox" name="id" value={r.id} aria-label={`Vybrat ${r.title}`} /></td>}
                     <td><Link className="rowlink" href={`/dokumenty/${r.id}`}>{r.title}</Link><div className="small muted">{r.file_name || 'bez souboru'}{r.current_version > 1 && ` · v${r.current_version}`}{r.folder && ` · ${r.folder}`}</div>
                       {r.tags?.length > 0 && <div className="row" style={{ gap: 4, marginTop: 4 }}>{r.tags.slice(0, 4).map((t: string) => <span key={t} className="badge">{t}</span>)}</div>}</td>
-                    <td className="small">{DOC_CATEGORIES[r.category]}</td>
+                    <td className="small">{d.opts.cats[r.category] || '—'}</td>
                     <td className="small">{r.building || r.client || <span className="dim">organizace</span>}</td>
                     <td><Badge tone={DOC_STATUS[r.status].tone}>{DOC_STATUS[r.status].label}</Badge></td>
                     <td>{v ? <Badge tone={v.tone}>{v.label}</Badge> : <span className="dim">—</span>}</td>

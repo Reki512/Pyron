@@ -1,5 +1,6 @@
 import { cookies } from 'next/headers';
 import { AppShell } from '@/components/shell';
+import { helpMapFor } from '@/lib/manual';
 import { Toaster } from '@/components/toaster';
 import { q } from '@/lib/org';
 import { buildNav } from '@/lib/nav';
@@ -13,5 +14,5 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { ctx } = d; const c = ctx.can;
   const flashRaw = (await cookies()).get('pyron_flash')?.value; const flash = flashRaw ? decodeURIComponent(flashRaw) : null;
   const add = ctx.clientScope ? [] : [c('defects.write') && { href: '/zavady/novy', label: 'Závada' }, c('inspections.write') && { href: '/kontroly/novy', label: 'Kontrola' }, c('assets.write') && { href: '/zarizeni/novy', label: 'Zařízení' }, c('tasks.write') && { href: '/ukoly/novy', label: 'Úkol' }, c('objects.write') && { href: '/objekty/novy', label: 'Budova' }, c('clients.write') && { href: '/klienti?novy=1', label: 'Klient' }, c('documents.write') && { href: '/dokumenty?nahrat=1', label: 'Dokument' }, c('crm.write') && { href: '/zakazky/novy', label: 'Zakázka' }].filter((x): x is { href: string; label: string } => !!x);
-  return <AppShell nav={buildNav(ctx, d.training, d.pa)} user={ctx.user} org={ctx.org} orgs={ctx.orgs} roleName={ctx.role.name} unread={d.unread} add={add} client={!!ctx.clientScope}>{children}<Toaster flash={flash} /></AppShell>;
+  return <AppShell helpMap={helpMapFor(!!ctx.clientScope)} nav={buildNav(ctx, d.training, d.pa)} user={ctx.user} org={ctx.org} orgs={ctx.orgs} roleName={ctx.role.name} unread={d.unread} add={add} client={!!ctx.clientScope}>{children}<Toaster flash={flash} /></AppShell>;
 }

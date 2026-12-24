@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { q } from '@/lib/org';
-import { docOptions } from '@/lib/queries';
+import { docCats, docOptions } from '@/lib/queries';
 import { fileUrl } from '@/lib/storage';
 import { isSupabase } from '@/lib/config';
 import { PageHead, Badge, Tabs } from '@/components/page';
@@ -10,24 +10,25 @@ import { EditDocForm, VersionForm } from '@/components/doc-forms';
 import { AuditList } from '@/components/audit-list';
 import { Comments, loadComments } from '@/components/entity/shared';
 import { acknowledgeAction, deleteDocumentAction, setDocumentStatusAction, trashDocumentAction } from '@/lib/actions/documents';
-import { DOC_CATEGORIES, DOC_STATUS, fmtBytes, fmtDateTime, validity } from '@/lib/format';
+import { DOC_STATUS, fmtBytes, fmtDateTime, validity } from '@/lib/format';
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
   const { id } = await params; const tab = (await searchParams).tab || '';
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const d = await q(async (tx, ctx) => {
-    const doc = (await tx.query(`select d.*, b.name building, c.name client, pa.full_name approver from documents d left join buildings b on b.id=d.building_id
+    const doc = (await tx.query(`select d.*, b.name building, c.name client, pa.full_name approver, a.code||' · '||a.name asset from documents d left join assets a on a.id=d.asset_id left join buildings b on b.id=d.building_id
       left join clients c on c.id=d.client_id left join profiles pa on pa.id=d.approved_by where d.id=$1`, [id])).rows[0];
     if (!doc) return null;
     const versions = (await tx.query('select v.*, p.full_name author from document_versions v left join profiles p on p.id=v.created_by where v.document_id=$1 order by v.version desc', [id])).rows;
+    const cats = await docCats(tx, ctx.org.id);
     const opts = tab === 'upravit' ? await docOptions(tx, ctx.org.id) : null;
     const audit = tab === 'historie' && ctx.can('audit.read') ? (await tx.query(`select a.*, p.full_name, p.email from audit_logs a left join profiles p on p.id=a.actor_id
       where a.organization_id=$2 and (a.record_id=$1 or a.new_data->>'document_id'=$1::text) order by a.id desc limit 200`, [id, ctx.org.id])).rows : [];
     const acks = (await tx.query('select a.user_id, a.version, a.created_at, coalesce(p.full_name,p.email) who from acknowledgements a left join profiles p on p.id=a.user_id where a.document_id=$1 order by a.created_at desc', [id])).rows; const com = tab === '' ? await loadComments(tx, 'documents', id) : [];
-    return { doc, versions, opts, audit, ctx, acks, com };
+    return { doc, versions, opts, audit, ctx, acks, com, cats };
   });
   if (!d) notFound();
-  const { doc, versions, opts, audit, ctx, acks, com } = d; const mine = acks.find((a) => a.user_id === ctx.user.id && a.version === doc.current_version);
+  const { doc, versions, opts, audit, ctx, acks, com, cats } = d; const mine = acks.find((a) => a.user_id === ctx.user.id && a.version === doc.current_version);
   const cur = versions.find((v) => v.version === doc.current_version);
   // Podepsané odkazy se vydávají až po načtení záznamu přes RLS (= uživatel má k dokumentu přístup).
   const view = cur ? await fileUrl(cur) : null, dl = cur ? await fileUrl(cur, { download: true }) : null;
@@ -45,7 +46,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   const base = `/dokumenty/${id}`;
   return (
     <>
-      <PageHead title={doc.title} sub={<>{DOC_CATEGORIES[doc.category]}{doc.building && <> · <Link href={`/objekty/${doc.building_id}`}>{doc.building}</Link></>}{!doc.building && doc.client && <> · <Link href={`/klienti/${doc.client_id}`}>{doc.client}</Link></>}{doc.folder && ` · ${doc.folder}`}</>}
+      <PageHead title={doc.title} sub={<>{cats[doc.category] || 'Bez kategorie'}{doc.asset && <> · <Link href={`/zarizeni/${doc.asset_id}`}>{doc.asset}</Link></>}{doc.building && <> · <Link href={`/objekty/${doc.building_id}`}>{doc.building}</Link></>}{!doc.building && doc.client && <> · <Link href={`/klienti/${doc.client_id}`}>{doc.client}</Link></>}{doc.folder && ` · ${doc.folder}`}</>}
         crumbs={[{ href: '/prehled', label: 'Pyron' }, { href: '/dokumenty', label: 'Dokumenty' }, { label: doc.title }]}>
         {doc.deleted_at && <Badge tone="bad">V koši</Badge>}
         <Badge tone={st.tone}>{st.label}</Badge>
@@ -101,7 +102,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         </div>
       )}
 
-      {tab === 'upravit' && opts && <section className="card"><EditDocForm d={doc} buildings={opts.buildings} clients={opts.clients} /></section>}
+      {tab === 'upravit' && opts && <section className="card"><EditDocForm d={doc} buildings={opts.buildings} clients={opts.clients} cats={cats} /></section>}
       {tab === 'historie' && <section className="card"><h2 style={{ marginBottom: 12 }}>Historie změn</h2><AuditList rows={audit} /></section>}
     </>
   );

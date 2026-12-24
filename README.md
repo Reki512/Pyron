@@ -1,51 +1,50 @@
 # PYRON – Fire Safety Management & Simulation Platform
 
-Webová platforma pro správu požární ochrany budov. Stav vývoje a ověření: **[PYRON_IMPLEMENTATION.md](PYRON_IMPLEMENTATION.md)**.
+Webová platforma pro správu požární ochrany budov: evidence, kontroly, závady, rizika, dokumentace, 2D/3D půdorysy, simulace požáru (NIST FDS) a evakuace, PBŘ, školení, zakázky a klientský portál.
 
-**Fáze 1 (hotovo):** organizace a role (RBAC + Row Level Security), klienti, objekty (areál → budova → podlaží → místnost), dokumentové centrum s verzemi a schvalováním, dashboard, auditní historie, globální vyhledávání a orientační evakuační simulátor napojený na databázi.
+- Aplikace: https://pyron-app.netlify.app
+- Stav, testy a omezení: [PYRON_IMPLEMENTATION.md](PYRON_IMPLEMENTATION.md)
+- Manuál: v aplikaci pod **Nápověda**, nebo [PDF pro tým](public/manual/PYRON-manual.pdf) a [PDF pro klienty](public/manual/PYRON-manual-klient.pdf)
+- Připojení výpočtů FDS: [worker/README.md](worker/README.md)
+- Produkční databáze: [docs/SUPABASE.md](docs/SUPABASE.md)
 
 ## Spuštění lokálně
 
-Požadavky: Node.js 20+, PostgreSQL 15+.
+Potřebujete Node.js 20+ a PostgreSQL 15+.
 
 ```bash
 npm install
 cp .env.example .env.local        # doplňte SESSION_SECRET a FILE_SIGNING_SECRET (min. 32 znaků)
 createdb -h 127.0.0.1 -p 54322 -U postgres pyron
-npm run db:migrate                # lokálně aplikuje i db/local (náhrada Supabase Auth)
+npm run db:migrate
+npm run db:seed                   # volitelně ukázková data (jen lokálně)
 npm run build && npm start        # http://localhost:3000
 ```
 
-Pak se zaregistrujte a založte organizaci.
+## Příkazy
 
-Přechod na Supabase: [docs/SUPABASE.md](docs/SUPABASE.md).
-
-## Testy
-
-```bash
-npm run typecheck
-npm test                          # RLS: izolace organizací a oprávnění přímo v databázi
-BASE_URL=http://localhost:3000 npm run test:e2e   # Playwright (musí být nainstalovaný)
-```
+| Příkaz | Účel |
+|---|---|
+| `npm test` | jednotkové testy, RLS a databázová logika |
+| `npm run test:e2e`, `node tests-e2e/moduly.mjs` | průchod aplikací v prohlížeči (Playwright) |
+| `npm run worker` | výpočetní worker FDS |
+| `npm run build:sim` | sestavení evakuačního simulátoru |
+| `npm run manual:shots`, `npm run build:manual` | snímky a PDF manuálu |
 
 ## Struktura
 
 | Cesta | Obsah |
 |---|---|
-| `src/app/` | stránky (App Router) a API (soubory, export, vyhledávání, ZIP) |
-| `src/lib/` | databáze (`withUser` + RLS), autentizace, úložiště, server actions |
-| `src/components/` | design systém: shell, formuláře, dialogy, toast, command palette |
-| `supabase/migrations/` | schéma databáze (Supabase-kompatibilní) |
-| `db/local/` | jen lokální náhrada Supabase (`auth.users`, `auth.uid()`) |
-| `public/legacy/evakuace/` | původní 2D/3D evakuační simulátor (orientační prototyp) |
-| `identity/` | identita značky PYRON (HTML + PDF) |
-| `docs/` | dokumentace, model simulátoru, jednosouborový náhled simulátoru |
+| `src/app` | stránky a API |
+| `src/lib` | databáze, oprávnění, moduly, výpočty, dokumenty, manuál |
+| `src/components` | rozhraní; `studio` 2D/3D a simulace, `field` režim V terénu |
+| `supabase` | migrace a nastavení úložiště |
+| `worker` | worker pro FDS |
 
 ## Důležité omezení
 
-Evakuační simulátor je orientační prototyp. Výsledky nenahrazují odborné posouzení ani certifikovaný software a nedokládají soulad s předpisy.
+Simulace a výpočty nenahrazují odborné posouzení a nedokládají soulad s předpisy.
 
 ## Licence třetích stran
 
-Inter (SIL OFL 1.1) – `public/fonts/LICENSE-Inter.txt` · Three.js (MIT) – `public/legacy/evakuace/assets/vendor/LICENSE-three.txt` · Next.js, React, pg, zod, jose, bcryptjs, lucide-react (MIT/ISC).
-
+Inter (SIL OFL 1.1), Three.js, Next.js, React, pg, zod, jose, pdfkit, qrcode, jsQR, dxf-parser (MIT), pdf.js (Apache-2.0), web-ifc (MPL-2.0), Leaflet (BSD-2), lucide-react (ISC). Mapové podklady © OpenStreetMap. FDS je software amerického institutu NIST a není součástí repozitáře.

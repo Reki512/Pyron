@@ -1,4 +1,5 @@
-import { q } from '@/lib/org';
+import { redirect } from 'next/navigation';
+import { getOrgCtx, q } from '@/lib/org';
 import { NewRoleForm } from '@/components/settings-forms';
 import { ConfirmButton } from '@/components/confirm';
 import { deleteRoleAction, toggleRolePermAction } from '@/lib/actions/org';
@@ -6,6 +7,7 @@ import { deleteRoleAction, toggleRolePermAction } from '@/lib/actions/org';
 export const metadata = { title: 'Role a oprávnění' };
 
 export default async function Page() {
+  if ((await getOrgCtx()).clientScope) redirect('/nastaveni/profil');
   const d = await q(async (tx, ctx) => ({
     roles: (await tx.query("select id, key, name, description, is_system, organization_id from roles where (organization_id is null or organization_id=$1) and key<>'super_admin' order by is_system desc, sort, name", [ctx.org.id])).rows,
     perms: (await tx.query('select key, module, label from permissions order by module, key')).rows,

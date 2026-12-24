@@ -16,7 +16,7 @@ const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true });
 const page = await ctx.newPage();
 page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
-page.on('console', (m) => { if (m.type() === 'error' && !/favicon|Failed to load resource: the server responded with a status of 40[34]/.test(m.text())) errors.push('console: ' + m.text()); });
+page.on('console', (m) => { if (m.type() === 'error' && !/favicon|ERR_TUNNEL|ERR_INTERNET|status of 40[34]/.test(m.text())) errors.push('console: ' + m.text()); });
 
 try {
 // Testovací PDF
@@ -169,7 +169,7 @@ assert.equal(csv.status(), 200); assert.match(await csv.text(), /Administrativn�
 
 step('Dashboard s daty');
 await page.goto(BASE + '/prehled');
-await page.waitForSelector('text=Spravované budovy');
+await page.waitForSelector('.kpis a[href="/objekty"]');
 await shot(page, '10-dashboard');
 
 step('Duplikace a archivace budovy');
@@ -206,11 +206,11 @@ await p2.fill('#f-name', 'Cizí organizace (test)'); await p2.click('button[type
 await p2.goto(bUrl);
 // Se streamováním (loading.tsx) vrací Next stav 200, rozhodující je, že se data nezobrazí.
 assert.equal(await p2.isVisible('h1:has-text("Administrativní budova A")'), false, 'cizí budova musí být nedostupná');
-assert.ok(await p2.isVisible('text=Stránka nenalezena'));
+await p2.waitForSelector('text=Stránka nenalezena');
 const s2 = await (await p2.request.get(BASE + '/api/search?q=Administrativn')).json(); assert.equal(s2.hits.length, 0);
 await page.goto(BASE + '/nastaveni/uzivatele');
 await page.fill('#f-email', `viewer-${sfx}@test.local`);
-await page.selectOption('#f-role', { label: 'Viewer' });
+await page.selectOption('#f-role', { label: 'Čtenář' });
 await page.click('button:has-text("Přidat uživatele")');
 await page.waitForSelector(`text=viewer-${sfx}@test.local`);
 await shot(page, '12-uzivatele');

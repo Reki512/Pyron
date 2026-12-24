@@ -27,7 +27,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
   const pages = Math.max(1, Math.ceil(d.total / PAGE));
   return (
     <>
-      <PageHead title="Objekty" sub={`${d.total} ${archived ? 'archivovaných ' : ''}budov`} crumbs={[{ href: '/prehled', label: 'Pyron' }, { label: 'Objekty' }]}>
+      <PageHead title="Objekty" sub={`${archived ? 'Archivovaných budov' : 'Budov'}: ${d.total}`} crumbs={[{ href: '/prehled', label: 'Pyron' }, { label: 'Objekty' }]}>
         {d.ctx.can('objects.export') && d.total > 0 && <><a className="btn" href={`/api/export/objekty${qs({ format: 'csv' })}`}>Export CSV</a><a className="btn" href={`/api/export/objekty${qs({ format: 'json' })}`}>Export JSON</a></>}
         {d.ctx.can('objects.write') && <Link className="btn primary" href="/objekty/novy">Nová budova</Link>}
       </PageHead>

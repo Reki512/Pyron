@@ -131,7 +131,7 @@ begin
     if o is not null and n->>'status' = 'ke_schvaleni' and o->>'status' <> 'ke_schvaleni' then perform notify_perm(org, 'inspections.approve', 'schvaleni', 'Protokol ke schválení: ' || (n->>'title'), n->>'code', '/kontroly/' || (n->>'id')); end if;
   elsif tg_table_name = 'defects' then
     who := (n->>'assignee_id')::uuid;
-    if o is null then perform notify_perm(org, 'defects.approve', 'zavada', 'Nová závada: ' || (n->>'title'), 'Závažnost: ' || (n->>'severity'), '/zavady/' || (n->>'id')); end if;
+    if o is null then perform notify_perm(org, 'defects.approve', 'zavada', 'Nová závada: ' || (n->>'title'), 'Závažnost: ' || case n->>'severity' when 'nizka' then 'nízká' when 'stredni' then 'střední' when 'vysoka' then 'vysoká' when 'kriticka' then 'kritická' else n->>'severity' end, '/zavady/' || (n->>'id')); end if;
     if who is not null and who is distinct from me and (o is null or o->>'assignee_id' is distinct from n->>'assignee_id') then perform notify_user(org, who, 'zavada', 'Přidělená závada: ' || (n->>'title'), null, '/zavady/' || (n->>'id')); end if;
     if o is not null and n->>'status' = 'k_overeni' and o->>'status' <> 'k_overeni' then perform notify_perm(org, 'defects.approve', 'schvaleni', 'Závada k ověření: ' || (n->>'title'), n->>'code', '/zavady/' || (n->>'id')); end if;
   elsif tg_table_name = 'documents' then

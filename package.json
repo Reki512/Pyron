@@ -9,7 +9,13 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
     "db:seed": "node scripts/seed.mjs",
-    "test": "node --test tests/rls.test.mjs",
+    "test": "node --test tests/unit.test.mjs tests/rls.test.mjs tests/modules.test.mjs",
+    "test:unit": "node --test tests/unit.test.mjs",
+    "test:db": "node --test tests/rls.test.mjs tests/modules.test.mjs",
+    "worker": "node worker/pyron-worker.mjs",
+    "build:sim": "node scripts/build-sim.mjs",
+    "manual:shots": "node scripts/manual-shots.mjs",
+    "build:manual": "node scripts/build-manual.mjs",
     "test:e2e": "node tests-e2e/run.mjs"
   },
   "dependencies": {

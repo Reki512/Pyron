@@ -5,25 +5,30 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, Building2, Users, FileText, Flame, Settings, Search, Menu, PanelLeftClose, PanelLeftOpen,
   Moon, Sun, LogOut, ChevronDown, Shield, History, UserCog, Plus, Bell, CalendarDays, CheckSquare, FireExtinguisher, ClipboardCheck, TriangleAlert, ShieldAlert,
-  Siren, Timer, Ruler, Box, Layers, Wind, GitCompare, FileCheck, Package, Scale, FileStack, ChartColumn, Briefcase, FileSignature, Receipt, IdCard, GraduationCap, Plug, MessageSquare, QrCode, HardHat, Grid2x2,
-} from 'lucide-react';
+  Siren, Timer, Ruler, Box, Layers, Wind, GitCompare, FileCheck, Package, Scale, FileStack, ChartColumn, Briefcase, FileSignature, Receipt, IdCard, GraduationCap, Plug, MessageSquare, QrCode, HardHat, Grid2x2, CircleHelp,
+ } from 'lucide-react';
 import { CommandPalette } from './palette';
 import { beforeLogout, Pwa } from './pwa';
 
 import type { NavItem } from '@/lib/nav';
 export type { NavItem };
 const ICONS: Record<string, React.ComponentType<{ size?: number }>> = {
-  dashboard: LayoutDashboard, objects: Building2, clients: Users, docs: FileText, evac: Flame, settings: Settings,
+  dashboard: LayoutDashboard, objects: Building2, clients: Users, docs: FileText, evac: Flame, settings: Settings, help: CircleHelp,
   users: UserCog, roles: Shield, audit: History, calendar: CalendarDays, task: CheckSquare, asset: FireExtinguisher, inspection: ClipboardCheck, defect: TriangleAlert, risk: ShieldAlert, incident: Siren, drill: Timer, plan: Ruler, cube: Box, twin: Layers,
   fire: Wind, combine: GitCompare, pbr: FileCheck, material: Package, law: Scale, template: FileStack, report: ChartColumn, job: Briefcase, quote: FileSignature, contract: FileSignature, invoice: Receipt, employee: IdCard, academy: GraduationCap, plug: Plug, shield: Shield, chat: MessageSquare, compartment: Grid2x2, field: HardHat,
 };
 
-export function AppShell({ nav, user, org, orgs, roleName, children, unread, add, client }: {
+/** Nápověda ke kapitole, která patří k otevřené stránce. */
+function helpHref(map: [string, string][], path: string) { let id = '', n = 0; for (const [m, c] of map) if ((path === m || path.startsWith(m + '/')) && m.length > n) { id = c; n = m.length; } return id ? `/napoveda/${id}` : '/napoveda'; }
+
+export function AppShell({ nav, user, org, orgs, roleName, children, unread, add, client, helpMap }: {
+  helpMap: [string, string][];
   nav: NavItem[]; user: { email: string; name: string | null }; org: { id: string; name: string }; orgs: { id: string; name: string }[];
   roleName: string; children: React.ReactNode; unread: number; add: { href: string; label: string }[]; client: boolean;
 }) {
   const path = usePathname();
   const router = useRouter();
+  const help = helpHref(helpMap, path);
   const [collapsed, setCollapsed] = useState(false);
   const [navOpen, setNavOpen] = useState(false);
   const [palette, setPalette] = useState(false);
@@ -101,6 +106,7 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
             <div className="grow desktop-only" />
             {add.length > 0 && <div className="rel desktop-only"><button className="btn primary sm" onClick={() => setMenu(menu === 'add' ? null : 'add')} aria-haspopup="menu" aria-expanded={menu === 'add'}><Plus />Přidat</button>{menu === 'add' && <div className="menu" role="menu">{add.map((a) => <Link key={a.href} href={a.href} role="menuitem">{a.label}</Link>)}</div>}</div>}
             <Link className="btn icon ghost bell" href="/oznameni" aria-label={unread ? `Oznámení, ${unread} nepřečtených` : 'Oznámení'} title="Oznámení"><Bell size={18} />{unread > 0 && <span className="cnt">{unread > 99 ? '99+' : unread}</span>}</Link>
+            <Link className="btn icon ghost desktop-only" href={help} aria-label="Nápověda k této stránce" title="Nápověda k této stránce"><CircleHelp size={18} /></Link>
             <button className="btn icon ghost" onClick={() => applyTheme(isDark ? 'light' : 'dark')} aria-label={isDark ? 'Světlý režim' : 'Tmavý režim'} title={isDark ? 'Světlý režim' : 'Tmavý režim'}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <div className="rel">
               <button className="avatar" onClick={() => setMenu(menu === 'user' ? null : 'user')} aria-label="Uživatelský účet" aria-haspopup="menu" aria-expanded={menu === 'user'}>{initials || '?'}</button>
@@ -109,6 +115,7 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
                   <div style={{ padding: '6px 10px' }}><b>{user.name || user.email}</b><div className="small muted">{user.email}</div><div className="small dim">{roleName}</div></div>
                   <hr />
                   <Link href="/nastaveni/profil" role="menuitem"><UserCog size={14} /> Můj účet</Link>{!client && <Link href="/nastaveni" role="menuitem"><Settings size={14} /> Nastavení</Link>}
+                  <Link href={help} role="menuitem"><CircleHelp size={14} /> Nápověda</Link>
                   <form action="/api/auth/logout" method="post" onSubmit={beforeLogout}><button type="submit" role="menuitem"><LogOut size={14} /> Odhlásit se</button></form>
                 </div>
               )}

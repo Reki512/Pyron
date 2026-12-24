@@ -9,6 +9,9 @@ export type Block =
 export type DocMeta = { title: string; subtitle?: string; code?: string; org: { name: string; address?: string | null; ico?: string | null; color?: string | null; footer?: string | null; logo?: Buffer | null }; author?: string; date?: string; status?: string; cover?: boolean; draft?: boolean; landscape?: boolean };
 export type Doc = { meta: DocMeta; blocks: Block[] };
 export const PALETTE = ['#0071E3', '#1E8E3E', '#B25E00', '#D70015', '#7A4DD8', '#3A7CA5', '#8E8E93', '#C2185B'];
+/** Barva výseče: významové popisky mají pevnou barvu, ostatní jdou podle palety. */
+const TONE: Record<string, string> = { Kritická: '#A3001A', Vysoká: '#E0412F', Střední: '#E8A317', Nízká: '#8E8E93', Platné: '#1E8E3E', Probíhá: '#0071E3', 'Po termínu': '#E8A317', Prošlé: '#E0412F', Neúspěšné: '#7A4DD8' };
+export const pieColor = (label: string, i: number) => TONE[label] || PALETTE[i % PALETTE.length];
 /** Rozdělí text na úseky podle **tučně**. */
 export const rich = (s: string) => s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((x) => x.startsWith('**') && x.endsWith('**') && x.length > 4 ? { b: true, s: x.slice(2, -2) } : { b: false, s: x });
 /** Horní mez osy dělitelná čtyřmi dílky; u celých čísel vyjdou celé popisky. */

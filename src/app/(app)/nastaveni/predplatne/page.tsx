@@ -1,4 +1,5 @@
-import { q } from '@/lib/org';
+import { redirect } from 'next/navigation';
+import { getOrgCtx, q } from '@/lib/org';
 import { Badge } from '@/components/page';
 import { BillingForm } from '@/components/me-forms';
 import { LIMITS } from '@/lib/limits';
@@ -7,7 +8,8 @@ import { requestPlanAction } from '@/lib/actions/settings';
 import { fmtDate, fmtDateTime, fmtMoney, fmtNum } from '@/lib/format';
 export const metadata = { title: 'Předplatné' };
 const ST: Record<string, [string, string]> = { zkusebni: ['Zkušební provoz', 'info'], aktivni: ['Aktivní', 'ok'], pozastaveno: ['Pozastaveno', 'bad'], ukonceno: ['Ukončeno', 'bad'] };
-export default async function Page() { const d = await q(async (tx, c) => ({ c, s: (await tx.query('select * from subscriptions where organization_id=$1', [c.org.id])).rows[0], plans: (await tx.query('select * from subscription_plans where active order by sort')).rows, u: (await tx.query('select org_usage($1) u', [c.org.id])).rows[0].u, cr: (await tx.query('select * from compute_credits where organization_id=$1 order by created_at desc limit 20', [c.org.id])).rows })); const m = d.c.can('billing.manage'), cur = d.plans.find((p) => p.key === d.s?.plan_key);
+export default async function Page() {
+  if ((await getOrgCtx()).clientScope) redirect('/nastaveni/profil'); const d = await q(async (tx, c) => ({ c, s: (await tx.query('select * from subscriptions where organization_id=$1', [c.org.id])).rows[0], plans: (await tx.query('select * from subscription_plans where active order by sort')).rows, u: (await tx.query('select org_usage($1) u', [c.org.id])).rows[0].u, cr: (await tx.query('select * from compute_credits where organization_id=$1 order by created_at desc limit 20', [c.org.id])).rows })); const m = d.c.can('billing.manage'), cur = d.plans.find((p) => p.key === d.s?.plan_key);
   return <div className="stack"><div className="grid g2"><section className="card"><div className="card-head"><h2>{cur?.name || 'Bez tarifu'}</h2>{d.s && <Badge tone={ST[d.s.status][1]}>{ST[d.s.status][0]}</Badge>}</div>{d.s?.trial_until && <p className="small muted">Zkušební období do {fmtDate(d.s.trial_until)}</p>}{d.s?.current_until && <p className="small muted">Předplaceno do {fmtDate(d.s.current_until)}</p>}{d.s?.requested_plan && <p className="notice small">Žádost o změnu na tarif {d.plans.find((p) => p.key === d.s.requested_plan)?.name} čeká na vyřízení ({fmtDateTime(d.s.requested_at)}).</p>}
       <div className="stack">{LIMITS.map(([k, l]) => { const lim = cur?.limits?.[k], v = Number(d.u?.[k] || 0); return <div key={k}><div className="row small"><span className="grow">{l}</span><b>{fmtNum(v, 1)}{lim != null ? ` / ${fmtNum(lim)}` : ''}</b>{lim == null && <span className="dim">bez limitu</span>}</div>{lim != null && <div className="progress"><i style={{ width: `${Math.min(100, v / lim * 100)}%`, background: v >= lim ? 'var(--bad)' : undefined }} /></div>}</div>; })}</div></section>
     <section className="card"><h2 style={{ marginBottom: 14 }}>Fakturační údaje</h2>{m ? <BillingForm b={d.s?.billing || {}} /> : <p className="muted small">Může upravit jen role s oprávněním Správa předplatného.</p>}</section></div>

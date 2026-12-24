@@ -3,18 +3,17 @@ import { ActionForm, Field, Input, Select, Submit, Textarea } from './form';
 import { updateDocumentAction, uploadDocumentAction, uploadVersionAction } from '@/lib/actions/documents';
 
 import { directUpload } from './direct-upload';
-import { DOC_CATEGORIES } from '@/lib/format';
 
 type Opt = { id: string; name: string };
 type Doc = { id?: string; title?: string; category?: string; folder?: string; description?: string | null; tags?: string[]; valid_until?: string | null; building_id?: string | null; client_id?: string | null };
 
-function Meta({ d, buildings, clients }: { d: Doc; buildings: (Opt & { client: string })[]; clients: Opt[] }) {
+function Meta({ d, buildings, clients, cats }: { cats: Record<string, string>; d: Doc; buildings: (Opt & { client: string })[]; clients: Opt[] }) {
   return (
     <>
       <div className="cols">
         <Field label="Název dokumentu" name="title" required><Input name="title" defaultValue={d.title} required /></Field>
         <Field label="Kategorie" name="category" required>
-          <Select name="category" defaultValue={d.category || 'ostatni'}>{Object.entries(DOC_CATEGORIES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
+          <Select name="category" defaultValue={d.category || 'ostatni'}>{Object.entries(cats).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</Select>
         </Field>
         <Field label="Budova" name="building" help="Dokument se zobrazí v kartě budovy.">
           <Select name="building" defaultValue={d.building_id || ''}><option value="">— bez vazby na budovu —</option>{buildings.map((b) => <option key={b.id} value={b.id}>{b.name} · {b.client}</option>)}</Select>
@@ -31,21 +30,21 @@ function Meta({ d, buildings, clients }: { d: Doc; buildings: (Opt & { client: s
   );
 }
 
-export function UploadForm({ buildings, clients, building, direct }: { buildings: (Opt & { client: string })[]; clients: Opt[]; building?: string; direct?: boolean }) {
+export function UploadForm({ buildings, clients, building, direct, cats, asset }: { cats: Record<string, string>; asset?: { id: string; name: string; building_id: string }; buildings: (Opt & { client: string })[]; clients: Opt[]; building?: string; direct?: boolean }) {
   return (
     <ActionForm action={uploadDocumentAction} transform={direct ? directUpload : undefined}>
       <Field label="Soubor" name="file" required help="PDF, obrázky, Office, CSV, ZIP, GLB, DXF… max. 50 MB"><Input name="file" type="file" required /></Field>
-      <Meta d={{ building_id: building || null }} buildings={buildings} clients={clients} />
+      {asset && <><input type="hidden" name="asset" value={asset.id} /><p className="notice small">Dokument se přiřadí k zařízení {asset.name}.</p></>}<Meta d={{ building_id: asset?.building_id || building || null, category: asset ? 'technicky_list' : undefined }} buildings={buildings} clients={clients} cats={cats} />
       <div className="form-actions"><a className="btn" href="/dokumenty">Zrušit</a><Submit pendingText="Nahrávám…">Nahrát dokument</Submit></div>
     </ActionForm>
   );
 }
 
-export function EditDocForm({ d, buildings, clients }: { d: Doc; buildings: (Opt & { client: string })[]; clients: Opt[] }) {
+export function EditDocForm({ d, buildings, clients, cats }: { cats: Record<string, string>; d: Doc; buildings: (Opt & { client: string })[]; clients: Opt[] }) {
   return (
     <ActionForm action={updateDocumentAction}>
       <input type="hidden" name="id" value={d.id} />
-      <Meta d={d} buildings={buildings} clients={clients} />
+      <Meta d={d} buildings={buildings} clients={clients} cats={cats} />
       <Field label="Důvod změny" name="reason" help="Volitelné, uloží se do historie."><Input name="reason" maxLength={500} /></Field>
       <div className="form-actions"><Submit>Uložit údaje</Submit></div>
     </ActionForm>
