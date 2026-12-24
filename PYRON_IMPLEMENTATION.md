@@ -64,7 +64,6 @@ Migrace jen přidávají. Ověřeno na prázdné databázi i na databázi s daty
 - Neexistující záznam vrací kvůli streamování stav 200 se stránkou „nenalezeno“.
 - Evakuační model je orientační: mřížka 0,25 m, každé podlaží zvlášť, bez validace.
 - Není dvoufázové ověření, push oznámení a jiný jazyk než čeština.
-- Funkce Netlify běží v USA a databáze ve Frankfurtu, stránky se proto načítají pomaleji.
 
 ## 7. Externí závislosti
 
@@ -85,4 +84,4 @@ Migrace jen přidávají. Ověřeno na prázdné databázi i na databázi s daty
 
 ## 9. Nasazení
 
-https://pyron-app.netlify.app, automaticky z větve `main`. Databáze Supabase `pyron` (eu-central-1). Vše běží na bezplatných tarifech; limity, postup a proměnné: `docs/SUPABASE.md`.
+https://pyron-app.netlify.app, automaticky z větve `main`. Databáze Supabase `pyron-us` (us-east-2, stejný region jako funkce Netlify; přesunuto z Frankfurtu 24. 12. 2026). Vše běží na bezplatných tarifech; limity, postup a proměnné: `docs/SUPABASE.md`.

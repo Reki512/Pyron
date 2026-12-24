@@ -1,6 +1,6 @@
 # Produkční prostředí: Supabase a Netlify
 
-1. Supabase projekt v regionu eu-central-1. Lokální `db/local` se na Supabase nespouští.
+1. Supabase projekt v regionu us-east-2 (Ohio), stejně jako funkce Netlify. Jiný region znamená výrazně pomalejší stránky. Lokální `db/local` se na Supabase nespouští.
 2. Migrace ze složky `supabase/migrations` v pořadí podle názvu, potom `supabase/platform/storage_and_cron.sql`.
 3. Privátní bucket `documents`, limit 50 MB.
 4. Role aplikace: `pyron_app` (LOGIN, NOINHERIT, bez práv na tabulky, člen `authenticated`). Připojení přes transakční pooler, port 6543.
