@@ -8,7 +8,8 @@ import { PageHead, Badge, Tabs } from '@/components/page';
 import { ConfirmButton } from '@/components/confirm';
 import { EditDocForm, VersionForm } from '@/components/doc-forms';
 import { AuditList } from '@/components/audit-list';
-import { deleteDocumentAction, setDocumentStatusAction, trashDocumentAction } from '@/lib/actions/documents';
+import { Comments, loadComments } from '@/components/entity/shared';
+import { acknowledgeAction, deleteDocumentAction, setDocumentStatusAction, trashDocumentAction } from '@/lib/actions/documents';
 import { DOC_CATEGORIES, DOC_STATUS, fmtBytes, fmtDateTime, validity } from '@/lib/format';
 
 export default async function Page({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ tab?: string }> }) {
@@ -22,10 +23,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     const opts = tab === 'upravit' ? await docOptions(tx, ctx.org.id) : null;
     const audit = tab === 'historie' && ctx.can('audit.read') ? (await tx.query(`select a.*, p.full_name, p.email from audit_logs a left join profiles p on p.id=a.actor_id
       where a.organization_id=$2 and (a.record_id=$1 or a.new_data->>'document_id'=$1::text) order by a.id desc limit 200`, [id, ctx.org.id])).rows : [];
-    return { doc, versions, opts, audit, ctx };
+    const acks = (await tx.query('select a.user_id, a.version, a.created_at, coalesce(p.full_name,p.email) who from acknowledgements a left join profiles p on p.id=a.user_id where a.document_id=$1 order by a.created_at desc', [id])).rows; const com = tab === '' ? await loadComments(tx, 'documents', id) : [];
+    return { doc, versions, opts, audit, ctx, acks, com };
   });
   if (!d) notFound();
-  const { doc, versions, opts, audit, ctx } = d;
+  const { doc, versions, opts, audit, ctx, acks, com } = d; const mine = acks.find((a) => a.user_id === ctx.user.id && a.version === doc.current_version);
   const cur = versions.find((v) => v.version === doc.current_version);
   // Podepsané odkazy se vydávají až po načtení záznamu přes RLS (= uživatel má k dokumentu přístup).
   const view = cur ? await fileUrl(cur) : null, dl = cur ? await fileUrl(cur, { download: true }) : null;
@@ -68,7 +70,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
                 : <img src={view!} alt={doc.title} style={{ width: '100%', height: 'auto', borderRadius: 14, display: 'block' }} />
             ) : <div className="empty"><h3>Náhled není k dispozici</h3><p>Typ {cur.mime_type}. Soubor si stáhněte.</p>{dl && <a className="btn primary" href={dl}>Stáhnout {cur.file_name}</a>}</div>}
           </section>
-          <section className="card">
+          <div className="stack"><section className="card">
             <h2 style={{ marginBottom: 12 }}>Metadata</h2>
             <dl className="kv" style={{ gridTemplateColumns: '120px 1fr' }}>
               <dt>Soubor</dt><dd>{cur ? `${cur.file_name} (${fmtBytes(cur.size_bytes)})` : '—'}</dd>
@@ -81,7 +83,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
               <dt>Změněno</dt><dd>{fmtDateTime(doc.updated_at)}</dd>
               <dt>Popis</dt><dd style={{ whiteSpace: 'pre-wrap' }}>{doc.description || '—'}</dd>
             </dl>
-          </section>
+          </section></div>
+          <div className="stack">{cur && doc.status === 'schvaleny' && <section className="card"><h2 style={{ marginBottom: 8 }}>Seznámení s dokumentem</h2>{mine ? <p className="notice small" style={{ margin: 0 }}>Potvrdili jste, že verzi {doc.current_version} znáte ({fmtDateTime(mine.created_at)}).</p> : <><p className="small muted">Přečtěte si dokument a potvrďte, že jste se s ním seznámili.</p><form action={acknowledgeAction}><input type="hidden" name="id" value={id} /><button className="btn primary">Potvrzuji, že dokument znám</button></form></>}{!ctx.clientScope && acks.length > 0 && <ul className="rowlist" style={{ marginTop: 12 }}>{acks.map((a, i) => <li key={i}><span className="small">{a.who}</span><span className="small muted">verze {a.version}, {fmtDateTime(a.created_at)}</span></li>)}</ul>}</section>}
+          <Comments list={com} entity="documents" id={id} ctx={ctx} path={base} title="Dotazy k dokumentu" /></div>
         </div>
       )}
 

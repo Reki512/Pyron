@@ -1,0 +1,6 @@
+'use client';
+import { ActionForm, Field, Input, Select, Submit, Textarea } from './form';
+import { reportProblemAction } from '@/lib/actions/portal';
+import { directUpload } from './direct-upload';
+import { shrink } from './entity/parts';
+export function ProblemForm({ client, buildings, direct }: { client: string; buildings: { id: string; name: string }[]; direct: boolean }) { return <ActionForm action={reportProblemAction} transform={async (fd) => { const f = fd.get('file'); if (!(f instanceof File) || !f.size) { fd.delete('file'); return fd; } const s = await shrink(fd); return direct ? directUpload(s) : s; }}><input type="hidden" name="client" value={client} /><Field label="Kde" name="building" required><Select name="building">{buildings.map((b) => <option key={b.id} value={b.name}>{b.name}</option>)}</Select></Field><Field label="Přesné místo" name="place"><Input name="place" placeholder="např. 2. patro, chodba u výtahu" /></Field><Field label="Co se děje" name="body" required><Textarea name="body" rows={4} /></Field><Field label="Fotka" name="file"><Input name="file" type="file" accept="image/*" /></Field><div className="form-actions"><Submit pendingText="Odesílám…">Odeslat správci</Submit></div></ActionForm>; }

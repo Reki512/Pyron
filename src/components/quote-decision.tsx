@@ -1,0 +1,5 @@
+'use client';
+import { useState } from 'react';
+import { ActionForm, Field, Submit, Textarea } from './form';
+import { quoteDecideAction } from '@/lib/actions/panels';
+export function QuoteDecision({ id, total }: { id: string; total: string }) { const [a, setA] = useState<'' | '1' | '0'>(''); if (!a) return <div className="stack" style={{ gap: 8 }}><button className="btn primary" onClick={() => setA('1')}>Přijmout nabídku</button><button className="btn" onClick={() => setA('0')}>Odmítnout</button></div>; return <ActionForm key={a} action={quoteDecideAction}><input type="hidden" name="id" value={id} /><input type="hidden" name="accept" value={a} /><p style={{ margin: 0 }}>{a === '1' ? <>Závazně přijímáte nabídku za <b>{total}</b> včetně DPH.</> : 'Nabídku odmítnete. Správce uvidí váš důvod.'}</p><Field label={a === '1' ? 'Poznámka pro správce' : 'Důvod (nepovinné)'} name="note"><Textarea name="note" rows={3} /></Field><div className="form-actions"><button type="button" className="btn" onClick={() => setA('')}>Zpět</button><Submit pendingText="Odesílám…">{a === '1' ? 'Potvrdit přijetí' : 'Potvrdit odmítnutí'}</Submit></div></ActionForm>; }

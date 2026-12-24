@@ -1,0 +1,1 @@
+export const JOBS: Record<string, { l: string; t: string }> = { ceka: { l: 'Ve frontě', t: 'info' }, bezi: { l: 'Počítá se', t: 'info' }, dokonceno: { l: 'Dokončeno', t: 'ok' }, chyba: { l: 'Chyba', t: 'bad' }, zruseno: { l: 'Zrušeno', t: '' } };

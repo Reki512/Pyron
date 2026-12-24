@@ -1,135 +1,49 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { ClipboardCheck, FireExtinguisher, TriangleAlert, QrCode, FileUp, CheckSquare, Building2 } from 'lucide-react';
 import { q } from '@/lib/org';
 import { PageHead, Empty, Badge } from '@/components/page';
 import { AuditList } from '@/components/audit-list';
-import { DOC_CATEGORIES, fmtDate, fmtNum } from '@/lib/format';
+import { ChartSvg } from '@/components/doc-view';
+import { PortfolioMap, type Pin } from '@/components/map';
+import { fmtDate, fmtNum, plural, TZ } from '@/lib/format';
+import { bySlug, optLabel, today } from '@/lib/modules';
+import { one, UUID, type SP } from '@/lib/entity';
 
-export const metadata = { title: 'Dashboard' };
-
-function MonthBars({ data }: { data: { m: string; n: number }[] }) {
-  const max = Math.max(1, ...data.map((d) => d.n)), W = 600, H = 150, bw = W / data.length;
-  return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H + 24}`} role="img" aria-label="Počet nahraných dokumentů po měsících">
-      {data.map((d, i) => {
-        const h = (d.n / max) * (H - 18);
-        return (
-          <g key={d.m}>
-            <rect x={i * bw + bw * 0.18} y={H - h} width={bw * 0.64} height={Math.max(h, d.n ? 2 : 0)} rx={4} fill="var(--accent)"><title>{`${d.m}: ${d.n}`}</title></rect>
-            {d.n > 0 && <text x={i * bw + bw / 2} y={H - h - 5} textAnchor="middle">{d.n}</text>}
-            <text x={i * bw + bw / 2} y={H + 16} textAnchor="middle">{d.m.slice(5)}/{d.m.slice(2, 4)}</text>
-          </g>
-        );
-      })}
-      <line x1="0" x2={W} y1={H} y2={H} stroke="var(--line-2)" />
-    </svg>
-  );
-}
-
-function Bars({ rows }: { rows: { label: string; n: number }[] }) {
-  const max = Math.max(1, ...rows.map((r) => r.n));
-  return <div className="bars">{rows.map((r) => <div key={r.label} className="bar-row"><span className="small" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.label}</span><i style={{ width: `${(r.n / max) * 100}%` }} /><b className="small">{r.n}</b></div>)}</div>;
-}
-
-export default async function Page({ searchParams }: { searchParams: Promise<{ klient?: string; obdobi?: string }> }) {
-  const sp = await searchParams;
-  const client = sp.klient && /^[0-9a-f-]{36}$/.test(sp.klient) ? sp.klient : '';
-  const months = sp.obdobi === '6' ? 6 : sp.obdobi === '24' ? 24 : 12;
-  const d = await q(async (tx, ctx) => {
-    const o = ctx.org.id, cf = `($2='' or client_id::text=$2)`;
-    const one = async (sql: string) => (await tx.query(sql, [o, client])).rows[0].n as number;
-    const k = {
-      buildings: await one(`select count(*)::int n from buildings where organization_id=$1 and archived_at is null and ${cf}`),
-      clients: await one(`select count(*)::int n from clients where organization_id=$1 and archived_at is null and ($2='' or id::text=$2)`),
-      floors: await one(`select count(*)::int n from floors f join buildings b on b.id=f.building_id where f.organization_id=$1 and b.archived_at is null and ($2='' or b.client_id::text=$2)`),
-      rooms: await one(`select count(*)::int n from rooms r join floors f on f.id=r.floor_id join buildings b on b.id=f.building_id where r.organization_id=$1 and b.archived_at is null and ($2='' or b.client_id::text=$2)`),
-      docs: await one(`select count(*)::int n from documents where organization_id=$1 and deleted_at is null and ${cf}`),
-      pending: await one(`select count(*)::int n from documents where organization_id=$1 and deleted_at is null and status='ke_schvaleni' and ${cf}`),
-      expired: await one(`select count(*)::int n from documents where organization_id=$1 and deleted_at is null and valid_until < current_date and ${cf}`),
-      expiring: await one(`select count(*)::int n from documents where organization_id=$1 and deleted_at is null and valid_until between current_date and current_date + 30 and ${cf}`),
-      sims: await one(`select count(*)::int n from evacuation_scenarios e join buildings b on b.id=e.building_id where e.organization_id=$1 and ($2='' or b.client_id::text=$2)`),
-    };
-    const perMonth = (await tx.query(`select to_char(m,'YYYY-MM') m, coalesce(x.n,0)::int n from generate_series(date_trunc('month', now()) - make_interval(months => $3 - 1), date_trunc('month', now()), interval '1 month') m
-        left join (select date_trunc('month', created_at) mm, count(*) n from documents where organization_id=$1 and deleted_at is null and ($2='' or client_id::text=$2) group by 1) x on x.mm = m order by m`, [o, client, months])).rows;
-    const byCat = (await tx.query(`select category, count(*)::int n from documents where organization_id=$1 and deleted_at is null and ${cf} group by 1 order by 2 desc limit 8`, [o, client])).rows;
-    const byType = (await tx.query(`select coalesce(building_type,'Neuvedeno') t, count(*)::int n from buildings where organization_id=$1 and archived_at is null and ${cf} group by 1 order by 2 desc limit 8`, [o, client])).rows;
-    const deadlines = (await tx.query(`select d.id, d.title, d.valid_until, b.name building from documents d left join buildings b on b.id=d.building_id
-        where d.organization_id=$1 and d.deleted_at is null and d.valid_until is not null and d.valid_until <= current_date + 90 and ($2='' or d.client_id::text=$2) order by d.valid_until limit 8`, [o, client])).rows;
-    const gps = (await tx.query(`select id, name, gps_lat, gps_lng from buildings where organization_id=$1 and archived_at is null and gps_lat is not null and ${cf} order by name limit 8`, [o, client])).rows;
-    const activity = ctx.can('audit.read') ? (await tx.query(`select a.*, p.full_name, p.email from audit_logs a left join profiles p on p.id=a.actor_id where a.organization_id=$1
-        and a.table_name in ('buildings','clients','documents','floors','rooms','sites','evacuation_scenarios','document_versions') order by a.id desc limit 10`, [o])).rows : [];
-    const clients = (await tx.query('select id, name from clients where organization_id=$1 and archived_at is null order by name', [o])).rows;
-    return { k, perMonth, byCat, byType, deadlines, gps, activity, clients, ctx };
-  });
-  const { k, ctx } = d;
-  const empty = k.buildings === 0 && k.clients === 0 && k.docs === 0;
-  return (
-    <>
-      <PageHead title="Dashboard" sub={ctx.org.name}>
-        <form className="row" style={{ gap: 8 }}>
-          <select className="input" name="klient" defaultValue={client} aria-label="Klient" style={{ height: 36, width: 'auto' }}><option value="">Všichni klienti</option>{d.clients.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select>
-          <select className="input" name="obdobi" defaultValue={String(months)} aria-label="Období" style={{ height: 36, width: 'auto' }}><option value="6">6 měsíců</option><option value="12">12 měsíců</option><option value="24">24 měsíců</option></select>
-          <button className="btn sm" type="submit">Použít</button>
-        </form>
-      </PageHead>
-
-      {empty && (
-        <section className="card" style={{ marginBottom: 16 }}>
-          <h2>Začněte s PYRONem</h2>
-          <p className="muted">Organizace je zatím prázdná. Doporučený postup:</p>
-          <ol style={{ lineHeight: 2, margin: 0 }}>
-            <li><Link href="/klienti?novy=1">Založte klienta</Link> a v něm areál</li>
-            <li><Link href="/objekty/novy">Přidejte budovu</Link>, podlaží a místnosti</li>
-            <li><Link href="/dokumenty?nahrat=1">Nahrajte dokumentaci</Link> (PBŘ, revize, certifikáty)</li>
-            <li>V <Link href="/nastaveni/uzivatele">Nastavení</Link> přizvěte kolegy a přidělte jim role</li>
-          </ol>
-        </section>
-      )}
-
-      <div className="grid g4">
-        <Link href="/objekty" className="card stat" style={{ color: 'inherit', textDecoration: 'none' }}><small>Spravované budovy</small><b>{fmtNum(k.buildings)}</b><span className="hint">{k.floors} podlaží · {k.rooms} místností</span></Link>
-        <Link href="/klienti" className="card stat" style={{ color: 'inherit', textDecoration: 'none' }}><small>Klienti</small><b>{fmtNum(k.clients)}</b><span className="hint">aktivní</span></Link>
-        <Link href="/dokumenty" className="card stat" style={{ color: 'inherit', textDecoration: 'none' }}><small>Dokumenty</small><b>{fmtNum(k.docs)}</b><span className="hint">{k.pending} ke schválení</span></Link>
-        <Link href="/dokumenty?platnost=prosla" className="card stat" style={{ color: 'inherit', textDecoration: 'none' }}><small>Prošlá platnost</small><b style={{ color: k.expired ? 'var(--bad)' : undefined }}>{fmtNum(k.expired)}</b><span className="hint">{k.expiring} končí do 30 dnů</span></Link>
-      </div>
-
-      <div className="grid g3" style={{ marginTop: 16 }}>
-        <section className="card span2">
-          <div className="card-head"><h2>Nahrané dokumenty</h2><span className="meta">posledních {months} měsíců</span></div>
-          <MonthBars data={d.perMonth} />
-        </section>
-        <section className="card">
-          <div className="card-head"><h2>Lhůty dokumentů</h2><span className="meta">90 dnů</span></div>
-          {d.deadlines.length === 0 ? <p className="small muted">Žádný dokument nekončí v příštích 90 dnech.</p> : (
-            <ul className="timeline">{d.deadlines.map((x) => { const past = new Date(x.valid_until) < new Date(); return (
-              <li key={x.id}><span className="dot" style={{ color: past ? 'var(--bad)' : 'var(--warn)' }} /><span><Link href={`/dokumenty/${x.id}`}>{x.title}</Link><br /><span className="small muted">{x.building || 'bez budovy'}</span></span><Badge tone={past ? 'bad' : 'warn'}>{fmtDate(x.valid_until)}</Badge></li>); })}</ul>
-          )}
-        </section>
-        <section className="card">
-          <div className="card-head"><h2>Dokumenty podle kategorie</h2></div>
-          {d.byCat.length ? <Bars rows={d.byCat.map((r) => ({ label: DOC_CATEGORIES[r.category], n: r.n }))} /> : <p className="small muted">Bez dat.</p>}
-        </section>
-        <section className="card">
-          <div className="card-head"><h2>Budovy podle typu</h2></div>
-          {d.byType.length ? <Bars rows={d.byType.map((r) => ({ label: r.t, n: r.n }))} /> : <p className="small muted">Bez dat.</p>}
-        </section>
-        <section className="card">
-          <div className="card-head"><h2>Objekty s polohou</h2><span className="meta">{d.gps.length}</span></div>
-          {d.gps.length === 0 ? <p className="small muted">U budov zatím nejsou GPS souřadnice. Mapa portfolia přibude s mapovou integrací.</p> : (
-            <ul className="timeline">{d.gps.map((g) => <li key={g.id}><span className="dot" /><Link href={`/objekty/${g.id}`}>{g.name}</Link><a className="small" href={`https://www.openstreetmap.org/?mlat=${g.gps_lat}&mlon=${g.gps_lng}#map=17/${g.gps_lat}/${g.gps_lng}`} target="_blank" rel="noopener noreferrer">mapa</a></li>)}</ul>
-          )}
-        </section>
-        {ctx.can('audit.read') && (
-          <section className="card span2">
-            <div className="card-head"><h2>Poslední aktivity</h2><Link className="meta" href="/nastaveni/audit">Celá historie</Link></div>
-            {d.activity.length ? <AuditList rows={d.activity} /> : <Empty title="Zatím žádná aktivita" />}
-          </section>
-        )}
-        <section className="card">
-          <div className="card-head"><h2>Simulace</h2></div>
-          <div className="stat"><b>{k.sims}</b><span className="hint">evakuačních scénářů (orientační prototyp)</span></div>
-          <p className="small muted">Moduly zařízení, kontrol, revizí, závad, rizik a školení přibudou ve Fázi 2. Jejich ukazatele se zde objeví až s reálnými daty.</p>
-        </section>
-      </div>
-    </>
-  );
+export const metadata = { title: 'Přehled' };
+type Due = { d: string; t: string; h: string; k: string; s?: string };
+export default async function Page({ searchParams }: { searchParams: Promise<SP> }) {
+  const sp = await searchParams; const cl = UUID.test(one(sp.klient)) ? one(sp.klient) : null, bl = UUID.test(one(sp.objekt)) ? one(sp.objekt) : null, months = [6, 12, 24].includes(Number(one(sp.obdobi))) ? Number(one(sp.obdobi)) : 12;
+  const d = await q(async (tx, ctx) => { if (ctx.clientScope) return null; const c = ctx.can, a = [ctx.org.id, cl, bl]; const F = (al = 't') => `${al}.organization_id=$1 and ($2::uuid is null or ${al}.client_id=$2) and ($3::uuid is null or ${al}.building_id=$3)`; const n = async (ok: boolean, sql: string) => ok ? (await tx.query(sql, a)).rows[0].n as number : null; const rows = async (ok: boolean, sql: string, x: unknown[] = []) => ok ? (await tx.query(sql, [...a, ...x])).rows : [];
+    const k = { buildings: await n(c('objects.read'), 'select count(*)::int n from buildings where organization_id=$1 and archived_at is null and ($2::uuid is null or client_id=$2) and ($3::uuid is null or id=$3)'), clients: await n(c('clients.read'), 'select count(*)::int n from clients where organization_id=$1 and archived_at is null and ($2::uuid is null or id=$2) and $3::uuid is null'), assets: await n(c('assets.read'), `select count(*)::int n from assets t where ${F()} and status<>'vyrazeno'`), assetsOk: await n(c('assets.read'), `select count(*)::int n from assets t where ${F()} and status<>'vyrazeno' and next_inspection_on>=current_date`), assetsLate: await n(c('assets.read'), `select count(*)::int n from assets t where ${F()} and status<>'vyrazeno' and next_inspection_on<current_date`), defects: await n(c('defects.read'), `select count(*)::int n from defects t where ${F()} and status not in ('odstranena','uzavrena')`), defectsLate: await n(c('defects.read'), `select count(*)::int n from defects t where ${F()} and status not in ('odstranena','uzavrena') and due_on<current_date`), insp: await n(c('inspections.read'), `select count(*)::int n from inspections t where ${F()} and status in ('naplanovano','probiha')`), inspLate: await n(c('inspections.read'), `select count(*)::int n from inspections t where ${F()} and status in ('naplanovano','probiha') and planned_on<current_date`), risks: await n(c('risks.read'), `select count(*)::int n from risks t where ${F()} and status<>'archivovano'`), docsLate: await n(c('documents.read'), `select count(*)::int n from documents t where ${F()} and deleted_at is null and valid_until<current_date`), train: c('academy.read') ? (await tx.query("select count(*)::int n from training_assignments where organization_id=$1 and status in ('prideleno','probiha')", [ctx.org.id])).rows[0].n as number : null, proj: await n(c('simulations.read'), `select ((select count(*) from simulation_projects t where ${F()} and status='aktivni')${c('pbr.read') ? ` + (select count(*) from pbr_projects t where ${F()} and status<>'schvaleny')` : ''})::int n`), sims: await n(c('simulations.read'), `select ((select count(*) from evacuation_scenarios t where ${F()}) + (select count(*) from simulation_jobs j where j.organization_id=$1 and j.status='dokonceno' and ($2::uuid is null or j.client_id=$2)))::int n`) };
+    const due: Due[] = []; const me = ctx.user.id; const L = 'current_date+30';
+    for (const r of await rows(c('inspections.read'), `select id,title,planned_on d,(select name from buildings where id=building_id) b from inspections t where ${F()} and status in ('naplanovano','probiha') and planned_on<=${L} order by planned_on limit 12`)) due.push({ d: r.d, t: r.title, h: `/kontroly/${r.id}`, k: 'Kontrola', s: r.b });
+    for (const r of await rows(c('defects.read'), `select id,title,due_on d,(select name from buildings where id=building_id) b from defects t where ${F()} and status not in ('odstranena','uzavrena') and due_on<=${L} order by due_on limit 12`)) due.push({ d: r.d, t: r.title, h: `/zavady/${r.id}`, k: 'Závada', s: r.b });
+    for (const r of (await tx.query(`select id,title,due_on d from tasks where organization_id=$1 and status<>'hotovo' and due_on<=${L} and assignee_id=$2 order by due_on limit 12`, [ctx.org.id, me])).rows) due.push({ d: r.d, t: r.title, h: `/ukoly/${r.id}`, k: 'Úkol' });
+    for (const r of await rows(c('documents.read'), `select id,title,valid_until d from documents t where ${F()} and deleted_at is null and valid_until<=${L} order by valid_until limit 8`)) due.push({ d: r.d, t: r.title, h: `/dokumenty/${r.id}`, k: 'Dokument' });
+    const M = `generate_series(date_trunc('month',now())-make_interval(months=>$4-1), date_trunc('month',now()), interval '1 month') m`; const mon = (t: string, col: string, w = 'true') => `select to_char(m,'MM/YY') l, (select count(*)::int from ${t} t where ${F()} and t.${col}>=m and t.${col}<m+interval '1 month' and ${w}) n from ${M} order by m`;
+    const inspM = await rows(c('inspections.read'), mon('inspections', 'finished_at'), [months]), inc = await rows(c('incidents.read'), mon('incidents', 'happened_at'), [months]), defM = await rows(c('defects.read'), mon('defects', 'created_at'), [months]), astM = await rows(c('assets.read'), `select to_char(m,'MM/YY') l, (select count(*)::int from assets t where ${F()} and t.created_at<m+interval '1 month' and (t.retired_on is null or t.retired_on>=m)) n from ${M} order by m`, [months]);
+    const sev = await rows(c('defects.read'), `select severity s, count(*)::int n from defects t where ${F()} and status not in ('odstranena','uzavrena') group by 1`); const revB = await rows(c('assets.read') && c('objects.read'), `select b.name l, count(*) filter (where t.next_inspection_on>=current_date)::int ok, count(*) filter (where t.next_inspection_on<current_date)::int late, count(*) filter (where t.next_inspection_on is null)::int na from assets t join buildings b on b.id=t.building_id where ${F()} and t.status<>'vyrazeno' group by 1 order by 3 desc, 2 desc limit 10`);
+    const risk = await rows(c('risks.read'), `select to_char(m,'MM/YY') l, (select round(avg(s),1) from (select distinct on (x.risk_id) coalesce(x.p_after*x.i_after,x.p_before*x.i_before) s from risk_assessments x join risks t on t.id=x.risk_id where ${F()} and x.created_at<m+interval '1 month' order by x.risk_id,x.created_at desc) z) n from ${M} order by m`, [months]);
+    const pins: Pin[] = (await rows(c('objects.read'), `select b.id,b.name,b.gps_lat lat,b.gps_lng lng, (select count(*)::int from defects t where t.building_id=b.id and t.status not in ('odstranena','uzavrena')) df, (select count(*)::int from assets t where t.building_id=b.id and t.status<>'vyrazeno' and t.next_inspection_on<current_date) al from buildings b where b.organization_id=$1 and b.archived_at is null and b.gps_lat is not null and ($2::uuid is null or b.client_id=$2) and ($3::uuid is null or b.id=$3) limit 1000`)).map((x) => ({ id: x.id, name: x.name, lat: Number(x.lat), lng: Number(x.lng), tone: x.al ? 'bad' : x.df ? 'warn' : 'ok', note: `${x.df} otevřených závad, ${x.al} prošlých kontrol` }));
+    const act = c('audit.read') ? (await tx.query(`select a.*, p.full_name, p.email from audit_logs a left join profiles p on p.id=a.actor_id where a.organization_id=$1 and a.table_name not in ('role_permissions','subscriptions','inspection_assets') order by a.id desc limit 8`, [ctx.org.id])).rows : [];
+    const setup = { client: (k.clients ?? 1) > 0, building: (k.buildings ?? 1) > 0, floor: (await tx.query('select exists(select 1 from floors where organization_id=$1) e', [ctx.org.id])).rows[0].e, asset: (k.assets ?? 1) > 0, tpl: c('inspections.write') ? (await tx.query('select exists(select 1 from inspections where organization_id=$1) e', [ctx.org.id])).rows[0].e : true, fb: (await tx.query('select id from buildings where organization_id=$1 and archived_at is null order by created_at limit 1', [ctx.org.id])).rows[0]?.id as string | undefined };
+    return { ctx, k, due: due.sort((x, y) => x.d.localeCompare(y.d)).slice(0, 10), inspM, inc, defM, astM, sev, revB, risk, pins, act, setup, clients: c('clients.read') ? (await tx.query('select id,name from clients where organization_id=$1 and archived_at is null order by name', [ctx.org.id])).rows : [], blds: c('objects.read') ? (await tx.query('select id,name from buildings where organization_id=$1 and archived_at is null and ($2::uuid is null or client_id=$2) order by name', [ctx.org.id, cl])).rows : [] }; });
+  if (!d) redirect('/portal'); const { k, ctx, setup } = d; const c = ctx.can, t0 = today(); const h = Number(new Date().toLocaleString('en-GB', { timeZone: TZ, hour: '2-digit', hour12: false })); const hi = h >= 5 && h < 10 ? 'Dobré ráno' : h < 18 ? 'Dobrý den' : 'Dobrý večer'; const name = ctx.user.name?.split(' ')[0];
+  const steps = [[setup.client, 'Založte klienta a areál', '/klienti?novy=1', 'Pro koho budovu spravujete. U vlastní firmy založte sami sebe.'], [setup.building, 'Přidejte budovu', '/objekty/novy', 'Adresa, typ a základní údaje.'], [setup.floor, 'Doplňte podlaží a místnosti', setup.fb ? `/objekty/${setup.fb}?tab=podlazi` : '/objekty', 'Aby bylo jasné, kde co je.'], [setup.asset, 'Zapište zařízení', '/zarizeni/novy', 'Hasicí přístroje, hydranty… nebo je naimportujte z Excelu.'], [setup.tpl, 'Naplánujte první kontrolu', '/kontroly/novy', 'Výsledkem bude protokol v PDF.']] as [boolean, string, string, string][]; const left = steps.filter((s) => !s[0]).length;
+  const K = ({ h: hr, l, v, hint, bad }: { h: string; l: string; v: number | null; hint?: string; bad?: boolean }) => v == null ? null : <Link href={hr} className="card stat" style={{ color: 'inherit', textDecoration: 'none' }}><small>{l}</small><b style={{ color: bad ? 'var(--bad)' : undefined }}>{fmtNum(v)}</b>{hint && <span className="hint">{hint}</span>}</Link>;
+  const quick = [c('defects.write') && ['/zavady/novy', 'Nahlásit závadu', TriangleAlert], c('inspections.write') && ['/kontroly/novy', 'Naplánovat kontrolu', ClipboardCheck], c('assets.write') && ['/zarizeni/novy', 'Přidat zařízení', FireExtinguisher], c('tasks.write') && ['/ukoly/novy', 'Nový úkol', CheckSquare], c('documents.write') && ['/dokumenty?nahrat=1', 'Nahrát dokument', FileUp], c('assets.read') ? ['/teren/sken', 'Naskenovat QR', QrCode] : ['/objekty', 'Objekty', Building2]].filter(Boolean) as [string, string, typeof QrCode][]; const val = (r: { n: number | null }[]) => r.some((x) => x.n);
+  const pct = k.assets && (k.assetsOk! + k.assetsLate!) ? Math.round(k.assetsOk! / k.assets * 100) : null;
+  return <><PageHead title={`${hi}${name ? ', ' + name : ''}`} sub={ctx.org.name}><form className="row" style={{ gap: 8 }}>{d.clients.length > 1 && <select className="input" name="klient" defaultValue={cl || ''} aria-label="Klient" style={{ height: 36, width: 'auto', maxWidth: 180 }}><option value="">Všichni klienti</option>{d.clients.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}{d.blds.length > 1 && <select className="input" name="objekt" defaultValue={bl || ''} aria-label="Objekt" style={{ height: 36, width: 'auto', maxWidth: 180 }}><option value="">Všechny objekty</option>{d.blds.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>}<select className="input" name="obdobi" defaultValue={String(months)} aria-label="Období" style={{ height: 36, width: 'auto' }}><option value="6">6 měsíců</option><option value="12">12 měsíců</option><option value="24">24 měsíců</option></select><button className="btn sm">Použít</button></form></PageHead>
+    {left > 0 && c('objects.write') && <section className="card" style={{ marginBottom: 16 }}><div className="card-head"><h2>{left === 5 ? 'Začněte s PYRONem' : 'Dokončete nastavení'}</h2><span className="meta">{5 - left} z 5 hotovo</span></div><ol className="steps-list">{steps.map(([ok, t, hr, s], i) => { const nxt = !ok && steps.findIndex((x) => !x[0]) === i; return <li key={t} className={ok ? 'done' : ''}><span className="n">{ok ? '✓' : i + 1}</span><span className="grow"><b>{t}</b>{!ok && <><br /><span className="small muted">{s}</span></>}</span>{!ok && <Link className={'btn sm' + (nxt ? ' primary' : '')} href={hr}>{nxt ? 'Pokračovat' : 'Otevřít'}</Link>}</li>; })}</ol></section>}
+    {quick.length > 0 && <div className="quick" style={{ marginBottom: 16 }}>{quick.map(([hr, l, I]) => <Link key={hr} href={hr}><I size={20} />{l}</Link>)}</div>}
+    <div className="kpis"><K h="/objekty" l="Objekty" v={k.buildings} hint={k.clients != null ? plural(k.clients, 'klient', 'klienti', 'klientů') : undefined} /><K h="/zarizeni" l="Zařízení" v={k.assets} hint={pct != null ? `${pct} % s platnou kontrolou` : undefined} /><K h="/zarizeni?lhuta=prosla" l="Prošlé kontroly zařízení" v={k.assetsLate} bad={!!k.assetsLate} /><K h="/zavady?otevrene=1" l="Otevřené závady" v={k.defects} hint={k.defectsLate ? `${k.defectsLate} po termínu` : undefined} bad={!!k.defectsLate} /><K h="/kontroly?stav=naplanovano" l="Plánované kontroly" v={k.insp} hint={k.inspLate ? `${k.inspLate} po termínu` : undefined} bad={!!k.inspLate} /><K h="/rizika" l="Aktivní rizika" v={k.risks} /><K h="/academy/prehled" l="Čekající školení" v={k.train} /><K h="/dokumenty?platnost=prosla" l="Prošlé dokumenty" v={k.docsLate} bad={!!k.docsLate} /><K h="/studio/pozar" l="Rozpracované projekty" v={k.proj} hint={k.sims != null ? plural(k.sims, 'simulace', 'simulace', 'simulací') : undefined} /></div>
+    <div className="grid g3" style={{ marginTop: 16 }}><section className="card span2"><div className="card-head"><h2>Co vás čeká</h2><Link className="meta" href="/kalendar">Kalendář</Link></div>{d.due.length ? <ul className="timeline">{d.due.map((x, i) => <li key={i}><span className="dot" style={{ color: x.d < t0 ? 'var(--bad)' : 'var(--accent)' }} /><span><Link href={x.h}>{x.t}</Link><br /><span className="small muted">{x.k}{x.s && ` · ${x.s}`}</span></span><Badge tone={x.d < t0 ? 'bad' : x.d === t0 ? 'warn' : ''}>{x.d === t0 ? 'dnes' : fmtDate(x.d)}</Badge></li>)}</ul> : <Empty title="V příštích 30 dnech nic nehoří">Termíny kontrol, závad, úkolů a dokumentů se objeví tady.</Empty>}</section>
+      {d.sev.length > 0 && <section className="card"><h2 style={{ marginBottom: 12 }}>Závady podle závažnosti</h2><ChartSvg c={{ kind: 'pie', title: 'Závady', labels: d.sev.map((x) => optLabel(bySlug('zavady')!.fields.find((f) => f.k === 'severity')!.o, x.s)), series: [{ name: 'Počet', values: d.sev.map((x) => x.n) }] }} /></section>}
+      {d.revB.length > 0 && <section className="card span2"><h2 style={{ marginBottom: 12 }}>Kontroly zařízení podle objektů</h2><ChartSvg c={{ kind: 'bar', title: 'Stav kontrol', labels: d.revB.map((x) => x.l), series: [{ name: 'Platné', color: '#1E8E3E', values: d.revB.map((x) => x.ok) }, { name: 'Prošlé', color: '#D70015', values: d.revB.map((x) => x.late) }, { name: 'Bez termínu', color: '#8E8E93', values: d.revB.map((x) => x.na) }] }} /></section>}
+      {(val(d.inspM) || val(d.defM) || val(d.inc)) && <section className="card span2"><h2 style={{ marginBottom: 12 }}>Provedené kontroly, nové závady a incidenty</h2><ChartSvg c={{ kind: 'bar', title: 'Vývoj', labels: (d.inspM.length ? d.inspM : d.defM).map((x) => x.l), series: [{ name: 'Kontroly', values: d.inspM.map((x) => x.n) }, { name: 'Závady', values: d.defM.map((x) => x.n) }, { name: 'Incidenty', values: d.inc.map((x) => x.n) }].filter((s) => s.values.length) }} /></section>}
+      {d.risk.some((x) => x.n != null) && <section className="card"><h2 style={{ marginBottom: 12 }}>Vývoj rizikovosti</h2><ChartSvg narrow c={{ kind: 'line', title: 'Průměrné skóre', labels: d.risk.map((x) => x.l), series: [{ name: 'Průměrné skóre', values: d.risk.map((x) => x.n) }] }} /><p className="small dim" style={{ marginBottom: 0 }}>Průměrné skóre rizik po opatření podle vaší metodiky. Není to hodnocení bezpečnosti objektu.</p></section>}
+      {val(d.astM) && <section className="card"><h2 style={{ marginBottom: 12 }}>Počet zařízení</h2><ChartSvg narrow c={{ kind: 'line', title: 'Počet zařízení', labels: d.astM.map((x) => x.l), series: [{ name: 'Zařízení', values: d.astM.map((x) => x.n) }] }} /></section>}
+      {d.pins.length > 0 && <section className="card span2"><h2 style={{ marginBottom: 12 }}>Mapa objektů</h2><PortfolioMap pins={d.pins} /></section>}
+      {d.act.length > 0 && <section className="card span2"><div className="card-head"><h2>Poslední změny</h2><Link className="meta" href="/nastaveni/audit">Celá historie</Link></div><AuditList rows={d.act} /></section>}</div></>;
 }

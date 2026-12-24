@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 
 // Rychlé přesměrování nepřihlášených a obnova tokenu Supabase Auth.
 // Skutečné ověření relace probíhá na serveru (getSession) a v databázi (RLS).
-const PUBLIC = ['/prihlaseni', '/registrace', '/api/files', '/api/auth/', '/api/health'];
+const PUBLIC = ['/prihlaseni', '/registrace', '/api/files', '/api/auth/', '/api/health', '/overeni/', '/zapomenute-heslo', '/nove-heslo', '/api/kalendar/', '/api/worker/', '/api/ingest', '/api/cron', '/manifest', '/offline'];
 const SUPA_URL = (process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPA_ANON = process.env.SUPABASE_ANON_KEY || '';
 const secure = process.env.COOKIE_SECURE ? process.env.COOKIE_SECURE === 'true' : process.env.NODE_ENV === 'production';
@@ -38,4 +38,4 @@ export async function middleware(req: NextRequest) {
   }
   return res;
 }
-export const config = { matcher: ['/((?!_next/|fonts/|brand/|legacy/|sim/|favicon).*)'] };
+export const config = { matcher: ['/((?!_next/|fonts/|brand/|legacy/|sim/|icons/|vendor/|sw.js|manifest.webmanifest|favicon).*)'] };

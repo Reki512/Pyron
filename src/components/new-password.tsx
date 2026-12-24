@@ -1,0 +1,5 @@
+'use client';
+import { useEffect, useState } from 'react';
+import { ActionForm, Field, Input, Submit } from './form';
+import { resetFinishAction } from '@/lib/actions/auth';
+export function NewPassword() { const [t, setT] = useState<{ a: string; r: string } | null | undefined>(undefined); useEffect(() => { const h = new URLSearchParams(window.location.hash.slice(1)); const a = h.get('access_token'), r = h.get('refresh_token'); setT(a && r && h.get('type') === 'recovery' ? { a, r } : null); history.replaceState(null, '', window.location.pathname); }, []); if (t === undefined) return null; if (!t) return <p className="notice bad">Odkaz je neplatný nebo vypršel. <a href="/zapomenute-heslo">Požádejte o nový</a>.</p>; return <ActionForm action={resetFinishAction}><input type="hidden" name="a" value={t.a} /><input type="hidden" name="r" value={t.r} /><Field label="Nové heslo" name="password" help="Alespoň 10 znaků."><Input name="password" type="password" autoComplete="new-password" /></Field><Submit>Nastavit heslo</Submit></ActionForm>; }

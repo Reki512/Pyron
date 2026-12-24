@@ -1,0 +1,1 @@
+export const LIMITS: [string, string][] = [['users', 'Uživatelé'], ['buildings', 'Objekty'], ['assets', 'Zařízení'], ['storage_mb', 'Úložiště (MB)'], ['projects', 'Aktivní projekty'], ['compute_credits', 'Výpočetní kredity / měsíc']];

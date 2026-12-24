@@ -12,7 +12,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!/^[0-9a-f-]{36}$/.test(id) || !verifySignature(id, sp.get('exp') || '', sp.get('d') || '0', sp.get('sig') || '')) {
     return NextResponse.json({ error: 'Odkaz je neplatný nebo vypršel.' }, { status: 403 });
   }
-  const r = await authPool().query('select storage_key, file_name, mime_type from public.document_versions where id=$1', [id]);
+  const r = await authPool().query('select storage_key, file_name, mime_type from public.document_versions where id=$1 union all select storage_key, file_name, mime_type from public.attachments where id=$1', [id]);
   if (!r.rowCount) return NextResponse.json({ error: 'Soubor neexistuje.' }, { status: 404 });
   const v = r.rows[0];
   let data: Buffer;

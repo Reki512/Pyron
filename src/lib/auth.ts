@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { SignJWT, createRemoteJWKSet, decodeProtectedHeader, jwtVerify } from 'jose';
 import bcrypt from 'bcryptjs';
 import { cache } from 'react';
-import { authPool } from './db';
+import { appPoolForHealth, authPool } from './db';
 import { SUPA, isSupabase } from './config';
 
 /*
@@ -90,9 +90,10 @@ export async function clearSession() {
   jar.delete(COOKIE); jar.delete(REFRESH_COOKIE);
 }
 
-// Limit pokusů o přihlášení (v paměti instance; Supabase Auth má navíc vlastní limity).
+// Limit pokusů sdílený přes databázi (funguje i pro více instancí serveru); Supabase Auth má navíc vlastní limity.
 const attempts = new Map<string, { n: number; t: number }>();
 async function rateLimit(key: string) {
+  try { return (await appPoolForHealth().query('select rate_hit($1,10,900) ok', [key])).rows[0].ok as boolean; } catch { /* záloha: počítadlo v paměti */ }
   const now = Date.now(), w = attempts.get(key);
   if (!w || now - w.t > 15 * 60_000) { attempts.set(key, { n: 1, t: now }); return true; }
   w.n++;
@@ -156,4 +157,36 @@ export async function signUp(email: string, password: string, fullName: string, 
   } finally {
     c.release();
   }
+}
+
+/** Změna hesla přihlášeného uživatele. Vyžaduje současné heslo. */
+export async function changePassword(current: string, next: string): Promise<string | null> {
+  const u = await requireUser();
+  if (!(await rateLimit(`pwd|${u.id}`))) return 'Příliš mnoho pokusů. Zkuste to za 15 minut.';
+  if (isSupabase()) {
+    const c = await fetch(`${SUPA.url}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: SUPA.anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: u.email, password: current }) });
+    if (!c.ok) return 'Současné heslo není správné.';
+    const t = await c.json(); const r = await fetch(`${SUPA.url}/auth/v1/user`, { method: 'PUT', headers: { apikey: SUPA.anon, Authorization: `Bearer ${t.access_token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ password: next }) });
+    if (!r.ok) return authError((await r.json().catch(() => ({}))).msg); await setTokens(t.access_token, t.refresh_token, 60 * 60 * 24 * 30); return null;
+  }
+  const r = await authPool().query('select encrypted_password from auth.users where id=$1', [u.id]);
+  if (!(await bcrypt.compare(current, r.rows[0]?.encrypted_password || DUMMY_HASH))) return 'Současné heslo není správné.';
+  await authPool().query('update auth.users set encrypted_password=$2 where id=$1', [u.id, await bcrypt.hash(next, 12)]); return null;
+}
+/** Odhlásí ostatní zařízení (Supabase Auth). Lokální vývojový režim seznam relací nevede. */
+export async function signOutOthers(): Promise<string | null> {
+  if (!isSupabase()) return 'V místním vývojovém režimu není k dispozici.';
+  const r = await fetch(`${SUPA.url}/auth/v1/logout?scope=others`, { method: 'POST', headers: { apikey: SUPA.anon, Authorization: `Bearer ${await accessToken()}` } }); return r.ok ? null : 'Odhlášení se nezdařilo.';
+}
+/** Žádost o obnovu hesla. Odpověď je vždy stejná, aby neprozradila existenci účtu. */
+export async function requestReset(email: string, redirectTo: string): Promise<string | null> {
+  if (!isSupabase()) return 'Obnova hesla e-mailem je dostupná jen v nasazené aplikaci.';
+  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() || 'local'; if (!(await rateLimit(`reset|${ip}`))) return 'Příliš mnoho pokusů. Zkuste to za 15 minut.';
+  const url = new URL(`${SUPA.url}/auth/v1/recover`); url.searchParams.set('redirect_to', redirectTo);
+  await fetch(url, { method: 'POST', headers: { apikey: SUPA.anon, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: email.trim() }) }).catch(() => {}); return null;
+}
+/** Nastaví nové heslo pomocí tokenu z e-mailu a uživatele přihlásí. */
+export async function finishReset(access: string, refresh: string, password: string): Promise<string | null> {
+  if (!isSupabase()) return 'Není k dispozici.'; const v = await verifySupabaseToken(access).catch(() => null); if (!v) return 'Odkaz vypršel. Požádejte o nový.';
+  const r = await fetch(`${SUPA.url}/auth/v1/user`, { method: 'PUT', headers: { apikey: SUPA.anon, Authorization: `Bearer ${access}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ password }) }); if (!r.ok) return authError((await r.json().catch(() => ({}))).msg); await setTokens(access, refresh, 60 * 60 * 24 * 30); return null;
 }

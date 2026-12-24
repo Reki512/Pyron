@@ -1,16 +1,20 @@
 'use client';
 import { ActionForm, Field, Input, Select, Submit } from './form';
-import { addMemberAction, createRoleAction, updateOrgAction } from '@/lib/actions/org';
+import { addMemberAction, createRoleAction } from '@/lib/actions/org';
+import { saveOrgDetailsAction } from '@/lib/actions/settings';
 
-export function OrgForm({ o, disabled }: { o: { name: string; ico: string | null; address: string | null }; disabled: boolean }) {
+type Org = Record<string, string | number | boolean | null>;
+export function OrgForm({ o, disabled }: { o: Org; disabled: boolean }) {
+  const T = (k: string, l: string, x: { help?: string; type?: string } = {}) => <Field label={l} name={k} help={x.help}><Input name={k} type={x.type} defaultValue={String(o[k] ?? '')} /></Field>;
   return (
-    <ActionForm action={updateOrgAction}>
+    <ActionForm action={saveOrgDetailsAction}>
       <fieldset disabled={disabled} style={{ border: 0, padding: 0, margin: 0, display: 'grid', gap: 14 }}>
-        <div className="cols">
-          <Field label="Název" name="name" required><Input name="name" defaultValue={o.name} required /></Field>
-          <Field label="IČO" name="ico"><Input name="ico" defaultValue={o.ico || ''} /></Field>
-        </div>
-        <Field label="Adresa" name="address"><Input name="address" defaultValue={o.address || ''} /></Field>
+        <div className="cols">{T('name', 'Název *')}{T('address', 'Adresa')}{T('ico', 'IČO')}{T('dic', 'DIČ')}{T('email', 'E-mail')}{T('phone', 'Telefon')}</div>
+        <h3 className="sec">Fakturace</h3>
+        <div className="cols">{T('bank_account', 'Číslo účtu', { help: 'např. 123456789/0100' })}{T('iban', 'IBAN', { help: 'Pro QR platbu na faktuře.' })}</div>
+        <label className="check"><input type="checkbox" name="vat_payer" value="1" defaultChecked={!!o.vat_payer} />Plátce DPH</label>
+        <h3 className="sec">Dokumenty a uchovávání dat</h3>
+        <div className="cols">{T('document_footer', 'Zápatí dokumentů')}<Field label="Barva dokumentů" name="brand_color"><Input name="brand_color" type="color" defaultValue={String(o.brand_color || '#0071E3')} /></Field>{T('retention_days', 'Uchovávat smazané dokumenty (dnů)', { help: 'Po uplynutí je lze v sekci Data a zálohy trvale odstranit.' })}</div>
         {!disabled && <div className="form-actions"><Submit>Uložit</Submit></div>}
       </fieldset>
     </ActionForm>

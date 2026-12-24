@@ -333,7 +333,7 @@
 
 /* ===== Napojení na design systém PYRON ===== */
 .pyron-sim{--bg2:var(--surface);--panel:var(--surface);--panel2:var(--surface-2);--panel3:var(--surface-3);--line2:var(--line-2);--teal:var(--accent);--teal2:var(--accent-hover);--blue:var(--accent);
-  height:calc(100dvh - var(--topbar) - 150px);min-height:620px;min-width:0;overflow:hidden;padding:0;background:transparent;color:var(--ink);font-family:var(--font);position:relative}
+  height:calc(100dvh - var(--topbar) - 110px);min-height:940px;min-width:0;overflow:hidden;padding:0;background:transparent;color:var(--ink);font-family:var(--font);position:relative}
 .pyron-sim .top{display:none}
 .pyron-sim #mods{display:none}
 .pyron-sim .hud{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}

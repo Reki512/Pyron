@@ -1,0 +1,12 @@
+import { notFound } from 'next/navigation';
+import { q } from '@/lib/org';
+import { CategoryForm, FieldForm } from '@/components/me-forms';
+import { ConfirmButton } from '@/components/confirm';
+import { deleteCategoryAction, deleteCustomFieldAction } from '@/lib/actions/settings';
+import { byTable } from '@/lib/modules';
+export const metadata = { title: 'Vlastní pole a kategorie' };
+const T: Record<string, string> = { text: 'Text', number: 'Číslo', date: 'Datum', select: 'Výběr', bool: 'Ano / ne' };
+export default async function Page() { const d = await q(async (tx, c) => c.can('org.manage') ? { f: (await tx.query('select * from custom_fields where organization_id=$1 order by entity, sort, label', [c.org.id])).rows, a: (await tx.query('select id, name from asset_categories where organization_id=$1 order by name', [c.org.id])).rows, k: (await tx.query('select id, name from document_categories where organization_id=$1 order by name', [c.org.id])).rows } : null); if (!d) notFound();
+  const L = ({ l, kind }: { l: { id: string; name: string }[]; kind: string }) => <ul className="chips">{l.map((x) => <li key={x.id}>{x.name}<ConfirmButton action={deleteCategoryAction} fields={{ id: x.id, kind }} label="×" title="Smazat kategorii?" text={x.name} confirmLabel="Smazat" className="btn icon sm ghost" /></li>)}</ul>;
+  return <div className="stack"><section className="card"><h2 style={{ marginBottom: 6 }}>Vlastní pole</h2><p className="small muted">Přidejte do evidencí údaje, které potřebujete právě vy. Zobrazí se ve formuláři, detailu, exportu i importu.</p>{d.f.length > 0 && <div className="table-wrap" style={{ marginBottom: 14 }}><table className="table"><thead><tr><th>Evidence</th><th>Pole</th><th>Typ</th><th /></tr></thead><tbody>{d.f.map((f) => <tr key={f.id}><td>{byTable(f.entity)?.title}</td><td>{f.label}</td><td>{T[f.type]}{f.options.length > 0 && <span className="small muted"> ({f.options.join(', ')})</span>}</td><td className="num"><ConfirmButton action={deleteCustomFieldAction} fields={{ id: f.id }} label="Odebrat" title="Odebrat pole?" text={f.label} confirmLabel="Odebrat" className="btn sm ghost" /></td></tr>)}</tbody></table></div>}<FieldForm /></section>
+    <div className="grid g2"><section className="card"><h2 style={{ marginBottom: 10 }}>Vlastní typy zařízení</h2><L l={d.a} kind="zarizeni" /><CategoryForm kind="zarizeni" /></section><section className="card"><h2 style={{ marginBottom: 10 }}>Vlastní kategorie dokumentů</h2><L l={d.k} kind="dokumenty" /><CategoryForm kind="dokumenty" /></section></div></div>; }

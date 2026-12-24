@@ -1,0 +1,11 @@
+import { q } from '@/lib/org';
+import { CalForm, PasswordForm, PrefsForm, ProfileForm } from '@/components/me-forms';
+import { ConfirmButton } from '@/components/confirm';
+import { revokeCalendarAction, signOutOthersAction } from '@/lib/actions/me';
+import { fmtDateTime } from '@/lib/format';
+export const metadata = { title: 'Můj účet' };
+export default async function Page() { const d = await q(async (tx, c) => ({ c, p: (await tx.query('select * from profiles where id=$1', [c.user.id])).rows[0], n: (await tx.query('select * from notification_prefs where user_id=$1', [c.user.id])).rows, t: (await tx.query('select created_at, last_used_at from calendar_tokens where user_id=$1 and organization_id=$2', [c.user.id, c.org.id])).rows[0] }));
+  return <div className="grid g2"><section className="card"><h2 style={{ marginBottom: 14 }}>Profil</h2><ProfileForm name={d.p?.full_name || ''} phone={d.p?.phone || ''} /><p className="small muted" style={{ marginBottom: 0 }}>{d.c.user.email} · role {d.c.role.name}</p></section>
+    <section className="card"><h2 style={{ marginBottom: 14 }}>Heslo a zabezpečení</h2><PasswordForm /><hr style={{ border: 0, borderTop: '1px solid var(--line)', margin: '16px 0' }} /><ConfirmButton action={signOutOthersAction} fields={{}} label="Odhlásit ostatní zařízení" title="Odhlásit ostatní zařízení?" text="Na tomto zařízení zůstanete přihlášeni." confirmLabel="Odhlásit" className="btn" danger={false} /></section>
+    <section className="card" id="oznameni"><h2 style={{ marginBottom: 14 }}>Oznámení</h2><PrefsForm p={Object.fromEntries(d.n.map((x) => [x.kind, { a: x.in_app, e: x.email }]))} email={!!process.env.RESEND_API_KEY} /></section>
+    {!d.c.clientScope && <section className="card" id="kalendar"><h2 style={{ marginBottom: 8 }}>Kalendář v telefonu</h2><p className="small muted">Vaše úkoly, kontroly a události se zobrazí v Google Kalendáři, Outlooku nebo iPhonu. Spojení je jednosměrné: změny provádějte v PYRONu.</p>{d.t && <p className="small">Odkaz vytvořen {fmtDateTime(d.t.created_at)}{d.t.last_used_at && `, naposledy načten ${fmtDateTime(d.t.last_used_at)}`}. <ConfirmButton action={revokeCalendarAction} fields={{}} label="Zrušit odkaz" title="Zrušit odkaz na kalendář?" text="Kalendář v telefonu se přestane aktualizovat." confirmLabel="Zrušit" className="btn sm ghost" /></p>}<CalForm /></section>}</div>; }

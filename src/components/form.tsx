@@ -43,7 +43,7 @@ export function ActionForm({ action, children, className = 'form', resetOnOk, on
   );
 }
 
-const FieldErrors = createContext<Record<string, string>>({});
+export const FieldErrors = createContext<Record<string, string>>({});
 const Pending = createContext(false);
 
 export function Field({ label, name, help, children, required }: { label: string; name: string; help?: string; children?: React.ReactNode; required?: boolean }) {

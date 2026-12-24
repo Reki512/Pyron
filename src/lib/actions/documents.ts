@@ -5,17 +5,17 @@ import { z } from 'zod';
 import { dbErrorMessage } from '../db';
 import { getOrgCtx, q } from '../org';
 import { flash } from '../flash';
-import { ALLOWED_MIME, objectSize, putFile, removeObject, sanitizeFileName, signedUploadUrl } from '../storage';
+import { removeObject, sanitizeFileName, signedUploadUrl } from '../storage';
+import { checkMeta, storedFile } from '../upload';
 import { isSupabase } from '../config';
 import { DOC_CATEGORIES } from '../format';
 import type { ActionResult, FormState } from './auth';
 
 const fe = (e: z.ZodError) => ({ fieldErrors: Object.fromEntries(e.issues.map((i) => [String(i.path[0]), i.message])) });
-const MAX = 50 * 1024 * 1024;
 
 const metaSchema = z.object({
   title: z.string().trim().min(1, 'Zadejte název').max(300),
-  category: z.enum(Object.keys(DOC_CATEGORIES) as [string, ...string[]], 'Vyberte kategorii'),
+  category: z.string().refine((v) => v in DOC_CATEGORIES || /^x_[a-z0-9_]{1,40}$/.test(v), 'Vyberte kategorii'),
   folder: z.string().trim().max(300).transform((v) => v.split('/').map((x) => x.trim()).filter(Boolean).join('/')),
   description: z.string().trim().max(4000).transform((v) => v || null),
   tags: z.string().transform((v) => Array.from(new Set(v.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean))).slice(0, 20)),
@@ -25,47 +25,15 @@ const metaSchema = z.object({
 });
 const read = (fd: FormData) => Object.fromEntries(['title', 'category', 'folder', 'description', 'tags', 'valid_until', 'building', 'client'].map((k) => [k, String(fd.get(k) ?? '')]));
 
-type StoredFile = { key: string; name: string; mime: string; size: number; sha: string };
-
-function checkMeta(name: string, size: number, type: string) {
-  if (!name || !(size > 0)) return { err: 'Vyberte soubor' };
-  if (size > MAX) return { err: 'Soubor je větší než 50 MB' };
-  const mime = ALLOWED_MIME.has(type) ? type : (type === '' ? 'application/octet-stream' : null);
-  if (!mime) return { err: `Typ souboru ${type} není povolen` };
-  return { mime };
-}
-
 /** Krok 1 (Supabase): připraví podepsanou adresu, kam prohlížeč nahraje soubor přímo do úložiště. */
 export async function prepareUploadAction(meta: { name: string; size: number; type: string }): Promise<{ key?: string; url?: string; error?: string }> {
   const m = checkMeta(String(meta?.name || ''), Number(meta?.size), String(meta?.type || ''));
   if ('err' in m) return { error: m.err };
   if (!isSupabase()) return { error: 'Přímé nahrání není v tomto prostředí k dispozici.' };
   const ctx = await getOrgCtx();
-  if (!ctx.can('documents.write')) return { error: 'K nahrávání dokumentů nemáte oprávnění.' };
+  if (!ctx.clientScope && ![...ctx.perms].some((p) => p.endsWith('.write') || p === 'org.manage')) return { error: 'K nahrávání souborů nemáte oprávnění.' };
   const key = `${ctx.org.id}/${crypto.randomUUID()}/${sanitizeFileName(meta.name)}`;
   try { return { key, url: await signedUploadUrl(key) }; } catch { return { error: 'Nahrání se nepodařilo připravit.' }; }
-}
-
-/** Krok 2: získá nahraný soubor (Supabase: ověří existenci a velikost; lokálně: uloží na disk). */
-async function storedFile(fd: FormData, org: string): Promise<StoredFile | { err: string }> {
-  if (isSupabase()) {
-    const key = String(fd.get('upload_key') || ''), name = String(fd.get('upload_name') || '').slice(0, 300);
-    const size = Number(fd.get('upload_size')), sha = String(fd.get('upload_sha') || '');
-    const m = checkMeta(name, size, String(fd.get('upload_type') || ''));
-    if ('err' in m) return { err: m.err! };
-    if (!key.startsWith(org + '/') || key.includes('..') || !/^[0-9a-f]{64}$/.test(sha)) return { err: 'Neplatný soubor' };
-    const real = await objectSize(key);
-    if (real === null || real !== size) return { err: 'Soubor se do úložiště nenahrál celý. Zkuste to znovu.' };
-    return { key, name, mime: m.mime!, size, sha };
-  }
-  const f = fd.get('file');
-  if (!(f instanceof File)) return { err: 'Vyberte soubor' };
-  const m = checkMeta(f.name, f.size, f.type);
-  if ('err' in m) return { err: m.err! };
-  const buf = Buffer.from(await f.arrayBuffer());
-  const key = `${org}/${crypto.randomUUID()}/${sanitizeFileName(f.name)}`;
-  await putFile(key, buf);
-  return { key, name: f.name.slice(0, 300), mime: m.mime!, size: buf.length, sha: crypto.createHash('sha256').update(buf).digest('hex') };
 }
 
 export async function uploadDocumentAction(_: FormState, fd: FormData): Promise<FormState> {
@@ -158,3 +126,6 @@ export async function deleteDocumentAction(fd: FormData): Promise<ActionResult> 
   await flash(n ? 'Dokument byl trvale smazán.' : 'Trvale smazat lze jen dokument v koši a jen s oprávněním documents.delete.');
   if (n) return { redirect: '/dokumenty?kos=1' };
 }
+
+/** Potvrzení, že se uživatel seznámil s aktuální verzí dokumentu. */
+export async function acknowledgeAction(fd: FormData) { const id = String(fd.get('id')); try { const n = await q(async (tx, c) => (await tx.query('insert into acknowledgements(organization_id,document_id,user_id,version) select organization_id,id,$2,current_version from documents where id=$1 on conflict do nothing', [id, c.user.id])).rowCount); await flash(n ? 'Potvrzení bylo uloženo.' : 'Potvrzení už máte uložené.'); } catch (e) { await flash(dbErrorMessage(e)); } revalidatePath(`/dokumenty/${id}`); revalidatePath('/portal'); }

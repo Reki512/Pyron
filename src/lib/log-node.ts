@@ -1,0 +1,2 @@
+import pg from 'pg';
+export async function logServerError(err: unknown, path: string) { try { const m = err instanceof Error ? err.message : String(err); if (/NEXT_|aborted/.test(m)) return; const c = new pg.Client({ connectionString: process.env.DATABASE_URL, ssl: process.env.DATABASE_SSL === 'require' ? { rejectUnauthorized: false } : undefined, connectionTimeoutMillis: 4000 }); await c.connect(); await c.query('select log_error($1,$2,$3,null,null)', ['server', m, path.split('?')[0]]); await c.end(); } catch { /* monitoring nesmí shodit aplikaci */ } }

@@ -5,7 +5,7 @@ import type { NavItem } from './shell';
 type Hit = { href: string; label: string; meta?: string; group: string };
 
 /** Command palette (Ctrl+K): navigace + globální vyhledávání (výsledky podléhají oprávněním přes RLS). */
-export function CommandPalette({ nav, onClose, onGo }: { nav: NavItem[]; onClose: () => void; onGo: (href: string) => void }) {
+export function CommandPalette({ nav, add, onClose, onGo }: { nav: NavItem[]; add: { href: string; label: string }[]; onClose: () => void; onGo: (href: string) => void }) {
   const [qs, setQs] = useState('');
   const [hits, setHits] = useState<Hit[]>([]);
   const [i, setI] = useState(0);
@@ -24,12 +24,10 @@ export function CommandPalette({ nav, onClose, onGo }: { nav: NavItem[]; onClose
     const t = qs.trim().toLowerCase();
     const base: Hit[] = [
       ...nav.map((n) => ({ href: n.href, label: n.label, group: 'Přejít na' })),
-      { href: '/objekty/novy', label: 'Nová budova', group: 'Akce' },
-      { href: '/klienti?novy=1', label: 'Nový klient', group: 'Akce' },
-      { href: '/dokumenty?nahrat=1', label: 'Nahrát dokument', group: 'Akce' },
+      ...add.map((a) => ({ ...a, label: 'Přidat: ' + a.label, group: 'Akce' })),
     ];
     return t ? base.filter((a) => a.label.toLowerCase().includes(t)) : base;
-  }, [qs, nav]);
+  }, [qs, nav, add]);
   const all = [...hits, ...actions];
   useEffect(() => setI(0), [qs, hits.length]);
   const onKey = (e: React.KeyboardEvent) => {
@@ -42,7 +40,7 @@ export function CommandPalette({ nav, onClose, onGo }: { nav: NavItem[]; onClose
   return (
     <div className="overlay" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="palette" role="dialog" aria-modal="true" aria-label="Hledat a přejít">
-        <input ref={inp} value={qs} onChange={(e) => setQs(e.target.value)} onKeyDown={onKey} placeholder="Hledat objekty, klienty, dokumenty nebo příkazy…" aria-label="Hledat" />
+        <input ref={inp} value={qs} onChange={(e) => setQs(e.target.value)} onKeyDown={onKey} placeholder="Hledat objekty, zařízení, závady, dokumenty nebo příkazy…" aria-label="Hledat" />
         <ul role="listbox">
           {all.length === 0 && <li className="empty small">Nic nenalezeno.</li>}
           {all.map((h, k) => {

@@ -1,0 +1,4 @@
+import { NextResponse } from 'next/server';
+import { bearer, limited, rpc } from '@/lib/machine';
+/** Příjem stavů z IoT, BMS a EPS (jen čtení stavů; zařízení se odsud nikdy neovládají). Tělo: pole událostí nebo jedna událost. */
+export async function POST(req: Request) { const h = bearer(req); if (!h) return NextResponse.json({ error: 'Chybí token' }, { status: 401 }); const l = await limited(req, 'ingest', 600, 60); if (l) return l; const t = await req.text(); if (t.length > 500_000) return NextResponse.json({ error: 'Příliš velký požadavek' }, { status: 413 }); let b; try { b = JSON.parse(t); } catch { return NextResponse.json({ error: 'Neplatný JSON' }, { status: 400 }); } const r = await rpc<number>('select telemetry_push($1,$2) r', [h, JSON.stringify(Array.isArray(b) ? b : [b])]); return r instanceof NextResponse ? r : NextResponse.json({ ok: true, accepted: r.v }); }

@@ -1,0 +1,9 @@
+import { NextResponse } from 'next/server';
+import { q } from '@/lib/org';
+import { orgMeta } from '@/lib/doc/build';
+import { docResponse } from '@/lib/doc/respond';
+import { fmtDate } from '@/lib/format';
+/** PDF certifikát o absolvování interního kurzu s ověřovacím kódem. */
+export async function GET(req: Request, { params }: { params: Promise<{ kod: string }> }) { const { kod } = await params; const host = req.headers.get('x-forwarded-host') || req.headers.get('host') || ''; const url = `${/^(localhost|127\.)/.test(host) ? 'http' : 'https'}://${host}/overeni/${encodeURIComponent(kod)}`;
+  const d = await q(async (tx, c) => { const x = (await tx.query('select c.*, t.score, t.trainer, t.manual from certificates c join training_assignments t on t.id=c.assignment_id where c.code=$1', [kod])).rows[0]; return x && { x, org: await orgMeta(tx, c) }; }); if (!d) return NextResponse.json({ error: 'Certifikát nebyl nalezen' }, { status: 404 }); const { x } = d; const QR = (await import('qrcode')).default;
+  return docResponse({ meta: { title: 'Potvrzení o absolvování kurzu', code: x.code, org: d.org, date: fmtDate(x.issued_on), status: x.revoked_at ? 'Zrušeno' : undefined }, blocks: [{ t: 'h', l: 1, text: x.employee_name }, { t: 'p', text: `absolvoval(a) interní kurz **${x.course_title}** organizace ${x.organization_name}.` }, { t: 'kv', rows: [['Datum', fmtDate(x.issued_on)], ['Platnost do', x.valid_until ? fmtDate(x.valid_until) : 'bez omezení'], ['Výsledek testu', x.score != null ? x.score + ' %' : 'bez testu'], ...(x.trainer ? [['Školitel', x.trainer] as [string, string]] : []), ['Ověřovací kód', x.code]] }, { t: 'img', data: await QR.toBuffer(url, { width: 220, margin: 1 }), caption: 'Ověření platnosti: ' + url }, { t: 'note', text: 'Potvrzení dokládá pouze absolvování interního kurzu. Nenahrazuje odbornou způsobilost ani akreditované vzdělávání.' }] }, 'pdf', 'certifikat-' + x.code); }

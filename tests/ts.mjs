@@ -1,0 +1,5 @@
+/** Přeloží čisté TS moduly z src/lib do dočasné složky, aby je šlo testovat bez dalších závislostí. */
+import ts from 'typescript'; import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { pathToFileURL } from 'node:url';
+const root = path.resolve(import.meta.dirname, '../src/lib'), out = fs.mkdtempSync(path.join(os.tmpdir(), 'pyron-ts-')); fs.writeFileSync(path.join(out, 'package.json'), '{"type":"module"}'); const done = new Set();
+function build(rel) { if (done.has(rel)) return; done.add(rel); const src = fs.readFileSync(path.join(root, rel + '.ts'), 'utf8'); let js = ts.transpileModule(src, { compilerOptions: { module: 'ESNext', target: 'ES2022' } }).outputText; js = js.replace(/from ['"](\.{1,2}\/[^'"]+)['"]/g, (_, m) => { const r = path.posix.join(path.posix.dirname(rel), m); build(r); return `from '${m}.js'`; }); const f = path.join(out, rel + '.js'); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, js); }
+export async function load(rel) { build(rel); return import(pathToFileURL(path.join(out, rel + '.js')).href); }

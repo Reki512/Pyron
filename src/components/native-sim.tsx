@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Upload, Play, Save } from 'lucide-react';
+import { Upload, Play, RefreshCw, Save } from 'lucide-react';
 import { SIM_MARKUP } from './sim-markup';
 import { saveScenarioAction } from '@/lib/actions/sim';
 import { toast } from './toaster';
 
 type SimApi = {
   adopt: (m: unknown) => void; newModel: (name: string, sub: string) => void; serialize: () => Record<string, unknown>;
-  summary: () => Record<string, number | null>; name: () => string; run: () => void; importFile: () => void; destroy: () => void;
+  summary: () => Record<string, number | null>; result: () => unknown; name: () => string; run: () => void; importFile: () => void; destroy: () => void;
 };
 declare global { interface Window { __pyronSim?: SimApi; PyronThree?: unknown } }
 
@@ -26,8 +26,8 @@ function loadScript(src: string, id: string) {
  * Evakuační simulátor vložený přímo do stránky (bez iframe). Styly jsou omezené na .pyron-sim
  * a přebírají barvy design systému; skript se při odchodu ze stránky uklidí.
  */
-export function NativeSim({ building, buildingName, scenario, model, name, canSave }: {
-  building: string; buildingName: string; scenario: string | null; model: unknown | null; name: string; canSave: boolean;
+export function NativeSim({ building, buildingName, scenario, model, plan, name, canSave }: {
+  building: string; buildingName: string; scenario: string | null; model: unknown | null; plan?: { model: unknown; notes: string[] } | null; name: string; canSave: boolean;
 }) {
   const router = useRouter();
   const [ready, setReady] = useState(false);
@@ -40,15 +40,15 @@ export function NativeSim({ building, buildingName, scenario, model, name, canSa
       try {
         // Styly a HTML simulátoru se vkládají mimo správu Reactu (React je při překreslení nepřepíše)
         if (!document.getElementById('pyron-sim-css')) {
-          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=7';
+          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=11';
           await new Promise<void>((res) => { l.onload = () => res(); l.onerror = () => res(); document.head.appendChild(l); });
         }
         if (!alive || !rootRef.current) return;
         rootRef.current.innerHTML = SIM_MARKUP;
         if (!window.PyronThree) await loadScript('/legacy/evakuace/assets/vendor/three-bundle.min.js', 'pyron-three');
-        await loadScript('/sim/sim.js?v=7', 'pyron-sim-js');
+        await loadScript('/sim/sim.js?v=11', 'pyron-sim-js');
         if (!alive || !window.__pyronSim) return;
-        if (model) window.__pyronSim.adopt(model); else window.__pyronSim.newModel(name, buildingName);
+        if (model) window.__pyronSim.adopt(model); else if (plan) { window.__pyronSim.adopt(structuredClone(plan.model)); toast('Model je převzatý z půdorysů budovy.'); } else window.__pyronSim.newModel(name, buildingName);
         setReady(true);
       } catch (e) { toast((e as Error).message, 'bad'); }
     })();
@@ -61,7 +61,7 @@ export function NativeSim({ building, buildingName, scenario, model, name, canSa
     const api = window.__pyronSim;
     if (!api) return;
     setSaving(true);
-    const r = await saveScenarioAction({ building, scenario: scen.current, name: String(api.name() || name).slice(0, 200), model: api.serialize(), summary: api.summary() });
+    const r = await saveScenarioAction({ building, scenario: scen.current, name: String(api.name() || name).slice(0, 200), model: api.serialize(), summary: api.summary(), result: api.result() });
     setSaving(false);
     if (r.ok) {
       toast('Scénář byl uložen.');
@@ -71,7 +71,9 @@ export function NativeSim({ building, buildingName, scenario, model, name, canSa
 
   return (
     <>
+      {plan && plan.notes.length > 0 && !model && <ul className="notice small" style={{ paddingLeft: 30 }}>{plan.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
       <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 12 }}>
+        {plan && model != null && <button className="btn" disabled={!ready} onClick={() => { if (window.confirm('Načíst geometrii znovu z půdorysů? Neuložené změny scénáře se ztratí.')) window.__pyronSim?.adopt(structuredClone(plan.model)); }}><RefreshCw size={16} />Načíst půdorysy</button>}
         <button className="btn" onClick={() => window.__pyronSim?.importFile()} disabled={!ready}><Upload size={16} />Importovat 3D model</button>
         {canSave && <button className="btn" onClick={save} disabled={!ready || saving}><Save size={16} />{saving ? 'Ukládám…' : 'Uložit scénář'}</button>}
         <button className="btn primary" onClick={() => window.__pyronSim?.run()} disabled={!ready}><Play size={16} />Spustit simulaci</button>

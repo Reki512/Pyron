@@ -1,0 +1,8 @@
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { q } from '@/lib/org';
+import { Badge, Empty, PageHead } from '@/components/page';
+import { fmtDate, fmtMoney } from '@/lib/format';
+import { bySlug, optLabel, today } from '@/lib/modules';
+export const metadata = { title: 'Faktury' };
+export default async function Page() { const d = await q(async (tx, c) => !c.can('finance.read') ? null : c.clientScope ? (await tx.query('select id, code, title, total, paid, due_on, status from invoices where organization_id=$1 order by code desc', [c.org.id])).rows : 'x' as const); if (!d) notFound(); if (d === 'x') redirect('/faktury'); const st = bySlug('faktury')!.status!.o; const open = d.filter((x) => ['vystavena', 'castecne'].includes(x.status)).reduce((a, x) => a + x.total - x.paid, 0); return <><PageHead title="Faktury" sub={open > 0 ? `K úhradě ${fmtMoney(open)}` : 'Vše uhrazeno'} crumbs={[{ href: '/portal', label: 'Přehled' }, { label: 'Faktury' }]} />{d.length ? <section className="card"><ul className="rowlist">{d.map((x) => { const late = ['vystavena', 'castecne'].includes(x.status) && x.due_on < today(); return <li key={x.id}><Link href={`/faktury/${x.id}`}><b>{x.code} · {x.title}</b><span className="small muted">{fmtMoney(x.total)} · splatnost {fmtDate(x.due_on)}</span></Link><span className="row" style={{ gap: 6 }}><Badge tone={late ? 'bad' : st.find((s) => s.v === x.status)?.tone}>{late ? 'Po splatnosti' : optLabel(st, x.status)}</Badge><a className="btn sm" href={`/api/export/faktury?id=${x.id}&format=pdf`}>PDF</a></span></li>; })}</ul></section> : <section className="card"><Empty title="Zatím žádná faktura" /></section>}</>; }

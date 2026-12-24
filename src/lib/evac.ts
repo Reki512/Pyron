@@ -1,0 +1,6 @@
+/** Výsledek evakuace uložený se scénářem (vlastní simulátor nebo vložené CSV). */
+export type EvacRes = { v: 1; floor?: number; n: number; t: number[]; out: number[]; lims?: number[]; rooms: { name: string; clear: number | null }[]; rset: number | null; alarm?: number; trapped?: number | null; xy?: string; imported?: boolean; source?: string };
+export const tracks = (r: EvacRes) => { if (!r.xy) return null; const b = atob(r.xy), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };
+export const insideAt = (r: EvacRes, t: number) => { let i = r.t.findIndex((x) => x > t); if (i < 0) i = r.t.length; return i ? r.n - r.out[i - 1] : r.n; };
+/** Spáruje místnosti obou výpočtů podle názvu. `shift` = o kolik sekund po vzniku požáru začíná čas evakuace. */
+export const pairRooms = (fire: { name: string; aset: number | null }[], ev: EvacRes, shift: number) => { const m = new Map(ev.rooms.map((r) => [r.name.toLowerCase(), r])); return fire.map((f) => { const r = m.get(f.name.toLowerCase()); const clear = r?.clear == null ? null : r.clear + shift; return { name: f.name, aset: f.aset, clear, used: !!r && r.clear != null, diff: f.aset != null && clear != null ? f.aset - clear : null }; }); };

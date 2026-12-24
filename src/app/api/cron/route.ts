@@ -1,0 +1,10 @@
+import crypto from 'node:crypto';
+import { NextResponse } from 'next/server';
+import { rpc } from '@/lib/machine';
+export const maxDuration = 26;
+/** Pravidelná údržba: připomínky termínů a odeslání e-mailů. Volá ji plánovač s tajným klíčem. */
+export async function POST(req: Request) { const s = process.env.CRON_SECRET; const g = req.headers.get('authorization')?.replace(/^Bearer /, '') || ''; if (!s) return NextResponse.json({ error: 'Plánovač není nastavený' }, { status: 503 }); if (g.length !== s.length || !crypto.timingSafeEqual(Buffer.from(g), Buffer.from(s))) return NextResponse.json({ error: 'Neplatný klíč' }, { status: 401 });
+  const r = await rpc<number>('select cron_tick($1) r', [s]); if (r instanceof NextResponse) return r; const key = process.env.RESEND_API_KEY, from = process.env.EMAIL_FROM; if (!key || !from) return NextResponse.json({ orgs: r.v, email: 'nepřipojeno' });
+  const m = await rpc<{ id: string; email: string; title: string; body: string | null; href: string; org: string }[]>("select coalesce(json_agg(b),'[]') r from email_batch($1) b", [s]); if (m instanceof NextResponse) return m; const host = `https://${req.headers.get('x-forwarded-host') || req.headers.get('host')}`; const e = (x: string) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;'); let sent = 0;
+  for (const x of m.v) { const y = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ from, to: x.email, subject: x.title, html: `<div style="font-family:Inter,Arial,sans-serif;max-width:520px"><h2 style="font-size:18px">${e(x.title)}</h2>${x.body ? `<p>${e(x.body)}</p>` : ''}<p><a href="${host}${x.href || '/oznameni'}" style="background:#0071E3;color:#fff;padding:10px 18px;border-radius:20px;text-decoration:none">Otevřít v PYRON</a></p><p style="color:#888;font-size:12px">${e(x.org)} · nastavení oznámení najdete v části Můj účet.</p></div>` }) }).catch(() => null); if (y?.ok) sent++; else await rpc('select email_failed($1,$2) r', [s, x.id]); }
+  return NextResponse.json({ orgs: r.v, sent }); }

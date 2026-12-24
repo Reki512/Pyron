@@ -32,17 +32,6 @@ export async function createOrgAction(_: FormState, fd: FormData): Promise<FormS
 }
 
 
-export async function updateOrgAction(_: FormState, fd: FormData): Promise<FormState> {
-  const p = orgSchema.safeParse({ name: fd.get('name'), ico: fd.get('ico') ?? '', address: fd.get('address') ?? '' });
-  if (!p.success) return fe(p.error);
-  try {
-    const n = await q(async (tx, ctx) => (await tx.query('update organizations set name=$2, ico=$3, address=$4 where id=$1', [ctx.org.id, p.data.name, p.data.ico, p.data.address])).rowCount);
-    if (!n) return { error: 'K úpravě organizace nemáte oprávnění.' };
-  } catch (e) { return { error: dbErrorMessage(e) }; }
-  revalidatePath('/', 'layout');
-  return { ok: 'Údaje organizace byly uloženy.' };
-}
-
 const memberSchema = z.object({ email: z.email('Zadejte platný e-mail'), role: z.uuid('Vyberte roli'), client: z.string().transform((v) => v || null) });
 export async function addMemberAction(_: FormState, fd: FormData): Promise<FormState> {
   const p = memberSchema.safeParse({ email: fd.get('email'), role: fd.get('role'), client: fd.get('client') ?? '' });

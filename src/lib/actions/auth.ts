@@ -1,7 +1,7 @@
 'use server';
 import { z } from 'zod';
 import { headers } from 'next/headers';
-import { signIn, signUp } from '../auth';
+import { finishReset, requestReset, signIn, signUp } from '../auth';
 
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: string; redirect?: string; done?: boolean } | undefined;
 /** Výsledek akce z potvrzovacího dialogu: volitelné přesměrování řízené klientem. */
@@ -31,3 +31,5 @@ export async function signupAction(_: FormState, fd: FormData): Promise<FormStat
   if (r.confirm) return { ok: 'Účet byl vytvořen. Potvrďte prosím e-mail odkazem, který vám přišel, a pak se přihlaste.', done: true };
   return { redirect: '/zalozit-organizaci' };
 }
+export async function resetRequestAction(_: FormState, fd: FormData): Promise<FormState> { const p = z.email().safeParse(fd.get('email')); if (!p.success) return { fieldErrors: { email: 'Zadejte platný e-mail' } }; const h = await headers(); const e = await requestReset(p.data, `${h.get('origin') || `https://${h.get('host')}`}/nove-heslo`); return e ? { error: e } : { ok: 'Pokud účet s tímto e-mailem existuje, poslali jsme na něj odkaz.', done: true }; }
+export async function resetFinishAction(_: FormState, fd: FormData): Promise<FormState> { const pw = String(fd.get('password') || ''); if (pw.length < 10) return { fieldErrors: { password: 'Heslo musí mít alespoň 10 znaků' } }; const e = await finishReset(String(fd.get('a')), String(fd.get('r')), pw); return e ? { error: e } : { redirect: '/prehled' }; }

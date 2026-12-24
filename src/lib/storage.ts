@@ -112,3 +112,10 @@ export async function getObject(key: string): Promise<Buffer> {
   if (!r.ok) throw new Error('Soubor nelze načíst');
   return Buffer.from(await r.arrayBuffer());
 }
+
+/** Uloží vygenerovaný soubor ze serveru (Supabase pod oprávněním uživatele, nebo lokální disk). */
+export async function putObject(key: string, data: Buffer, mime: string) {
+  if (!isSupabase()) return putFile(key, data);
+  const r = await fetch(`${SUPA.url}/storage/v1/object/${BUCKET}/${enc(key)}`, { method: 'POST', headers: await supaHeaders({ 'Content-Type': mime }), body: new Uint8Array(data) });
+  if (!r.ok) throw Object.assign(new Error('Soubor se nepodařilo uložit do úložiště.'), { code: '22023' });
+}

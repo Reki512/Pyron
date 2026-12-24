@@ -7,7 +7,7 @@ const securityHeaders = [
 ];
 const nextConfig = {
   poweredByHeader: false,
-  serverExternalPackages: ['pg'],
+  serverExternalPackages: ['pg', 'pdfkit'],
   experimental: { serverActions: { bodySizeLimit: '50mb' } },
   async headers() { return [{ source: '/:path*', headers: securityHeaders }]; },
 };

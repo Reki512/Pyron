@@ -27,7 +27,7 @@ function distSeg(px,py,a,b){ var dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=l2?(
 /* ================= TABULKY ================= */
 /* Reakce na oheň: koeficienty jsou parametry modelu, NE hodnoty z normy (doplnit z ověřeného zdroje). */
 var RC={A1:{c:'#1E9E6A',m:.5,d:'nehořlavé materiály'},A2:{c:'#8FE0B5',m:.7,d:'nehořlavé s nepatrným příspěvkem k požáru'},B:{c:'#B5E26A',m:.85,d:'velmi omezený příspěvek k požáru'},C:{c:'#FFE066',m:1,d:'omezený příspěvek k požáru (základ modelu)'},D:{c:'#B97A06',m:1.3,d:'přijatelný příspěvek k požáru'},E:{c:'#E0701A',m:1.7,d:'přijatelná reakce na oheň'},F:{c:'#E5281E',m:2.2,d:'chování neurčeno / lehce hořlavé'}};
-var WMAT={'beton':'#7B8791','cihla':'#A0634F','sádrokarton':'#B9C2C9','dřevo':'#9C7A4E','ocel':'#5F7A8C','sklo':'#7CC8D8'};
+var WMAT={'beton':'#CDD1D8','cihla':'#C98A73','sádrokarton':'#B9C2C9','dřevo':'#9C7A4E','ocel':'#5F7A8C','sklo':'#7CC8D8'};
 var IT={ks:{n:'Kouřové čidlo',l:'K',c:'#1A8FB0',k:.6,cov:6,z:2.7,det:1},kt:{n:'Tepelné čidlo',l:'T',c:'#B97A06',k:.25,cov:4,z:2.7,det:1},th:{n:'Tlačítkový hlásič',l:'H',c:'#E5281E',z:1.4},sp:{n:'Sprinkler',l:'S',c:'#2F7FD0',z:2.7},hp:{n:'Hasicí přístroj',l:'P',c:'#D93B4A',z:0.9},hy:{n:'Hydrant',l:'Y',c:'#7B55C9',z:1.2},nl:{n:'Nouzové osvětlení',l:'N',c:'#58646B',z:2.6},ot:{n:'Odvod kouře a tepla',l:'O',c:'#6B7680',z:2.8},si:{n:'Siréna',l:'A',c:'#E0701A',z:2.5}};
 /* ================= MODEL ================= */
 function genPts(g){
@@ -35,7 +35,7 @@ function genPts(g){
   for (var i=0;i<n;i++) g.pts.push({x:g.x+r()*g.w, y:g.y+r()*g.h, lim:r()<g.lim/100, r1:r(), r2:r(), r3:r()});
 }
 function newGroup(x,y,w,h,n,delay){ var g={id:uid++,x:x,y:y,w:w,h:h,z:0,n:n,delay:delay==null?60:delay,speed:1.2,lim:7}; genPts(g); return g; }
-function emptyModel(){ return {name:'Nový půdorys',sub:'prázdný model',walls:[],doors:[],exits:[],groups:[],rooms:[],items:[],fire:null,under:null,demo:false,fl:{cur:1,n:1,storey:3,data:{}},p:{fireR:1.5,aset:486,smokeR:7,smokeT:90,flow:1.3,manualAlarm:60,noAlarm:120,eps:10,handF:0.6,sprDelay:30,otkDelay:30}}; }
+function emptyModel(){ return {name:'Nový půdorys',sub:'prázdný model',walls:[],doors:[],exits:[],groups:[],rooms:[],items:[],fire:null,under:null,demo:false,fl:{cur:1,n:1,storey:3,data:{}},p:{fireR:1.5,aset:null,smokeR:7,smokeT:90,flow:1.3,manualAlarm:60,noAlarm:120,eps:10,handF:0.6,sprDelay:30,otkDelay:30}}; }
 function demoModel(){
   var m=emptyModel(); m.demo=true; m.name='Kancelářská budova B'; m.sub='1. NP · ukázkový model · scénář S2';
   function seg(a,b,c,d){ m.walls.push({a:[a,b],b:[c,d]}); }
@@ -85,6 +85,7 @@ function buildGrid(){
     }
   }
   M.walls.forEach(function(w){ each(w,0.16,function(c){ g.blocked[c]=1; }); });
+  (M.furn||[]).forEach(function(f){ if(f.pass) return; var a=-(f.rot||0)*Math.PI/180, r=Math.hypot(f.w,f.d)/2, ix0=Math.max(0,Math.floor((f.x-r-g.x0)/RES)), ix1=Math.min(g.W-1,Math.floor((f.x+r-g.x0)/RES)), iy0=Math.max(0,Math.floor((f.y-r-g.y0)/RES)), iy1=Math.min(g.H-1,Math.floor((f.y+r-g.y0)/RES)); for(var iy=iy0;iy<=iy1;iy++) for(var ix=ix0;ix<=ix1;ix++){ var px=g.x0+(ix+.5)*RES-f.x, py=g.y0+(iy+.5)*RES-f.y, lx=px*Math.cos(a)-py*Math.sin(a), ly=px*Math.sin(a)+py*Math.cos(a); if(Math.abs(lx)<=f.w/2&&Math.abs(ly)<=f.d/2) g.blocked[ix+iy*g.W]=1; } });
   M.doors.forEach(function(d){ each(d,0.3,function(c){ g.blocked[c]=0; }); if(d.fire) each(d,0.3,function(c){ g.fd[c]=1; }); });
   M.exits.forEach(function(e,k){ each(e,0.2,function(c){ g.blocked[c]=0; g.exitId[c]=k; }); });
   return g;
@@ -250,6 +251,7 @@ function draw2d(){
   ctx.stroke();
   if(M.under&&M.under.show){ ctx.save(); ctx.globalAlpha=M.under.alpha; try{ ctx.filter=PAL.underFilter; }catch(e){} ctx.drawImage(M.under.canvas,sx(0),sy(0),M.under.w*s,M.under.d*s); ctx.restore(); }
   M.rooms.forEach(function(r,i){ ctx.fillStyle=(RC[r.mat||'C']||RC.C).c+'1A'; ctx.fillRect(sx(r.x),sy(r.y),r.w*s,r.h*s); if(sel&&sel.type==='room'&&sel.i===i){ ctx.strokeStyle=PAL.sel; ctx.lineWidth=2; ctx.strokeRect(sx(r.x),sy(r.y),r.w*s,r.h*s); } });
+  (M.furn||[]).forEach(function(f){ ctx.save(); ctx.translate(sx(f.x),sy(f.y)); ctx.rotate((f.rot||0)*Math.PI/180); ctx.fillStyle=PAL.grid; ctx.strokeStyle=PAL.muted; ctx.lineWidth=1; ctx.globalAlpha=.8; ctx.fillRect(-f.w*s/2,-f.d*s/2,f.w*s,f.d*s); ctx.strokeRect(-f.w*s/2,-f.d*s/2,f.w*s,f.d*s); ctx.restore(); });
   if(M.rooms.length&&s>6){ M.rooms.forEach(function(r){ ctx.save(); ctx.beginPath(); ctx.rect(sx(r.x)+2,sy(r.y)+2,r.w*s-4,r.h*s-4); ctx.clip(); ctx.fillStyle=PAL.ink; ctx.font='700 '+Math.max(11,Math.min(14,s*0.65))+'px Inter,system-ui,sans-serif'; ctx.fillText(r.c,sx(r.x)+8,sy(r.y)+20); ctx.fillStyle=PAL.muted; ctx.font='12px Inter,system-ui,sans-serif'; ctx.fillText(r.n+' · '+(r.mat||'C'),sx(r.x)+8,sy(r.y)+36); ctx.restore(); }); }
   var simView=(mode!=='edit')&&S;
   if(simView&&$('lSmoke').checked){ var sc=smokeCanvas(simT); if(sc){ ctx.imageSmoothingEnabled=false; ctx.drawImage(sc,sx(S.g.x0),sy(S.g.y0),S.g.W*RES*s,S.g.H*RES*s); } }
@@ -412,7 +414,7 @@ function renderProps(){
     h+='<div><div class="eyebrow">Půdorys</div><h1 style="font-size:18px;margin-top:4px">'+M.name+'</h1></div><div class="ps-kv"><div class="ps-card"><small>Osob</small><b>'+tot+'</b></div><div class="ps-card"><small>Východů</small><b>'+M.exits.length+'</b></div></div><div style="font-size:13px;color:var(--muted);line-height:1.5">Vyberte prvek nástrojem Výběr (V) a upravte jeho vlastnosti. Prvky ve 2D se okamžitě promítnou do 3D.</div>';
   }
   h+='<div style="height:1px;background:var(--line)"></div><div class="eyebrow">Scénář požáru</div>'+
-    F('Kritický čas ASET (s)','<input type="number" id="pa" min="30" max="3600" value="'+p.aset+'">')+F('Okruh vyhýbání požáru (m)','<input type="number" id="pfr" min="0" max="6" step="0.25" value="'+(p.fireR!=null?p.fireR:1.5)+'">')+F('Dosah kouře (m)','<input type="number" id="pr" min="1" max="60" step="0.5" value="'+p.smokeR+'">')+F('Čas šíření kouře (s)','<input type="number" id="pt" min="10" max="900" value="'+p.smokeT+'">')+F('Průtok východem (os/s/m)','<input type="number" id="pf" min="0.5" max="2.5" step="0.1" value="'+p.flow+'">')+F('Rychlost invalidů (× normální)','<input type="number" id="ph" min="0.2" max="1" step="0.05" value="'+p.handF+'">')+'<div class="eyebrow" style="margin-top:6px">Poplach a zařízení</div>'+F('Ruční poplach hlásičem (s)','<input type="number" id="pm" min="0" max="600" value="'+p.manualAlarm+'">')+F('Bez zařízení: oznámení (s)','<input type="number" id="pn" min="0" max="900" value="'+p.noAlarm+'">')+F('Zpoždění ústředny (s)','<input type="number" id="pe" min="0" max="120" value="'+p.eps+'">')+F('Prodleva sprinkleru (s)','<input type="number" id="ps" min="0" max="300" value="'+p.sprDelay+'">')+F('Prodleva OTK (s)','<input type="number" id="po" min="0" max="300" value="'+p.otkDelay+'">')+
+    F('Kritický čas ASET (s)','<input type="number" id="pa" min="30" max="3600" placeholder="nezadáno" value="'+(p.aset==null?'':p.aset)+'">')+F('Okruh vyhýbání požáru (m)','<input type="number" id="pfr" min="0" max="6" step="0.25" value="'+(p.fireR!=null?p.fireR:1.5)+'">')+F('Dosah kouře (m)','<input type="number" id="pr" min="1" max="60" step="0.5" value="'+p.smokeR+'">')+F('Čas šíření kouře (s)','<input type="number" id="pt" min="10" max="900" value="'+p.smokeT+'">')+F('Průtok východem (os/s/m)','<input type="number" id="pf" min="0.5" max="2.5" step="0.1" value="'+p.flow+'">')+F('Rychlost invalidů (× normální)','<input type="number" id="ph" min="0.2" max="1" step="0.05" value="'+p.handF+'">')+'<div class="eyebrow" style="margin-top:6px">Poplach a zařízení</div>'+F('Ruční poplach hlásičem (s)','<input type="number" id="pm" min="0" max="600" value="'+p.manualAlarm+'">')+F('Bez zařízení: oznámení (s)','<input type="number" id="pn" min="0" max="900" value="'+p.noAlarm+'">')+F('Zpoždění ústředny (s)','<input type="number" id="pe" min="0" max="120" value="'+p.eps+'">')+F('Prodleva sprinkleru (s)','<input type="number" id="ps" min="0" max="300" value="'+p.sprDelay+'">')+F('Prodleva OTK (s)','<input type="number" id="po" min="0" max="300" value="'+p.otkDelay+'">')+
     '<div style="height:1px;background:var(--line)"></div><div class="eyebrow">3D model budovy</div><div id="impBox"></div>';
   el.innerHTML=h; enhanceNums(el); bindProps(); renderImpBox();
 }
@@ -431,7 +433,7 @@ function bindProps(){
   }
   on('en',function(){ M.exits[sel.i].name=this.value; S=null; redraw=true; });
   if($('delBtn')) $('delBtn').onclick=deleteSel;
-  on('pa',function(){ M.p.aset=+this.value||486; });
+  on('pa',function(){ M.p.aset=+this.value||null; });
   on('pfr',function(){ var v=parseFloat(this.value); M.p.fireR=isFinite(v)?v:1.5; S=null; });
   on('pr',function(){ M.p.smokeR=+this.value||7; S=null; });
   on('pt',function(){ M.p.smokeT=+this.value||90; S=null; });
@@ -459,6 +461,261 @@ function updateStatus(){ renderFloorBar();
   $('projName').textContent=M.name; $('projSub').textContent=M.sub;
 }
 
+/* ================= LOW-POLY ================= */
+var LOWLIB=(function(){
+const isPerson = (k) => ['osoba', 'dite', 'vozickar', 'hasic'].includes(k || '');
+const SHIRTS = ['#3A6EA5', '#C8553D', '#5B8E7D', '#8E6C8A', '#D9A441', '#4F5D75', '#B56576', '#6B9080', '#E07A5F', '#457B9D'], PANTS = ['#2B2D42', '#3D405B', '#5C5C66', '#6D5D4B', '#1D3557'], HAIR = ['#2B2118', '#5A3A22', '#A67B45', '#1C1C1E', '#8C8C8C'], SKIN = ['#E8B796', '#D9A07A', '#A9714B', '#F1C9A8', '#7A4E34'];
+function createLowpoly(T) {
+    /** Skládá jeden model z jednoduchých těles do jediné geometrie s barvou ve vrcholech. */
+    class Kit {
+        constructor() {
+            this.p = [];
+            this.n = [];
+            this.c = [];
+        }
+        add(g, color, at = [0, 0, 0], rot = [0, 0, 0], sc = [1, 1, 1]) { const m = new T.Matrix4().compose(new T.Vector3(...at), new T.Quaternion().setFromEuler(new T.Euler(...rot)), new T.Vector3(...sc)); const q = g.index ? g.toNonIndexed() : g; q.applyMatrix4(m); q.computeVertexNormals(); const a = q.attributes.position.array, b = q.attributes.normal.array, k = new T.Color(color); for (let i = 0; i < a.length; i++) {
+            this.p.push(a[i]);
+            this.n.push(b[i]);
+        } for (let i = 0; i < a.length / 3; i++)
+            this.c.push(k.r, k.g, k.b); q.dispose(); g.dispose(); return this; }
+        box(w, h, d, c, at, rot) { return this.add(new T.BoxGeometry(w, h, d), c, at, rot); }
+        cyl(r1, r2, h, c, at, rot, s = 8) { return this.add(new T.CylinderGeometry(r1, r2, h, s), c, at, rot); }
+        sph(r, c, at, sc) { return this.add(new T.IcosahedronGeometry(r, 1), c, at, [0, 0, 0], sc); }
+        tor(r, t, c, at, rot) { return this.add(new T.TorusGeometry(r, t, 5, 14), c, at, rot); }
+        get geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); return g; }
+    }
+    const H = Math.PI / 2;
+    const mat = (o = {}) => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true, ...o });
+    // ---------- Osoby ----------
+    /** Části postavy vysoké 1,75 m. Končetiny mají počátek v kloubu, aby se daly rozhýbat. */
+    const parts = () => ({
+        torso: new Kit().add(new T.CylinderGeometry(0.2, 0.15, 0.5, 6), '#ffffff', [0, 1.2, 0], [0, 0, 0], [1, 1, 0.62]).box(0.34, 0.12, 0.21, '#ffffff', [0, 0.94, 0]).geo,
+        head: new Kit().cyl(0.05, 0.055, 0.1, '#ffffff', [0, 1.48, 0]).sph(0.115, '#ffffff', [0, 1.61, 0.005], [0.9, 1.12, 0.98]).box(0.03, 0.035, 0.03, '#ffffff', [0, 1.6, 0.115]).geo,
+        hair: new Kit().sph(0.125, '#ffffff', [0, 1.655, -0.02], [0.95, 0.88, 0.98]).geo,
+        arm: new Kit().box(0.085, 0.3, 0.095, '#ffffff', [0, -0.13, 0]).box(0.07, 0.27, 0.08, '#ffffff', [0, -0.39, 0.02], [-0.12, 0, 0]).geo, hand: new Kit().box(0.06, 0.09, 0.07, '#ffffff', [0, -0.55, 0.04]).geo,
+        leg: new Kit().box(0.13, 0.44, 0.14, '#ffffff', [0, -0.2, 0]).box(0.105, 0.42, 0.12, '#ffffff', [0, -0.6, 0]).geo, shoe: new Kit().box(0.115, 0.08, 0.25, '#ffffff', [0, -0.85, 0.05]).geo
+    });
+    const SHOULDER = [0.235, 1.4, 0], HIP = [0.085, 0.89, 0];
+    const pick = (a, i) => a[Math.abs(Math.floor(i)) % a.length];
+    /** Celá postava jako jedna geometrie (statické modely). */
+    function person(kind, seed = 0, w = 0.5, h = 1.75) {
+        const k = new Kit();
+        const sh = kind === 'hasic' ? '#2B2B30' : pick(SHIRTS, seed), pa = kind === 'hasic' ? '#2B2B30' : pick(PANTS, seed * 3 + 1), sk = pick(SKIN, seed * 7 + 2), ha = pick(HAIR, seed * 5 + 1);
+        const P = parts();
+        const seat = kind === 'vozickar';
+        const put = (g, c, at = [0, 0, 0], r = [0, 0, 0]) => k.add(g, c, at, r);
+        const dy = seat ? -0.42 : 0;
+        put(P.torso, sh, [0, dy, seat ? -0.08 : 0]);
+        put(P.head, sk, [0, dy, seat ? -0.08 : 0]);
+        if (kind === 'hasic')
+            k.add(new T.SphereGeometry(0.155, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), '#F2C230', [0, 1.63, 0]).cyl(0.19, 0.19, 0.02, '#F2C230', [0, 1.63, -0.01]).box(0.42, 0.05, 0.27, '#E6F04A', [0, 1.12, 0]).cyl(0.075, 0.075, 0.42, '#D9B021', [0, 1.2, -0.2]);
+        else
+            put(P.hair, ha, [0, dy, seat ? -0.08 : 0]);
+        for (const s of [-1, 1]) {
+            const A = parts();
+            const ar = seat ? [-0.75, 0, 0] : [s * 0.12, 0, s * 0.06];
+            const sp = [SHOULDER[0] * s, SHOULDER[1] + dy, seat ? -0.08 : 0];
+            put(A.arm, sh, sp, ar);
+            put(A.hand, sk, sp, ar);
+            const lp = [HIP[0] * s, HIP[1] + dy, 0];
+            if (seat) {
+                k.box(0.13, 0.14, 0.46, pa, [lp[0], 0.53, 0.16]).box(0.11, 0.42, 0.12, pa, [lp[0], 0.32, 0.38]).box(0.115, 0.08, 0.25, '#1D1D1F', [lp[0], 0.12, 0.44]);
+            }
+            else {
+                const lr = [-s * 0.13, 0, 0];
+                put(A.leg, pa, lp, lr);
+                put(A.shoe, '#1D1D1F', lp, lr);
+                if (kind === 'hasic')
+                    k.box(0.15, 0.05, 0.16, '#E6F04A', [lp[0], 0.34, s * 0.07]);
+            }
+        }
+        if (seat)
+            wheels(k);
+        const g = k.geo;
+        const s = kind === 'dite' ? h / 1.75 : seat ? h / 1.35 : h / (kind === 'hasic' ? 1.8 : 1.75);
+        void w;
+        g.scale(s, s, s);
+        return g;
+    }
+    /** Invalidní vozík. */
+    function wheels(k) { k.box(0.44, 0.06, 0.46, '#3A3A3C', [0, 0.44, 0.02]).box(0.44, 0.46, 0.05, '#3A3A3C', [0, 0.7, -0.22], [-0.08, 0, 0]); for (const s of [-1, 1])
+        k.tor(0.29, 0.022, '#1D1D1F', [s * 0.27, 0.31, -0.05], [0, H, 0]).cyl(0.03, 0.03, 0.05, '#C7C7CC', [s * 0.27, 0.31, -0.05], [0, 0, H]).box(0.012, 0.54, 0.012, '#C7C7CC', [s * 0.27, 0.31, -0.05]).box(0.012, 0.012, 0.54, '#C7C7CC', [s * 0.27, 0.31, -0.05]).cyl(0.07, 0.07, 0.035, '#1D1D1F', [s * 0.2, 0.07, 0.33], [0, 0, H]).box(0.03, 0.03, 0.36, '#8E8E93', [s * 0.22, 0.64, 0.02]).box(0.03, 0.03, 0.14, '#8E8E93', [s * 0.2, 0.94, -0.3]); k.box(0.3, 0.02, 0.18, '#8E8E93', [0, 0.07, 0.46]); return k; }
+    // ---------- Zařízení ----------
+    /** Model zařízení; `wall` = montuje se na stěnu (zadní strana je v z=0), `ceil` = visí ze stropu (horní hrana v y=0). */
+    const EQ = {
+        hasicak: { mount: 'wall', build: () => new Kit().box(0.06, 0.3, 0.02, '#C7C7CC', [0, 0.02, 0.01]).cyl(0.11, 0.11, 0.52, '#D70015', [0, 0, 0.13], undefined, 10).add(new T.SphereGeometry(0.11, 10, 4, 0, Math.PI * 2, 0, H), '#D70015', [0, 0.26, 0.13]).cyl(0.03, 0.03, 0.08, '#1D1D1F', [0, 0.4, 0.13]).box(0.05, 0.03, 0.18, '#1D1D1F', [0, 0.46, 0.17], [0.2, 0, 0]).box(0.05, 0.025, 0.15, '#1D1D1F', [0, 0.41, 0.19]).cyl(0.03, 0.03, 0.03, '#F5F5F7', [0.05, 0.4, 0.14], [0, 0, H]).add(new T.TorusGeometry(0.11, 0.014, 5, 10, Math.PI), '#1D1D1F', [0.1, 0.24, 0.13], [0, 0, -H]).box(0.03, 0.12, 0.03, '#1D1D1F', [0.1, 0.09, 0.2]).box(0.14, 0.16, 0.02, '#F5F5F7', [0, 0.02, 0.235]).geo },
+        hydrant: { mount: 'wall', build: () => new Kit().box(0.7, 0.7, 0.22, '#D70015', [0, 0, 0.11]).box(0.6, 0.6, 0.02, '#B3000F', [0, 0, 0.225]).tor(0.2, 0.045, '#F5F5F7', [0, 0, 0.245]).tor(0.11, 0.035, '#F5F5F7', [0, 0, 0.245]).cyl(0.05, 0.05, 0.05, '#8E8E93', [0, 0, 0.25], [H, 0, 0]).box(0.03, 0.12, 0.03, '#C7C7CC', [0.27, 0, 0.245]).geo },
+        detektor: { mount: 'ceil', build: () => new Kit().cyl(0.15, 0.15, 0.035, '#FFFFFF', [0, -0.018, 0], undefined, 12).cyl(0.12, 0.075, 0.07, '#F0F0F3', [0, -0.07, 0], undefined, 12).cyl(0.125, 0.125, 0.012, '#6E6E73', [0, -0.045, 0], undefined, 12).sph(0.018, '#FF3B30', [0.07, -0.1, 0]).geo },
+        eps: { mount: 'wall', build: () => new Kit().box(0.26, 0.26, 0.09, '#D70015', [0, 0, 0.045]).box(0.17, 0.17, 0.02, '#FFFFFF', [0, 0, 0.095]).cyl(0.04, 0.04, 0.03, '#1D1D1F', [0, 0, 0.11], [H, 0, 0]).box(0.05, 0.012, 0.012, '#1D1D1F', [-0.055, 0, 0.11]).box(0.05, 0.012, 0.012, '#1D1D1F', [0.055, 0, 0.11]).geo },
+        sprinkler: { mount: 'ceil', build: () => new Kit().cyl(0.07, 0.07, 0.015, '#E5E5EA', [0, -0.01, 0]).cyl(0.03, 0.03, 0.12, '#C99A3B', [0, -0.07, 0]).box(0.012, 0.1, 0.02, '#C99A3B', [-0.035, -0.17, 0], [0, 0, 0.2]).box(0.012, 0.1, 0.02, '#C99A3B', [0.035, -0.17, 0], [0, 0, -0.2]).cyl(0.012, 0.012, 0.09, '#FF3B30', [0, -0.17, 0]).cyl(0.085, 0.085, 0.012, '#C99A3B', [0, -0.225, 0], undefined, 12).geo },
+        osvetleni: { mount: 'wall', build: () => new Kit().box(0.44, 0.17, 0.08, '#F5F5F7', [0, 0, 0.04]).box(0.4, 0.13, 0.02, '#D9FFE3', [0, 0, 0.085]).box(0.02, 0.02, 0.02, '#34C759', [0.18, -0.07, 0.09]).geo },
+        znaceni: { mount: 'wall', build: () => new Kit().box(0.62, 0.3, 0.03, '#1E8E3E', [0, 0, 0.015]).box(0.2, 0.045, 0.012, '#FFFFFF', [0.14, 0, 0.035]).add(new T.ConeGeometry(0.075, 0.1, 3), '#FFFFFF', [0.25, 0, 0.035], [0, 0, -H], [1, 1, 0.15]).sph(0.032, '#FFFFFF', [-0.13, 0.085, 0.035], [1, 1, 0.4]).box(0.035, 0.1, 0.012, '#FFFFFF', [-0.15, 0.01, 0.035], [0, 0, -0.35]).box(0.03, 0.1, 0.012, '#FFFFFF', [-0.115, -0.075, 0.035], [0, 0, 0.6]).box(0.03, 0.1, 0.012, '#FFFFFF', [-0.2, -0.075, 0.035], [0, 0, -0.7]).box(0.09, 0.025, 0.012, '#FFFFFF', [-0.1, 0.03, 0.035], [0, 0, 0.3]).geo },
+        klapka: { mount: 'ceil', build: () => { const k = new Kit().box(0.5, 0.36, 0.7, '#B9BDC6', [0, -0.2, 0]).box(0.56, 0.42, 0.04, '#8E8E93', [0, -0.2, 0.35]).box(0.56, 0.42, 0.04, '#8E8E93', [0, -0.2, -0.35]).box(0.12, 0.16, 0.2, '#7A4DD8', [0.31, -0.2, 0]); for (let i = 0; i < 3; i++)
+                k.box(0.46, 0.02, 0.1, '#6E6E73', [0, -0.1 - i * 0.1, 0.37], [0.6, 0, 0]); return k.geo; } },
+        otk: { mount: 'ceil', build: () => new Kit().box(0.9, 0.12, 0.9, '#8E8E93', [0, -0.06, 0]).box(0.78, 0.03, 0.78, '#BFE0FF', [0, -0.13, 0]).box(0.78, 0.03, 0.03, '#FFFFFF', [0, -0.15, 0]).box(0.03, 0.03, 0.78, '#FFFFFF', [0, -0.15, 0]).geo },
+        dvere: { mount: 'wall', build: () => new Kit().box(0.34, 0.5, 0.04, '#8E8E93', [0, 0, 0.02]).box(0.28, 0.44, 0.03, '#D70015', [0, -0.01, 0.045]).box(0.05, 0.02, 0.04, '#F5F5F7', [0.09, 0, 0.075]).geo },
+        vzt: { mount: 'ceil', build: () => { const k = new Kit().box(0.6, 0.06, 0.6, '#E5E5EA', [0, -0.03, 0]); for (let i = 0; i < 4; i++)
+                k.box(0.5 - i * 0.12, 0.02, 0.5 - i * 0.12, i % 2 ? '#E5E5EA' : '#6E6E73', [0, -0.065 - i * 0.008, 0]); return k.geo; } },
+        jine: { mount: 'wall', build: () => new Kit().box(0.34, 0.4, 0.14, '#8E8E93', [0, 0, 0.07]).box(0.24, 0.1, 0.02, '#D9F0FF', [0, 0.1, 0.145]).box(0.05, 0.05, 0.02, '#34C759', [-0.07, -0.08, 0.145]).box(0.05, 0.05, 0.02, '#FF3B30', [0.07, -0.08, 0.145]).geo },
+        sirena: { mount: 'wall', build: () => new Kit().cyl(0.13, 0.13, 0.08, '#D70015', [0, 0, 0.04], [H, 0, 0], 10).cyl(0.09, 0.05, 0.08, '#FF6961', [0, 0, 0.11], [H, 0, 0], 10).geo },
+        riziko: { mount: 'free', build: () => new Kit().add(new T.CylinderGeometry(0.3, 0.3, 0.06, 3), '#FFCC00', [0, 0, 0], [H, 0, 0]).box(0.05, 0.17, 0.09, '#1D1D1F', [0, 0.02, 0]).box(0.05, 0.05, 0.09, '#1D1D1F', [0, -0.13, 0]).geo.rotateY(0) },
+        zavada: { mount: 'free', build: () => new Kit().box(0.52, 0.13, 0.08, '#D70015', [0, 0, 0], [0, 0, 0.785]).box(0.52, 0.13, 0.08, '#D70015', [0, 0, 0], [0, 0, -0.785]).geo }
+    };
+    // ---------- Vybavení ----------
+    const W1 = '#C69C6D', W2 = '#A87B4F', ME = '#8E8E93', DK = '#3A3A3C', LT = '#F0F0F3', BL = '#4F6D8F';
+    const chair = (k, x, z, ry, c = BL) => { const f = (dx, dz) => [x + dx * Math.cos(ry) + dz * Math.sin(ry), z - dx * Math.sin(ry) + dz * Math.cos(ry)]; const b = (w, h, d, col, dx, y, dz) => { const [a, e] = f(dx, dz); k.box(w, h, d, col, [a, y, e], [0, ry, 0]); }; b(0.42, 0.06, 0.42, c, 0, 0.45, 0); b(0.42, 0.42, 0.05, c, 0, 0.72, -0.2); for (const a of [-1, 1])
+        for (const e of [-1, 1])
+            b(0.035, 0.43, 0.035, DK, a * 0.18, 0.215, e * 0.18); };
+    const table = (k, w, d, h, z = 0, c = W1) => { k.box(w, 0.05, d, c, [0, h - 0.025, z]); for (const a of [-1, 1])
+        for (const e of [-1, 1])
+            k.box(0.06, h - 0.05, 0.06, DK, [a * (w / 2 - 0.06), (h - 0.05) / 2, z + e * (d / 2 - 0.06)]); };
+    function furniture(kind, w, d, h, seed = 0) {
+        if (isPerson(kind))
+            return person(kind, seed, w, h);
+        const k = new Kit();
+        switch (kind) {
+            case 'stul':
+                table(k, w, d, h);
+                break;
+            case 'pracoviste': {
+                const td = Math.min(0.8, d * 0.55), z = -d / 2 + td / 2;
+                table(k, w, td, 0.75, z);
+                k.box(Math.min(0.62, w * 0.5), 0.36, 0.03, '#1D1D1F', [0, 1.02, z - td * 0.2]).box(Math.min(0.56, w * 0.45), 0.3, 0.01, '#8FC7FF', [0, 1.02, z - td * 0.2 + 0.021]).box(0.05, 0.12, 0.04, DK, [0, 0.81, z - td * 0.2]).box(0.24, 0.02, 0.16, DK, [0, 0.76, z - td * 0.2]).box(0.42, 0.02, 0.14, LT, [0, 0.765, z + td * 0.2]);
+                chair(k, 0, d / 2 - 0.3, Math.PI);
+                break;
+            }
+            case 'jednaci': {
+                const td = Math.max(0.6, d - 1.2);
+                table(k, w, td, 0.75);
+                const n = Math.max(1, Math.floor(w / 0.75));
+                for (let i = 0; i < n; i++) {
+                    const x = -w / 2 + (i + 0.5) * w / n;
+                    chair(k, x, -td / 2 - 0.28, 0);
+                    chair(k, x, td / 2 + 0.28, Math.PI);
+                }
+                break;
+            }
+            case 'zidle':
+                chair(k, 0, 0, 0);
+                break;
+            case 'skrin':
+                k.box(w, h, d, W1, [0, h / 2, 0]);
+                for (const s of [-1, 1])
+                    k.box(w / 2 - 0.03, h - 0.12, 0.02, W2, [s * w / 4, h / 2 + 0.02, d / 2 + 0.01]).box(0.02, 0.16, 0.03, ME, [s * 0.05, h / 2, d / 2 + 0.03]);
+                break;
+            case 'pult':
+                k.box(w, h - 0.05, d * 0.7, LT, [0, (h - 0.05) / 2, d * 0.12]).box(w + 0.06, 0.05, d * 0.85, W2, [0, h - 0.025, d * 0.1]).box(w * 0.9, 0.08, 0.02, '#0071E3', [0, h * 0.55, d * 0.48]).box(0.4, 0.28, 0.03, '#1D1D1F', [-w * 0.2, h + 0.12, 0], [0, Math.PI, 0]);
+                break;
+            case 'regal': {
+                for (const a of [-1, 1])
+                    for (const e of [-1, 1])
+                        k.box(0.05, h, 0.05, '#0F5CA8', [a * (w / 2 - 0.025), h / 2, e * (d / 2 - 0.025)]);
+                const n = Math.max(2, Math.round(h / 0.55));
+                const C = ['#C99A6B', '#B98555', '#D8B48A', '#8FA6B8'];
+                for (let i = 0; i < n; i++) {
+                    const y = 0.1 + i * (h - 0.15) / n;
+                    k.box(w, 0.04, d, '#E8762D', [0, y, 0]);
+                    const m = Math.max(2, Math.floor(w / 0.5));
+                    for (let q = 0; q < m; q++)
+                        if ((i * 7 + q * 3) % 5) {
+                            const bh = Math.min(0.34, (h - 0.15) / n - 0.1) * (0.7 + ((i + q) % 3) * 0.15);
+                            k.box(w / m * 0.8, bh, d * 0.75, C[(i * 3 + q) % 4], [-w / 2 + (q + 0.5) * w / m, y + 0.02 + bh / 2, 0]);
+                        }
+                }
+                break;
+            }
+            case 'paleta': {
+                for (const z of [-1, 0, 1])
+                    k.box(w, 0.09, 0.1, W2, [0, 0.045, z * (d / 2 - 0.05)]);
+                k.box(w, 0.04, d, W1, [0, 0.11, 0]);
+                const r = Math.max(1, Math.round((h - 0.13) / 0.35));
+                for (let y = 0; y < r; y++)
+                    for (const x of [-1, 0, 1])
+                        for (const z of [-1, 1])
+                            k.box(w / 3 - 0.02, (h - 0.13) / r - 0.015, d / 2 - 0.02, (x + z + y) % 2 ? '#C99A6B' : '#D8B48A', [x * w / 3, 0.13 + (y + 0.5) * (h - 0.13) / r, z * d / 4]);
+                break;
+            }
+            case 'stroj':
+                k.box(w, h * 0.55, d, '#4F7A6A', [0, h * 0.275, 0]).box(w * 0.45, h * 0.42, d * 0.8, '#5F8E7C', [-w * 0.22, h * 0.75, 0]).box(w * 0.3, h * 0.28, 0.03, '#8FC7FF', [-w * 0.22, h * 0.78, d * 0.41]).cyl(d * 0.16, d * 0.16, w * 0.35, ME, [w * 0.25, h * 0.68, 0], [0, 0, H]).box(0.22, 0.3, 0.08, LT, [w * 0.38, h * 0.62, d * 0.5]).cyl(0.04, 0.04, 0.05, '#D70015', [w * 0.38, h * 0.68, d * 0.5 + 0.06], [H, 0, 0]).box(w, 0.08, d + 0.01, '#FFCC00', [0, 0.1, 0]);
+                break;
+            case 'rozvadec':
+                k.box(w, h, d, '#C7CBD1', [0, h / 2, 0]).box(w - 0.06, h - 0.1, 0.02, '#D9DCE1', [0, h / 2, d / 2 + 0.01]).box(0.03, 0.18, 0.03, DK, [w / 2 - 0.09, h / 2, d / 2 + 0.03]).add(new T.CylinderGeometry(0.15, 0.15, 0.02, 3), '#FFCC00', [0, h * 0.72, d / 2 + 0.03], [H, 0, 0]).box(0.03, 0.11, 0.03, '#1D1D1F', [0.012, h * 0.735, d / 2 + 0.035], [0, 0, -0.45]).box(0.03, 0.1, 0.03, '#1D1D1F', [-0.012, h * 0.69, d / 2 + 0.035], [0, 0, -0.45]);
+                break;
+            case 'auto': {
+                const c = ['#3A6EA5', '#B23A48', '#6E7780', '#E5E5EA'][seed % 4];
+                k.box(w * 0.94, h * 0.38, d, c, [0, h * 0.37, 0]).add(new T.CylinderGeometry(0.62, 0.82, 1, 4, 1), '#BFD9EE', [0, h * 0.75, -d * 0.03], [0, Math.PI / 4, 0], [w * 0.75, h * 0.4, d * 0.42]).box(w * 0.66, 0.04, d * 0.36, c, [0, h * 0.96, -d * 0.03]);
+                for (const a of [-1, 1]) {
+                    for (const e of [-1, 1])
+                        k.cyl(h * 0.21, h * 0.21, 0.2, '#1D1D1F', [a * (w / 2 - 0.1), h * 0.21, e * d * 0.31], [0, 0, H], 10).cyl(h * 0.11, h * 0.11, 0.21, ME, [a * (w / 2 - 0.1), h * 0.21, e * d * 0.31], [0, 0, H], 8);
+                    k.box(0.3, 0.12, 0.03, '#FFF3C4', [a * w * 0.32, h * 0.42, d / 2 + 0.01]).box(0.3, 0.1, 0.03, '#D70015', [a * w * 0.32, h * 0.42, -d / 2 - 0.01]);
+                }
+                break;
+            }
+            case 'postel':
+                k.box(w, 0.25, d, W1, [0, 0.2, 0]).box(w - 0.06, 0.18, d - 0.08, '#FFFFFF', [0, 0.4, 0]).box(w - 0.02, 0.08, d * 0.62, '#7FA3C7', [0, 0.48, d * 0.17]).box(w * 0.7, 0.1, 0.32, LT, [0, 0.53, -d / 2 + 0.26]).box(w, h + 0.35, 0.05, W2, [0, (h + 0.35) / 2, -d / 2]);
+                break;
+            case 'pohovka':
+                k.box(w, 0.22, d, '#5B7A99', [0, 0.25, 0]).box(w, h - 0.2, 0.22, '#5B7A99', [0, (h - 0.2) / 2 + 0.2, -d / 2 + 0.11]);
+                for (const s of [-1, 1])
+                    k.box(0.18, 0.4, d, '#4C6984', [s * (w / 2 - 0.09), 0.4, 0]).box((w - 0.4) / 2 - 0.02, 0.12, d - 0.26, '#7C9AB7', [s * (w - 0.38) / 4, 0.42, 0.1]).box(0.06, 0.14, 0.06, DK, [s * (w / 2 - 0.1), 0.07, d / 2 - 0.08]);
+                break;
+            case 'kuchyn': {
+                k.box(w, 0.85, d, LT, [0, 0.425, 0]).box(w, 0.04, d + 0.03, '#5C5C66', [0, 0.87, 0]);
+                const n = Math.max(2, Math.round(w / 0.6));
+                for (let i = 0; i < n; i++) {
+                    const x = -w / 2 + (i + 0.5) * w / n;
+                    k.box(w / n - 0.03, 0.72, 0.02, '#DDE3EA', [x, 0.44, d / 2 + 0.01]).box(0.16, 0.02, 0.03, ME, [x, 0.74, d / 2 + 0.03]);
+                    if (h > 1.6)
+                        k.box(w / n - 0.03, 0.62, d * 0.55, '#DDE3EA', [x, h - 0.33, -d * 0.22]);
+                }
+                k.box(0.45, 0.015, 0.4, ME, [-w * 0.25, 0.895, 0]).cyl(0.015, 0.015, 0.22, ME, [-w * 0.25, 1, -d * 0.3]).box(0.5, 0.015, 0.42, '#1D1D1F', [w * 0.25, 0.895, 0]);
+                break;
+            }
+            case 'lavice':
+                for (let i = 0; i < 3; i++)
+                    k.box(w, 0.05, d / 3 - 0.03, W1, [0, h - 0.025, -d / 3 + i * d / 3]);
+                for (const s of [-1, 1])
+                    k.box(0.06, h - 0.05, d * 0.85, DK, [s * (w / 2 - 0.2), (h - 0.05) / 2, 0]);
+                break;
+            case 'wc':
+                k.box(w * 0.95, 0.4, 0.18, '#FFFFFF', [0, 0.6, -d / 2 + 0.09]).cyl(w * 0.45, w * 0.3, 0.38, '#FFFFFF', [0, 0.2, 0.06], undefined, 10).cyl(w * 0.48, w * 0.48, 0.05, LT, [0, 0.41, 0.06], undefined, 10).cyl(w * 0.28, w * 0.28, 0.01, '#8FC7FF', [0, 0.44, 0.08], undefined, 10);
+                break;
+            case 'umyvadlo':
+                k.box(w, 0.14, d, '#FFFFFF', [0, h - 0.07, 0]).box(w * 0.7, 0.02, d * 0.6, '#BFE0FF', [0, h, 0.03]).cyl(0.06, 0.08, h - 0.14, LT, [0, (h - 0.14) / 2, -d * 0.15]).cyl(0.015, 0.015, 0.16, ME, [0, h + 0.07, -d * 0.35]).box(0.03, 0.02, 0.14, ME, [0, h + 0.14, -d * 0.25]);
+                break;
+            case 'rostlina': {
+                const r = Math.min(w, d) / 2;
+                k.cyl(r * 0.6, r * 0.45, h * 0.28, '#B5654A', [0, h * 0.14, 0]).cyl(0.025, 0.035, h * 0.35, W2, [0, h * 0.42, 0]);
+                k.sph(r * 0.85, '#3F8F52', [0, h * 0.72, 0], [1, 1.1, 1]).sph(r * 0.55, '#56A868', [r * 0.45, h * 0.58, r * 0.2]).sph(r * 0.5, '#347A45', [-r * 0.4, h * 0.6, -r * 0.25]).sph(r * 0.45, '#56A868', [-0.02, h * 0.92, 0.03]);
+                break;
+            }
+            default: k.box(w, h, d, '#CDBFA9', [0, h / 2, 0]).box(w + 0.02, 0.04, d + 0.02, '#A89F91', [0, h * 0.98, 0]);
+        }
+        return k.geo;
+    }
+    /** Dveřní křídlo se zárubní a klikou (šířka × výška), střed dole. */
+    function door(w, h, color, kind) { const k = new Kit(); const f = 0.05; k.box(f, h, 0.12, LT, [-w / 2 + f / 2, h / 2, 0]).box(f, h, 0.12, LT, [w / 2 - f / 2, h / 2, 0]).box(w, f, 0.12, LT, [0, h - f / 2, 0]); const two = w > 1.3; const leaf = (x, lw, hx) => { k.box(lw - 0.01, h - f - 0.01, 0.05, color, [x, (h - f) / 2, 0]); for (const s of [-1, 1]) {
+        k.box(0.12, 0.025, 0.03, '#C7C7CC', [x + hx * (lw / 2 - 0.11), 1.02, s * 0.05]);
+        if (kind === 'vychod')
+            k.box(lw * 0.8, 0.05, 0.05, '#C7C7CC', [x, 1.02, s * 0.055]);
+        else if (kind !== 'pozarni')
+            k.box(lw * 0.62, h * 0.3, 0.008, '#ffffff22'.slice(0, 7), [x, h * 0.72, s * 0.027]).box(lw * 0.58, h * 0.27, 0.01, color, [x, h * 0.72, s * 0.03]);
+        else
+            k.box(lw * 0.22, h * 0.24, 0.01, '#BFE0FF', [x, h * 0.72, s * 0.027]);
+    } }; if (two) {
+        leaf(-(w - 2 * f) / 4, (w - 2 * f) / 2, 1);
+        leaf((w - 2 * f) / 4, (w - 2 * f) / 2, -1);
+    }
+    else
+        leaf(0, w - 2 * f, 1); return k.geo; }
+    /** Plamen (animuje se měřítkem) a hořící podklad. */
+    const flame = () => new Kit().add(new T.ConeGeometry(0.5, 1.4, 6), '#FF6A00', [0, 0.7, 0]).add(new T.ConeGeometry(0.34, 1, 5), '#FFB300', [0.12, 0.55, 0.18]).add(new T.ConeGeometry(0.28, 0.85, 5), '#FFD60A', [-0.16, 0.48, 0.2]).add(new T.ConeGeometry(0.26, 0.9, 5), '#FF8A00', [-0.1, 0.5, -0.24]).cyl(0.055, 0.055, 0.8, '#6B4A2F', [0, 0.05, 0], [0, 0.4, H]).cyl(0.055, 0.055, 0.8, '#5A3D26', [0, 0.05, 0], [0, 1.9, H]).geo;
+    return { Kit, mat, parts, person, wheelchair: () => wheels(new Kit()).geo, furniture, door, flame, EQ, SHOULDER, HIP, pick };
+}
+
+return {createLowpoly:createLowpoly,SHIRTS:SHIRTS,PANTS:PANTS,HAIR:HAIR,SKIN:SKIN}; })();
+var LOW=null, PP=null, HEAD=null;
+var ITEQ={ks:'detektor',kt:'detektor',th:'eps',sp:'sprinkler',hp:'hasicak',hy:'hydrant',nl:'osvetleni',ot:'otk',si:'sirena'};
 /* ================= 3D ================= */
 var TH=null, OrbitControls, GLTFLoader, OBJLoader, STLLoader;
 var V3={ok:false,loading:false,failed:false}, imp=null;
@@ -466,7 +723,7 @@ var dirLight,scene,camera,renderer,controls,modelG,impHolder,peopleG,fxG,agentsM
 async function loadThree(){
   if(TH) return;
   if(!window.PyronThree) throw new Error('Knihovna Three.js není načtena.');
-  var P=window.PyronThree; TH=P.TH; OrbitControls=P.OrbitControls; GLTFLoader=P.GLTFLoader; OBJLoader=P.OBJLoader; STLLoader=P.STLLoader;
+  var P=window.PyronThree; TH=P.TH; OrbitControls=P.OrbitControls; GLTFLoader=P.GLTFLoader; OBJLoader=P.OBJLoader; STLLoader=P.STLLoader; LOW=LOWLIB.createLowpoly(TH);
 }
 var initP=null;
 function init3d(){ if(!initP) initP=init3dReal(); return initP; }
@@ -483,7 +740,7 @@ async function init3dReal(){
   scene.add(new TH.HemisphereLight('#ffffff','#B8C0C8',1.0)); dirLight=new TH.DirectionalLight('#fff7ec',1.7); dirLight.castShadow=true; dirLight.shadow.mapSize.set(2048,2048); var sc0=dirLight.shadow.camera; sc0.left=-45; sc0.right=45; sc0.top=45; sc0.bottom=-45; sc0.near=1; sc0.far=200; dirLight.shadow.bias=-0.0005; dirLight.position.set(30,50,20); scene.add(dirLight,dirLight.target);
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=TH.PCFSoftShadowMap; renderer.toneMapping=TH.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
   modelG=new TH.Group(); impHolder=new TH.Group(); peopleG=new TH.Group(); fxG=new TH.Group(); scene.add(modelG,impHolder,peopleG,fxG);
-  fireMesh=new TH.Mesh(new TH.ConeGeometry(0.7,1.8,10),new TH.MeshBasicMaterial({color:'#F97316'})); var fin=new TH.Mesh(new TH.ConeGeometry(0.4,1.2,10),new TH.MeshBasicMaterial({color:'#FFD36B'})); fin.position.y=-0.2; fireMesh.add(fin); fireMesh.visible=false; fireLight=new TH.PointLight('#FB923C',30,12); fireMesh.add(fireLight); fireLight.position.y=1; fxG.add(fireMesh);
+  var fgeo=LOW.flame(); fgeo.translate(0,-0.9,0); fireMesh=new TH.Mesh(fgeo,new TH.MeshBasicMaterial({vertexColors:true})); fireMesh.visible=false; fireLight=new TH.PointLight('#FB923C',30,12); fireMesh.add(fireLight); fireLight.position.y=1; fxG.add(fireMesh);
   new ResizeObserver(resize3d).observe(pane);
   raycaster=new TH.Raycaster(); ndc=new TH.Vector2(); setup3dPicking();
   V3.ok=true; V3.loading=false; resize3d(); dirty3d=true; fitCamera(false);
@@ -492,32 +749,52 @@ async function init3dReal(){
 function resize3d(){ if(!V3.ok) return; var p=$('pane3d'), w=p.clientWidth, h=p.clientHeight; if(!w||!h) return; renderer.setSize(w,h,false); camera.aspect=w/h; camera.updateProjectionMatrix(); }
 function sceneBounds(){ var b=contentBounds(); if(imp){ b.x0=Math.min(b.x0,0); b.y0=Math.min(b.y0,0); b.x1=Math.max(b.x1,imp.W); b.y1=Math.max(b.y1,imp.D); } return b; }
 function fitCamera(top){
-  if(!V3.ok) return; var b=sceneBounds(), cx=(b.x0+b.x1)/2, cz=(b.y0+b.y1)/2, sz=Math.max(b.x1-b.x0,b.y1-b.y0,10), d=sz*1.25;
-  controls.target.set(cx,0,cz); if(dirLight){ dirLight.target.position.set(cx,0,cz); dirLight.position.set(cx+30,50,cz+20); } if(top) camera.position.set(cx,d*1.15,cz+0.01); else camera.position.set(cx+d*0.55,d*0.8,cz+d*0.95); camera.near=0.1; camera.far=sz*20+100; camera.updateProjectionMatrix(); controls.update();
+  if(!V3.ok) return; var b=sceneBounds(), cx=(b.x0+b.x1)/2, cz=(b.y0+b.y1)/2, sz=Math.max(b.x1-b.x0,b.y1-b.y0,10), d=sz*0.8;
+  controls.target.set(cx,0,cz); if(dirLight){ dirLight.target.position.set(cx,0,cz); dirLight.position.set(cx+30,50,cz+20); } if(top) camera.position.set(cx,d*1.15,cz+0.01); else camera.position.set(cx+d*0.42,d*1.05,cz+d*0.95); camera.near=0.1; camera.far=sz*20+100; camera.updateProjectionMatrix(); controls.update();
 }
 function disposeG(g){ while(g.children.length){ var c=g.children.pop(); if(c.geometry) c.geometry.dispose(); if(c.material&&c.material.dispose) c.material.dispose(); if(c.children&&c.children.length) disposeG(c); } }
 function rebuild3d(){
   disposeG(modelG); var b=contentBounds(), W=b.x1-b.x0+10, D=b.y1-b.y0+10;
   var floor=new TH.Mesh(new TH.PlaneGeometry(W,D),new TH.MeshStandardMaterial({color:PAL.floor3})); floor.rotation.x=-Math.PI/2; floor.position.set((b.x0+b.x1)/2,-0.02,(b.y0+b.y1)/2); floor.receiveShadow=true; modelG.add(floor);
-  M.rooms.forEach(function(r){ var m=new TH.Mesh(new TH.PlaneGeometry(r.w,r.h),new TH.MeshStandardMaterial({color:new TH.Color((RC[r.mat||'C']||RC.C).c).multiplyScalar(0.28)})); m.rotation.x=-Math.PI/2; m.position.set(r.x+r.w/2,0,r.y+r.h/2); modelG.add(m); });
+  M.rooms.forEach(function(r){ var m=new TH.Mesh(new TH.PlaneGeometry(r.w,r.h),new TH.MeshStandardMaterial({color:new TH.Color((RC[r.mat||'C']||RC.C).c).lerp(new TH.Color('#ffffff'),0.72)})); m.rotation.x=-Math.PI/2; m.position.set(r.x+r.w/2,0,r.y+r.h/2); modelG.add(m); });
   var wallMat=new TH.MeshStandardMaterial({color:PAL.wall3}), doorMat=new TH.MeshStandardMaterial({color:PAL.door3}), exitMat=new TH.MeshStandardMaterial({color:PAL.exit,emissive:PAL.exit,emissiveIntensity:0.5});
   function box(s,h,y,th,mat){ var l=len(s); if(l<0.01) return; var m=new TH.Mesh(new TH.BoxGeometry(l,h,th),mat); m.position.set((s.a[0]+s.b[0])/2,y,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; m.receiveShadow=true; modelG.add(m); }
   M.groups.forEach(function(g,i){ var on=sel&&sel.type==='group'&&sel.i===i; var m=new TH.Mesh(new TH.PlaneGeometry(g.w,g.h),new TH.MeshBasicMaterial({color:PAL.sel,transparent:true,opacity:on?0.4:0.2,side:TH.DoubleSide,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(g.x+g.w/2,(g.z||0)+0.03,g.y+g.h/2); m.userData.noPick=true; modelG.add(m); });
   var wmc={}; function wmat(k){ k=k||'beton'; if(!wmc[k]) wmc[k]=new TH.MeshStandardMaterial({color:WMAT[k]||WMAT.beton,transparent:k==='sklo',opacity:k==='sklo'?0.45:1}); return wmc[k]; }
+  function leaf(s,c,k){ var l=len(s); if(l<0.2) return; var m=new TH.Mesh(LOW.door(l,2.1,c,k),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:k==='vychod'?'#0F5B25':'#000000',emissiveIntensity:.5})); m.position.set((s.a[0]+s.b[0])/2,0,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; modelG.add(m); }
+  (M.furn||[]).forEach(function(f,i){ var m=new TH.Mesh(LOW.furniture(f.fk||'jine',f.w,f.d,f.h||.75,i),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85})); m.position.set(f.x,0,f.y); m.rotation.y=-(f.rot||0)*Math.PI/180; m.castShadow=true; m.receiveShadow=true; m.userData.noPick=true; modelG.add(m); });
   M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });
   var fdMat=new TH.MeshStandardMaterial({color:'#D93B4A',emissive:'#D93B4A',emissiveIntensity:0.25});
-  M.doors.forEach(function(s){ box(s,0.9,2.55,0.2,wallMat); box(s,2.1,1.05,0.05,s.fire?fdMat:doorMat); });
-  M.exits.forEach(function(s){ box(s,0.9,2.55,0.2,wallMat); box(s,2.1,1.05,0.08,exitMat); });
+  M.doors.forEach(function(s){ box(s,0.9,2.55,0.2,wallMat); leaf(s,s.fire?'#C4161C':'#A8815A',s.fire?'pozarni':'dvere'); });
+  M.exits.forEach(function(s){ box(s,0.9,2.55,0.2,wallMat); leaf(s,'#1E8E3E','vychod'); });
   M.items.forEach(function(it,i){ var d=IT[it.type]; if(!d) return; var on=sel&&sel.type==='item'&&sel.i===i, col=new TH.Color(d.c);
-    var m=new TH.Mesh(it.type==='ot'?new TH.BoxGeometry(0.7,0.12,0.7):new TH.SphereGeometry(on?0.26:0.17,14,10),new TH.MeshStandardMaterial({color:col,emissive:col,emissiveIntensity:on?0.9:0.45}));
-    m.position.set(it.x,it.z||d.z,it.y); m.userData.noPick=true; modelG.add(m); });
+    var q=LOW.EQ[ITEQ[it.type]]||LOW.EQ.jine, z0=it.z||d.z, x=it.x, y=it.y, ry=0;
+    if(q.mount==='wall'){ var best=1.2, ws=M.walls.concat(M.doors,M.exits); ws.forEach(function(s){ var ds=distSeg(it.x,it.y,s.a,s.b); if(ds<best){ best=ds; var l2=Math.pow(len(s),2)||1, u=Math.max(0,Math.min(1,((it.x-s.a[0])*(s.b[0]-s.a[0])+(it.y-s.a[1])*(s.b[1]-s.a[1]))/l2)), nx=s.a[0]+u*(s.b[0]-s.a[0]), ny=s.a[1]+u*(s.b[1]-s.a[1]), dx=it.x-nx, dy=it.y-ny, l=Math.hypot(dx,dy); if(l<0.02){ dx=-(s.b[1]-s.a[1]); dy=s.b[0]-s.a[0]; l=Math.hypot(dx,dy)||1; } x=nx+dx/l*0.11; y=ny+dy/l*0.11; ry=Math.atan2(dx,dy); } }); }
+    var m=new TH.Mesh(q.build(),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:on?col:new TH.Color('#000000'),emissiveIntensity:on?0.45:0})); m.scale.setScalar(on?1.7:1.35); m.rotation.y=ry; m.castShadow=true;
+    m.position.set(x,q.mount==='ceil'?Math.max(z0,2.7)+0.12:z0,y); m.userData.noPick=true; modelG.add(m); });
   dirty3d=false;
 }
 function buildPeople(list){
-  if(agentsMesh){ peopleG.remove(agentsMesh); agentsMesh.geometry.dispose(); agentsMesh.material.dispose(); agentsMesh.dispose(); agentsMesh=null; }
-  if(!list.length) return;
-  agentsMesh=new TH.InstancedMesh(new TH.CapsuleGeometry(0.22,0.9,4,8),new TH.MeshStandardMaterial({color:'#ffffff'}),list.length);
-  var cA=new TH.Color(PAL.sel), cB=new TH.Color(PAL.lim); list.forEach(function(lim,i){ agentsMesh.setColorAt(i,lim?cB:cA); }); agentsMesh.instanceColor.needsUpdate=true; agentsMesh.castShadow=true; peopleG.add(agentsMesh);
+  if(PP){ PP.all.forEach(function(m){ peopleG.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); }); PP=null; } agentsMesh=null; HEAD=null; if(!list.length) return;
+  var P=LOW.parts(), n=list.length, all=[], C=new TH.Color(), wn=list.filter(Boolean).length;
+  function im(g,count){ var m=new TH.InstancedMesh(g,new TH.MeshStandardMaterial({color:'#ffffff',roughness:.8,flatShading:true}),Math.max(1,count)); m.castShadow=true; m.frustumCulled=false; m.count=count; peopleG.add(m); all.push(m); return m; }
+  PP={all:all,lim:list,torso:im(P.torso,n),head:im(P.head,n),hair:im(P.hair,n),arm:im(P.arm,2*n),hand:im(P.hand,2*n),leg:im(P.leg,2*n),shoe:im(P.shoe,2*n),chair:null};
+  if(wn){ PP.chair=im(LOW.wheelchair(),wn); PP.chair.material.vertexColors=true; PP.chair.material.needsUpdate=true; }
+  HEAD=new Float32Array(n); var L=LOWLIB; function col(m,i,c){ C.set(c); m.setColorAt(i,C); }
+  list.forEach(function(lim,i){ HEAD[i]=((i*2.399)%6.283); var sh=lim?PAL.lim:L.SHIRTS[(i*7+3)%L.SHIRTS.length], pa=L.PANTS[(i*3+1)%L.PANTS.length], sk=L.SKIN[(i*5+2)%L.SKIN.length], ha=L.HAIR[(i*11+1)%L.HAIR.length]; col(PP.torso,i,sh); col(PP.head,i,sk); col(PP.hair,i,ha); for(var k=0;k<2;k++){ col(PP.arm,2*i+k,sh); col(PP.hand,2*i+k,sk); col(PP.leg,2*i+k,pa); col(PP.shoe,2*i+k,'#1D1D1F'); } });
+  all.forEach(function(m){ if(m.instanceColor) m.instanceColor.needsUpdate=true; }); agentsMesh=PP.torso;
+}
+/* Umístí všechny postavy: at(i) vrací [x,y,z,dx,dy] nebo null, když osoba už budovu opustila. */
+function placePeople(at,t){
+  if(!PP) return; var B=new TH.Matrix4(), M4=new TH.Matrix4(), T4=new TH.Matrix4(), e=new TH.Euler(), q=new TH.Quaternion(), one=new TH.Vector3(1,1,1), v=new TH.Vector3(), Z=new TH.Matrix4().makeScale(0,0,0), n=PP.lim.length, w=0; Z.setPosition(0,-50,0);
+  function local(x,y,z,rx,rz){ e.set(rx,0,rz||0); q.setFromEuler(e); v.set(x,y,z); T4.compose(v,q,one); return M4.multiplyMatrices(B,T4); }
+  for (var i=0;i<n;i++){ var p=at(i), lim=PP.lim[i], k;
+    if(!p){ [PP.torso,PP.head,PP.hair].forEach(function(m){ m.setMatrixAt(i,Z); }); for(k=0;k<2;k++) [PP.arm,PP.hand,PP.leg,PP.shoe].forEach(function(m){ m.setMatrixAt(2*i+k,Z); }); if(lim) PP.chair.setMatrixAt(w++,Z); continue; }
+    var sp=Math.hypot(p[3],p[4]), mv=sp>0.01; if(mv){ var want=Math.atan2(p[3],p[4]), df=Math.atan2(Math.sin(want-HEAD[i]),Math.cos(want-HEAD[i])); HEAD[i]+=df*0.35; }
+    e.set(0,HEAD[i],0); q.setFromEuler(e); v.set(p[0],p[2],p[1]); B.compose(v,q,one); var sw=mv&&!lim?Math.sin(t*5.5+i*1.7)*0.55:0, dy=lim?-0.42:0, bz=lim?-0.08:0;
+    local(0,dy,bz,0); PP.torso.setMatrixAt(i,M4); PP.head.setMatrixAt(i,M4); PP.hair.setMatrixAt(i,M4); if(lim){ local(0,0,0,0); PP.chair.setMatrixAt(w++,M4); }
+    for(k=0;k<2;k++){ var s=k?1:-1, ph=k?sw:-sw; local(LOW.SHOULDER[0]*s,LOW.SHOULDER[1]+dy,bz,lim?-0.75:-ph*0.8,s*0.06); PP.arm.setMatrixAt(2*i+k,M4); PP.hand.setMatrixAt(2*i+k,M4); local(LOW.HIP[0]*s,LOW.HIP[1]+(lim?-0.36:0),0,lim?-1.35:ph,0); PP.leg.setMatrixAt(2*i+k,M4); PP.shoe.setMatrixAt(2*i+k,M4); } }
+  PP.all.forEach(function(m){ m.instanceMatrix.needsUpdate=true; });
 }
 function buildSmoke(){
   if(smokeMesh){ fxG.remove(smokeMesh); smokeMesh.geometry.dispose(); smokeMesh.material.dispose(); smokeMesh.dispose(); smokeMesh=null; }
@@ -528,7 +805,7 @@ function buildSmoke(){
 }
 
 /* ================= PATRA ================= */
-var FK=['walls','doors','exits','groups','rooms','items','fire'];
+var FK=['walls','doors','exits','groups','rooms','items','furn','fire'];
 function fbase(){ return (M.fl.cur-1)*M.fl.storey; }
 function snapFloor(){ var d={}; FK.forEach(function(k){ d[k]=M[k]; }); M.fl.data[M.fl.cur]=d; }
 function floorEmpty(){ return !M.walls.length&&!M.doors.length&&!M.exits.length&&!M.groups.length&&!M.rooms.length&&!M.items.length&&!M.fire; }
@@ -572,15 +849,14 @@ function update3d(){
   if(key!==peopleKey){ peopleKey=key; if(simView){ buildPeople(S.lims); buildSmoke(); } else { var l=[]; M.groups.forEach(function(g){ g.pts.forEach(function(p){ l.push(p.lim); }); }); buildPeople(l); if(smokeMesh){ fxG.remove(smokeMesh); smokeMesh=null; } } }
   var fb=fbase(); modelG.position.y=fb; peopleG.position.y=fb; fxG.position.y=fb;
   if(!dummy) dummy=new TH.Object3D();
-  if(agentsMesh){
-    if(simView){ var fa=frameAt(); for (var i=0;i<S.n;i++){ var ax=fa.a[2*i], ay=fa.a[2*i+1]; if(ax!==ax){ dummy.scale.set(0,0,0); dummy.position.set(0,-5,0); } else { var bx=fa.b[2*i], by=fa.b[2*i+1]; if(bx===bx){ ax+=(bx-ax)*fa.k; ay+=(by-ay)*fa.k; } dummy.scale.set(1,1,1); dummy.position.set(ax,(S.zs[i]||0)+0.67,ay); } dummy.updateMatrix(); agentsMesh.setMatrixAt(i,dummy.matrix); } }
-    else { var j=0; M.groups.forEach(function(g){ g.pts.forEach(function(p){ dummy.scale.set(1,1,1); dummy.position.set(p.x,(g.z||0)+0.67,p.y); dummy.updateMatrix(); agentsMesh.setMatrixAt(j++,dummy.matrix); }); }); }
-    agentsMesh.instanceMatrix.needsUpdate=true;
+  if(PP){
+    if(simView){ var fa=frameAt(); placePeople(function(i){ var ax=fa.a[2*i], ay=fa.a[2*i+1]; if(ax!==ax) return null; var bx=fa.b[2*i], by=fa.b[2*i+1], dx=0, dy=0; if(bx===bx){ dx=bx-ax; dy=by-ay; ax+=dx*fa.k; ay+=dy*fa.k; } return [ax,ay,S.zs[i]||0,dx,dy]; },simT); }
+    else { var flat=[]; M.groups.forEach(function(g){ g.pts.forEach(function(p){ flat.push([p.x,p.y,g.z||0,0,0]); }); }); placePeople(function(i){ return flat[i]||null; },0); }
   }
   if(smokeMesh) smokeMesh.count=simView&&$('lSmoke').checked?smokeCount(simT):0;
   if(smokeMesh&&simView&&S.ventC.length){ var vk=ventedCount(simT); if(vk!==smokeMesh.userData.vk){ smokeMesh.userData.vk=vk; var sg=S.g; for (var vi=0;vi<S.ventC.length;vi++){ var vc=S.ventC[vi], on=S.tOff[vc]<=simT?0:1; dummy.position.set(sg.x0+((vc%sg.W)+.5)*RES,2.45,sg.y0+(((vc/sg.W)|0)+.5)*RES); dummy.scale.set(on,on,on); dummy.updateMatrix(); smokeMesh.setMatrixAt(S.ventIdx[vi],dummy.matrix); } smokeMesh.instanceMatrix.needsUpdate=true; } }
-  if(agentsMesh) agentsMesh.visible=!simView||$('lPeople').checked;
-  fireMesh.visible=!!M.fire; if(M.fire){ fireMesh.material.color.set(M.fire.kind==='smoke'?'#8B98A3':'#F97316'); fireLight.visible=M.fire.kind!=='smoke'; var ff=M.fire, tt=performance.now()/1000, sc=simView?Math.min(2,0.8+simT*0.01):1, nn=new TH.Vector3(ff.nx||0,ff.ny==null?1:ff.ny,ff.nz||0); if(nn.lengthSq()<1e-6) nn.set(0,1,0); nn.normalize();
+  if(PP){ var pv=!simView||$('lPeople').checked; PP.all.forEach(function(m){ m.visible=pv; }); }
+  fireMesh.visible=!!M.fire; if(M.fire){ fireMesh.material.color.set(M.fire.kind==='smoke'?'#8B98A3':'#ffffff'); fireLight.visible=M.fire.kind!=='smoke'; var ff=M.fire, tt=performance.now()/1000, sc=simView?Math.min(2,0.8+simT*0.01):1, nn=new TH.Vector3(ff.nx||0,ff.ny==null?1:ff.ny,ff.nz||0); if(nn.lengthSq()<1e-6) nn.set(0,1,0); nn.normalize();
     fireMesh.position.set(ff.x,ff.z||0,ff.y).addScaledVector(nn,0.9*sc); fireMesh.quaternion.setFromUnitVectors(new TH.Vector3(0,1,0),nn); fireMesh.scale.set(sc*(1+0.1*Math.sin(tt*11)),sc*(1+0.18*Math.sin(tt*7+1)),sc*(1+0.1*Math.cos(tt*9))); }
 }
 
@@ -710,12 +986,12 @@ function renderResults(){
   var rows=M.exits.map(function(e,i){ var s=S.stats[i], bad=s.maxQ>8; return '<tr><td><b>'+e.name+'</b></td><td>'+len(e).toFixed(1).replace('.',',')+' m</td><td>'+s.n+'</td><td>'+ms(s.maxQ)+'</td><td><span class="chip '+(bad?'no':'ok')+'">'+(bad?'Úzké místo':'Bez fronty')+'</span></td></tr>'; }).join('');
   var recs=[]; M.exits.forEach(function(e,i){ if(S.stats[i].maxQ>8) recs.push('Zvětšit šířku východu „'+e.name+'“ (nyní '+len(e).toFixed(1).replace('.',',')+' m) nebo přidat další východ. Největší fronta je '+ms(S.stats[i].maxQ)+'.'); });
   if(S.trapped) recs.push('Počet osob bez únikové cesty: '+S.trapped+'. Zkontrolujte, zda jsou prostory propojeny dveřmi a vedou k východu.');
-  if(m<60) recs.push('Rezerva mezi časem evakuace a kritickými podmínkami je pod 1:00. Zkraťte předevakuační dobu nebo zlepšete únikové cesty.');
-  if(!recs.length) recs.push('Při zadaných parametrech nebyl nalezen žádný problém.');
-  el.innerHTML='<div class="rhead" style="display:flex;align-items:center;gap:16px"><div><h1 style="margin:0;font-size:26px;font-weight:800">'+M.name+' · výsledky simulace</h1><div style="font-size:13px;color:var(--muted);margin-top:4px">'+S.n+' osob · mřížka 0,25 m · zjednodušený model, nenahrazuje certifikovaný software</div></div><div class="grow"></div><div class="chip '+(ok?'ok':'no')+'" style="padding:8px 14px;font-size:14px;font-weight:700;border:1px solid '+(ok?'var(--green)':'var(--fire)')+'">'+(ok?'Rezerva dostatečná':'Rezerva nedostatečná')+' · '+(m<0?'−':'')+ms(Math.abs(m))+'</div><button class="ps-btn pri" id="prBtn">Vytvořit PDF report</button></div>'+
+  if(p.aset!=null&&m<0) recs.push('Evakuace trvá déle než zadaný čas ASET.');
+  if(!recs.length) recs.push('Model nenašel fronty ani osoby bez únikové cesty. Neznamená to, že návrh splňuje předpisy.');
+  el.innerHTML='<div class="rhead" style="display:flex;align-items:center;gap:16px"><div><h1 style="margin:0;font-size:26px;font-weight:800">'+M.name+' · výsledky simulace</h1><div style="font-size:13px;color:var(--muted);margin-top:4px">'+S.n+' osob · mřížka 0,25 m · zjednodušený model, nenahrazuje certifikovaný software</div></div><div class="grow"></div><button class="ps-btn pri" id="prBtn">Vytvořit PDF report</button></div>'+
    '<div class="disclaimer"><b>Orientační výpočet.</b> Zjednodušený model (mřížka 0,25 m, jednopodlažní). Výsledek nedokládá splnění požadavků předpisů a nenahrazuje odborné posouzení ani validovaný výpočetní software. Kritický čas ASET je vstup uživatele, nikoli výsledek výpočtu.</div>'+
-   '<div class="kpis"><div class="ps-card"><small>Čas evakuace (RSET)</small><b>'+ms(T)+'</b><small>poslední osoba venku</small></div><div class="ps-card"><small>Kritické podmínky (ASET)</small><b>'+ms(p.aset)+'</b><small>zadáno ve scénáři</small></div><div class="ps-card"><small>Bezpečnostní rezerva</small><b style="color:'+(m>=60?'var(--green)':'var(--fire)')+'">'+(m<0?'−':'+')+ms(Math.abs(m))+'</b><small>požadováno min. +1:00</small></div><div class="ps-card"><small>Nejdelší fronta u východu</small><b style="color:var(--crit)">'+ms(S.stats[wk].maxQ)+'</b><small>'+M.exits[wk].name+'</small></div></div>'+
-   '<div class="cols"><div class="box" style="flex:1.6"><div style="display:flex;justify-content:space-between"><b>Počet osob opouštějících podlaží v čase</b><span style="font-size:12px;color:var(--muted)">po 30 s</span></div><div class="ps-chart"><div class="ps-bars">'+bins.map(function(n){return '<i style="height:'+(n?Math.max(3,n/mx*100):1)+'%" title="'+n+' osob"></i>';}).join('')+'</div><div class="mark" style="left:'+(T/axis*100)+'%"><em>RSET '+ms(T)+'</em></div><div class="mark aset" style="left:'+Math.min(99,p.aset/axis*100)+'%"><em>ASET '+ms(p.aset)+'</em></div><div class="axis">'+[0,.25,.5,.75,1].map(function(f){return '<span>'+ms(axis*f)+'</span>';}).join('')+'</div></div></div>'+
+   '<div class="kpis"><div class="ps-card"><small>Čas evakuace (RSET)</small><b>'+ms(T)+'</b><small>poslední osoba venku</small></div><div class="ps-card"><small>Čas ASET (vstup)</small><b>'+(p.aset==null?'nezadáno':ms(p.aset))+'</b><small>zadává zpracovatel</small></div><div class="ps-card"><small>Rozdíl ASET − RSET</small><b>'+(p.aset==null?'—':(m<0?'−':'+')+ms(Math.abs(m)))+'</b><small>není posouzením bezpečnosti</small></div><div class="ps-card"><small>Nejdelší fronta u východu</small><b style="color:var(--crit)">'+ms(S.stats[wk].maxQ)+'</b><small>'+M.exits[wk].name+'</small></div></div>'+
+   '<div class="cols"><div class="box" style="flex:1.6"><div style="display:flex;justify-content:space-between"><b>Počet osob opouštějících podlaží v čase</b><span style="font-size:12px;color:var(--muted)">po 30 s</span></div><div class="ps-chart"><div class="ps-bars">'+bins.map(function(n){return '<i style="height:'+(n?Math.max(3,n/mx*100):1)+'%" title="'+n+' osob"></i>';}).join('')+'</div><div class="mark" style="left:'+(T/axis*100)+'%"><em>RSET '+ms(T)+'</em></div>'+(p.aset==null?'':'<div class="mark aset" style="left:'+Math.min(99,p.aset/axis*100)+'%"><em>ASET '+ms(p.aset)+'</em></div>')+'<div class="axis">'+[0,.25,.5,.75,1].map(function(f){return '<span>'+ms(axis*f)+'</span>';}).join('')+'</div></div></div>'+
    '<div style="flex:1;display:flex;flex-direction:column;gap:16px"><div class="box"><b style="display:block;margin-bottom:8px">Využití únikových cest</b><table><thead><tr><th scope="col">Cesta</th><th scope="col">Šířka</th><th scope="col">Osob</th><th scope="col">Max. fronta</th><th scope="col">Stav</th></tr></thead><tbody>'+rows+'</tbody></table></div><div class="box" style="flex:1"><b>Doporučení</b>'+recs.map(function(r){return '<p style="font-size:13px;line-height:1.5;margin:8px 0">'+r+'</p>';}).join('')+'</div></div></div>';
   var cntT={}; M.items.forEach(function(it){ cntT[it.type]=(cntT[it.type]||0)+1; });
   var itemTxt=Object.keys(IT).filter(function(k){ return cntT[k]; }).map(function(k){ return IT[k].n+': '+cntT[k]; }).join(' · ')||'žádné';
@@ -772,7 +1048,7 @@ function pLoad(){ try{ return JSON.parse(localStorage.getItem(PKEY)||'{}')||{}; 
 function pStore(o){ try{ localStorage.setItem(PKEY,JSON.stringify(o)); return true; }catch(e){ toast('Uložení do prohlížeče se nepodařilo (úložiště je plné nebo zakázané). Použijte export do souboru.',6000); return false; } }
 function serializeM(){ snapFloor(); return JSON.stringify(M,function(k,v){ return k==='under'?undefined:v; }); }
 function adoptModel(raw){
-  var m=raw, e=emptyModel(); m.p=Object.assign(e.p,m.p||{}); ['walls','doors','exits','groups','rooms','items'].forEach(function(k){ if(!Array.isArray(m[k])) m[k]=[]; });
+  var m=raw, e=emptyModel(); m.p=Object.assign(e.p,m.p||{}); ['walls','doors','exits','groups','rooms','items','furn'].forEach(function(k){ if(!Array.isArray(m[k])) m[k]=[]; });
   m.under=null; m.demo=!!m.demo; if(!m.fl||!(m.fl.n>=1)) m.fl={cur:1,n:1,storey:3,data:{}}; m.fl.cur=Math.max(1,Math.min(m.fl.n,m.fl.cur|0||1)); m.fl.storey=m.fl.storey>0?m.fl.storey:3; m.fl.data=m.fl.data||{}; if(m.fire===undefined) m.fire=null; if(!m.name) m.name='Projekt'; if(m.sub==null) m.sub='';
   var mx=0; m.groups.forEach(function(g){ mx=Math.max(mx,g.id||0); if(!g.pts) genPts(g); }); m.items.forEach(function(t){ mx=Math.max(mx,t.id||0); }); uid=mx+1;
   if(imp){ if(V3.ok) disposeG(impHolder); imp=null; }
@@ -804,8 +1080,8 @@ function initPlayback(){ $('scrub').max=S.tEnd; $('tEnd').textContent=mm(S.tEnd)
   $('events').innerHTML=ev.map(function(e){return '<div class="ev"><b>'+ms(e[0])+'</b><span>'+e[1]+'</span></div>';}).join(''); smokeCache={key:'',cv:null}; renderDock(); }
 function updKpi(){
   var p=M.p, st=stats(); $('kN').textContent=st.n; $('kEx').textContent=st.ex;
-  $('kAset').textContent=mm(p.aset);
-  if(S){ var m=p.aset-S.T; $('kRset').textContent=mm(S.T); $('kMar').textContent=(m<0?'−':'+')+mm(Math.abs(m)); $('kMarB').className='kpi hud '+(m>=60&&S.trapped===0?'':(m>=0?'warn':'bad')); $('kAl').textContent=mm(S.tAlarm); if(mode!=='sim') $('kSm').textContent=Math.round(smokeArea(S.tEnd))+' m²'; }
+  $('kAset').textContent=p.aset==null?'nezadáno':mm(p.aset); if(p.aset==null) $('kMar').textContent='—';
+  if(S){ var m=p.aset-S.T; $('kRset').textContent=mm(S.T); $('kMar').textContent=p.aset==null?'—':(m<0?'−':'+')+mm(Math.abs(m)); $('kMarB').className='kpi hud '+(p.aset!=null&&m<0?'bad':''); $('kAl').textContent=mm(S.tAlarm); if(mode!=='sim') $('kSm').textContent=Math.round(smokeArea(S.tEnd))+' m²'; }
   else { $('kRset').textContent='—'; $('kMar').textContent='—'; $('kMarB').className='kpi hud'; $('kAl').textContent='—'; $('kSm').textContent='—'; }
 }
 function renderDock(){
@@ -883,13 +1159,17 @@ setView((SIMROOT.clientWidth<=820)?'2d':'split'); setTool('select'); requestAnim
 var __mo=new MutationObserver(function(){ loadPal(); try{ if(scene) scene.background=new TH.Color(PAL.bg3d); }catch(e){} redraw=true; dirty3d=true; peopleVer++; });
 __mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 // Změna šířky (otočení tabletu, zúžení okna): na úzké ploše jen jeden pohled, překreslení plátna
-var __ro=new ResizeObserver(function(){ if(__dead) return; if(SIMROOT.clientWidth<=820&&viewMode==='split') setView('2d'); resize2d(); redraw=true; });
+var __ro=new ResizeObserver(function(){ if(__dead) return; if(SIMROOT.clientWidth<=820&&viewMode==='split') setView('2d'); resize2d(); fitView(); redraw=true; });
 __ro.observe(SIMROOT);
 window.__pyronSim={
   adopt:function(m){ adoptModel(m); },
   newModel:function(name,sub){ var nm=emptyModel(); nm.name=name||'Nový scénář'; nm.sub=sub||''; adoptModel(nm); },
   serialize:function(){ return JSON.parse(serializeM()); },
   summary:function(){ var st=stats(); return {persons:st.n,exits:M.exits.length,aset_s:M.p.aset,rset_s:S?Math.round(S.T*10)/10:null,trapped:S?S.trapped:null,floors:(M.fl&&M.fl.n)||1}; },
+  /* Průběh evakuace pro porovnání s výsledky FDS: polohy po 1 s (cm), křivka a vyklizení místností */
+  result:function(){ if(!S) return null; var st=Math.max(1,Math.round(1/S.dt)); while(S.n*Math.ceil(S.nFrames/st)>400000) st*=2; var fr=[]; for(var i=0;i<S.nFrames;i+=st) fr.push(i); if(fr[fr.length-1]!==S.nFrames-1) fr.push(S.nFrames-1); var a=new Int16Array(S.n*fr.length*2), clear=M.rooms.map(function(){return 0;}), was=M.rooms.map(function(){return 0;}); fr.forEach(function(f,k){ var F=S.frames[f]; for(var j=0;j<S.n;j++){ var x=F[2*j], y=F[2*j+1], o=(k*S.n+j)*2; if(x!==x){ a[o]=-32768; a[o+1]=-32768; } else { a[o]=Math.round(x*100); a[o+1]=Math.round(y*100); } } });
+    S.frames.forEach(function(F,f){ for(var j=0;j<S.n;j++){ var x=F[2*j], y=F[2*j+1]; if(x!==x) continue; for(var r=0;r<M.rooms.length;r++){ var R=M.rooms[r]; if(x>=R.x&&x<=R.x+R.w&&y>=R.y&&y<=R.y+R.h){ clear[r]=f*S.dt; was[r]=1; } } } });
+    var u=new Uint8Array(a.buffer), b=''; for(var q=0;q<u.length;q+=8192) b+=String.fromCharCode.apply(null,u.subarray(q,q+8192)); return {v:1,floor:M.fl.cur,n:S.n,t:fr.map(function(f){return Math.round(f*S.dt*100)/100;}),out:fr.map(function(f){return S.outCum[f];}),lims:S.lims.map(function(l){return l?1:0;}),rooms:M.rooms.map(function(r,i){return {name:r.n,clear:was[i]?Math.round(clear[i]*10)/10:null};}),rset:Math.round(S.T*10)/10,alarm:Math.round(S.tAlarm*10)/10,trapped:S.trapped,xy:btoa(b)}; },
   name:function(){ return M.name; },
   run:function(){ $('runBtn').click(); },
   importFile:function(){ $('fileIn').click(); },
