@@ -1,8 +1,7 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { q } from '@/lib/org';
 import { one, UUID, type SP } from '@/lib/entity';
-import { PageHead } from '@/components/page';
+import { StudioHead } from '@/components/studio/head';
 import { PlanEditor } from '@/components/studio/plan-editor';
 import { BuildingPicker } from '@/components/studio/picker';
 import { fileUrl } from '@/lib/storage';
@@ -10,10 +9,10 @@ import { isSupabase } from '@/lib/config';
 import type { PlanData } from '@/lib/plan';
 export const metadata = { title: 'Půdorysy 2D' };
 export default async function Page({ searchParams }: { searchParams: Promise<SP> }) { const sp = await searchParams; const b = one(sp.budova), fl = one(sp.podlazi);
-  if (!UUID.test(b)) return <BuildingPicker base="/studio/pudorys" title="Půdorysy 2D" sub="Zakreslete podlaží, požární úseky, únikové cesty a zařízení. Z půdorysu vznikne 3D model i podklad pro simulace." />;
+  if (!UUID.test(b)) return <BuildingPicker choose={!!one(sp.vyber)} base="/studio/pudorys" title="Půdorysy 2D" sub="Zakreslete podlaží, požární úseky, únikové cesty a zařízení. Z půdorysu vznikne 3D model i podklad pro simulace." />;
   const d = await q(async (tx, c) => { if (!c.can('plans.read')) return null; const bl = (await tx.query('select id, name from buildings where id=$1', [b])).rows[0]; if (!bl) return null; const floors = (await tx.query("select f.id, f.name, f.level, f.height_m, coalesce(jsonb_array_length(p.data->'elements'),0) n from floors f left join floor_plans p on p.floor_id=f.id where f.building_id=$1 order by f.level", [b])).rows as { id: string; name: string; level: number; height_m: number | null; n: number }[]; if (!floors.length) return { bl, floors, w: false } as const; const f = floors.find((x) => x.id === fl) || floors.find((x) => x.n > 0) || floors.find((x) => x.level === 1) || floors[0]; const w = c.can('plans.write') && !c.clientScope; if (w) await tx.query('insert into floor_plans(organization_id,building_id,floor_id) values ($1,$2,$3) on conflict (floor_id) do nothing', [c.org.id, b, f.id]);
     const p = (await tx.query('select data, revision from floor_plans where floor_id=$1', [f.id])).rows[0] as { data: PlanData; revision: number } | undefined; const u = p?.data.underlay ? (await tx.query('select id, storage_key, file_name from attachments where id=$1', [p.data.underlay.attachment_id])).rows[0] : null; const mats = c.can('materials.read') ? (await tx.query("select id, name l from materials where organization_id=$1 and category in ('stena','stavebni','konstrukcni') order by name", [c.org.id])).rows : [];
     const refs = { rooms: (await tx.query("select id, coalesce(code||' ','')||name l from rooms where floor_id=$1 order by code, name", [f.id])).rows, fire_compartments: (await tx.query("select id, code||coalesce(' · '||name,'') l from fire_compartments where building_id=$1 order by code", [b])).rows, assets: c.can('assets.read') ? (await tx.query("select a.id, a.code||' · '||a.name l, a.floor_id, c.key k from assets a join asset_categories c on c.id=a.category_id where a.building_id=$1 and a.status<>'vyrazeno' order by a.code", [b])).rows : [], risks: c.can('risks.read') ? (await tx.query("select id, code||' · '||title l from risks where building_id=$1 and status<>'archivovano'", [b])).rows : [], defects: c.can('defects.read') ? (await tx.query("select id, code||' · '||title l from defects where building_id=$1 and status not in ('odstranena','uzavrena')", [b])).rows : [] };
     return { bl, floors, f, w, p: p || { data: { v: 1 as const, elements: [] }, revision: 0 }, uurl: u ? await fileUrl(u) : null, refs, mats }; }); if (!d) notFound(); if (!('f' in d) || !d.f) redirect(`/objekty/${b}?tab=podlazi`);
-  return <><PageHead title={d.bl.name} crumbs={[{ href: '/objekty', label: 'Objekty' }, { href: `/objekty/${b}`, label: d.bl.name }, { label: 'Půdorysy 2D' }]}><Link className="btn" href={`/studio/3d?budova=${b}`}>3D model</Link><Link className="btn" href={`/studio/dvojce?budova=${b}`}>Digitální dvojče</Link></PageHead>
+  return <><StudioHead id={b} active="pudorys" />
     <PlanEditor key={d.f.id} building={b} floor={{ id: d.f.id, name: d.f.name, height: d.f.height_m || 3 }} floors={d.floors.map((x) => ({ id: x.id, name: x.name, n: x.n }))} initial={d.p.data} revision={d.p.revision} write={d.w} underlayUrl={d.uurl} refs={d.refs!} mats={d.mats!} direct={isSupabase()} /></>; }

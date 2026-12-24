@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { q } from '@/lib/org';
+import { Box, ChevronDown } from 'lucide-react';
 import { PageHead, Empty, Badge, Tabs } from '@/components/page';
 import { ConfirmButton } from '@/components/confirm';
 import { FloorForm, RoomForm } from '@/components/inline-forms';
@@ -34,10 +35,11 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         where a.organization_id=$2 and (a.record_id=$1 or a.new_data->>'building_id'=$1::text or a.old_data->>'building_id'=$1::text
           or a.record_id in (select id from rooms where floor_id in (select id from floors where building_id=$1)))
         order by a.id desc limit 200`, [id, ctx.org.id])).rows : [];
-    return { b, floors, rooms, docs, sims, audit, ctx, n, recs, plans, att };
+    const hasPlan = (await tx.query("select exists(select 1 from floor_plans where building_id=$1 and jsonb_array_length(data->'elements')>0) x", [id])).rows[0].x as boolean;
+    return { b, floors, rooms, docs, sims, audit, ctx, n, recs, plans, att, hasPlan };
   });
   if (!d) notFound();
-  const { b, floors, rooms, docs, sims, audit, ctx, n, recs, plans, att } = d;
+  const { b, floors, rooms, docs, sims, audit, ctx, n, recs, plans, att, hasPlan } = d;
   const w = ctx.can('objects.write');
   const base = `/objekty/${id}`;
   const totalRoomArea = rooms.reduce((a, r) => a + (r.area_m2 || 0), 0);
@@ -54,11 +56,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
         {b.archived_at && <Badge tone="warn">Archivováno {fmtDate(b.archived_at)}</Badge>}
         {ctx.can('reports.read') && <Link className="btn" href={`/reporty/objekt?building=${id}`}>Report</Link>}
         {w && <Link className="btn" href={`${base}/upravit`}>Upravit</Link>}
-        {w && <ConfirmButton action={duplicateBuildingAction} fields={{ id }} className="btn" danger={false} label="Duplikovat" title="Vytvořit kopii budovy?" text="Zkopírují se údaje budovy, podlaží a místnosti. Dokumenty a simulace se nekopírují." confirmLabel="Vytvořit kopii" />}
-        {w && <ConfirmButton action={archiveBuildingAction} fields={{ id, on: b.archived_at ? '0' : '1' }} className="btn" danger={!b.archived_at}
+        {w && <details className="dd"><summary className="btn">Další<ChevronDown size={14} /></summary><div className="menu">
+        {w && <ConfirmButton action={duplicateBuildingAction} fields={{ id }} className="btn ghost" danger={false} label="Duplikovat" title="Vytvořit kopii budovy?" text="Zkopírují se údaje budovy, podlaží a místnosti. Dokumenty a simulace se nekopírují." confirmLabel="Vytvořit kopii" />}
+        {w && <ConfirmButton action={archiveBuildingAction} fields={{ id, on: b.archived_at ? '0' : '1' }} className="btn ghost" danger={!b.archived_at}
           label={b.archived_at ? 'Obnovit' : 'Archivovat'} title={b.archived_at ? 'Obnovit budovu z archivu?' : 'Archivovat budovu?'}
           text={b.archived_at ? 'Budova se vrátí mezi aktivní objekty.' : 'Budova zmizí z aktivních přehledů. Data, dokumenty i historie zůstanou zachovány.'} confirmLabel={b.archived_at ? 'Obnovit' : 'Archivovat'} />}
         {b.archived_at && ctx.can('objects.delete') && <ConfirmButton action={deleteBuildingAction} fields={{ id }} label="Trvale smazat" title="Trvale smazat budovu?" text="Smažou se i podlaží, místnosti a evakuační scénáře budovy. Dokumenty zůstanou, ale ztratí vazbu na budovu. Akci nelze vrátit." confirmLabel="Trvale smazat" />}
+        </div></details>}
+        {ctx.can('plans.read') && !b.archived_at && <Link className="btn primary" href={`/studio/${hasPlan ? '3d' : 'pudorys'}?budova=${id}`}><Box size={16} />{hasPlan ? 'Otevřít ve 3D' : 'Nakreslit půdorys'}</Link>}
       </PageHead>
       <Tabs base={base} tabs={tabs} active={tab} />
 

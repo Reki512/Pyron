@@ -8,6 +8,7 @@ import { deleteScenarioAction } from '@/lib/actions/sim';
 import { fmtDateTime, fmtNum, mmss } from '@/lib/format';
 import { SAMPLE_NAME } from '@/lib/sample-house';
 import { SampleButton } from '@/components/studio/sample-button';
+import { StudioHead } from '@/components/studio/head';
 import { planToSim } from '@/lib/plan-sim';
 import type { PlanData } from '@/lib/plan';
 
@@ -34,11 +35,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
   if (d.building) {
     return (
       <>
-        <PageHead title={d.scen ? d.scen.name : 'Nový evakuační scénář'} sub={<>Budova <Link href={`/objekty/${d.building.id}`}>{d.building.name}</Link> · {d.building.client}</>}
-          crumbs={[{ href: '/prehled', label: 'Pyron' }, { href: '/studio/evakuace', label: 'Simulace evakuace' }, { label: d.scen ? d.scen.name : 'Nový scénář' }]}>
-          {d.scen && <Link className="btn" href={`/reporty/sim_evak?evac=${d.scen.id}`}>Report</Link>}{d.scen && <Link className="btn" href={`/studio/kombinace?evak=${d.scen.id}`}>Spojit s požárem</Link>}<Link className="btn" href="/studio/evakuace">Všechny scénáře</Link>
-        </PageHead>
-        <p className="notice warn small">Orientační model pohybu osob na mřížce 0,25 m, každé patro zvlášť. Výsledky nejsou ověřené proti validačním případům a nenahrazují odborné posouzení.</p>{!d.scen && !d.plan && <p className="notice small">Budova zatím nemá půdorys. <Link href={`/studio/pudorys?budova=${d.building.id}`}>Nakreslete ho</Link> a simulátor ho převezme, nebo půdorys vytvořte přímo tady.</p>}
+        <StudioHead id={d.building.id} active="evakuace" sub={d.scen ? <span className="small muted">Scénář: {d.scen.name}</span> : undefined}>
+          {d.scen && <Link className="btn sm" href={`/reporty/sim_evak?evac=${d.scen.id}`}>Report</Link>}{d.scen && <Link className="btn sm" href={`/studio/kombinace?evak=${d.scen.id}`}>Spojit s požárem</Link>}<Link className="btn sm" href="/studio/evakuace">Uložené scénáře</Link>
+        </StudioHead>
+        {!d.scen && !d.plan && <p className="notice small">Budova zatím nemá půdorys. <Link href={`/studio/pudorys?budova=${d.building.id}`}>Nakreslete ho</Link> a simulátor ho převezme, nebo půdorys vytvořte přímo tady.</p>}
         <NativeSim building={d.building.id} buildingName={d.building.name} scenario={d.scen?.id || null} model={d.scen?.model || null} plan={d.plan} name={d.scen?.name || `Scénář – ${d.building.name}`} canSave={d.ctx.can('simulations.run')} />
       </>
     );

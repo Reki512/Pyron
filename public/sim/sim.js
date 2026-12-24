@@ -27,7 +27,7 @@ function distSeg(px,py,a,b){ var dx=b[0]-a[0],dy=b[1]-a[1],l2=dx*dx+dy*dy,t=l2?(
 /* ================= TABULKY ================= */
 /* Reakce na oheň: koeficienty jsou parametry modelu, NE hodnoty z normy (doplnit z ověřeného zdroje). */
 var RC={A1:{c:'#2F8A4B',m:.5,d:'nehořlavé materiály'},A2:{c:'#8FE0B5',m:.7,d:'nehořlavé s nepatrným příspěvkem k požáru'},B:{c:'#B5E26A',m:.85,d:'velmi omezený příspěvek k požáru'},C:{c:'#FFE066',m:1,d:'omezený příspěvek k požáru (základ modelu)'},D:{c:'#B97A06',m:1.3,d:'přijatelný příspěvek k požáru'},E:{c:'#E0701A',m:1.7,d:'přijatelná reakce na oheň'},F:{c:'#C8452E',m:2.2,d:'chování neurčeno / lehce hořlavé'}};
-var WMAT={'beton':'#CDD1D8','cihla':'#C98A73','sádrokarton':'#B9C2C9','dřevo':'#9C7A4E','ocel':'#5F7A8C','sklo':'#7CC8D8'};
+var WMAT={'beton':'#EFE8E2','cihla':'#C98A73','sádrokarton':'#B9C2C9','dřevo':'#9C7A4E','ocel':'#5F7A8C','sklo':'#7CC8D8'};
 var IT={ks:{n:'Kouřové čidlo',l:'K',c:'#5C7F8E',k:.6,cov:6,z:2.7,det:1},kt:{n:'Tepelné čidlo',l:'T',c:'#B97A06',k:.25,cov:4,z:2.7,det:1},th:{n:'Tlačítkový hlásič',l:'H',c:'#C8452E',z:1.4},sp:{n:'Sprinkler',l:'S',c:'#2F7FD0',z:2.7},hp:{n:'Hasicí přístroj',l:'P',c:'#A13730',z:0.9},hy:{n:'Hydrant',l:'Y',c:'#7B4B6A',z:1.2},nl:{n:'Nouzové osvětlení',l:'N',c:'#7A6460',z:2.6},ot:{n:'Odvod kouře a tepla',l:'O',c:'#6B7680',z:2.8},si:{n:'Siréna',l:'A',c:'#E0701A',z:2.5}};
 /* ================= MODEL ================= */
 function genPts(g){
@@ -36,7 +36,7 @@ function genPts(g){
 }
 function newGroup(x,y,w,h,n,delay){ var g={id:uid++,x:x,y:y,w:w,h:h,z:0,n:n,delay:delay==null?60:delay,speed:1.2,lim:7}; genPts(g); return g; }
 function emptyModel(){ return {name:'Nový půdorys',sub:'prázdný model',walls:[],doors:[],exits:[],groups:[],rooms:[],items:[],fire:null,under:null,demo:false,fl:{cur:1,n:1,storey:3,data:{}},p:{fireR:1.5,aset:null,smokeR:7,smokeT:90,flow:1.3,manualAlarm:60,noAlarm:120,eps:10,handF:0.6,sprDelay:30,otkDelay:30}}; }
-var HOUSE="{\"name\":\"Rodinný dům (ukázka)\",\"sub\":\"vzorový příklad · 3 podlaží\",\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,5.2],\"mat\":\"beton\"},{\"a\":[11,6.8],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[6.1,9],\"mat\":\"beton\"},{\"a\":[5.1,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,2.2],\"mat\":\"beton\"},{\"a\":[4.2,3],\"b\":[4.2,7.45],\"mat\":\"beton\"},{\"a\":[4.2,8.35],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,5.95],\"mat\":\"beton\"},{\"a\":[6.8,6.85],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.5,7],\"mat\":\"sádrokarton\"},{\"a\":[5.4,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,3.4],\"b\":[4.2,3.4],\"mat\":\"beton\"},{\"a\":[4.2,1.8],\"b\":[4.8,1.8],\"mat\":\"sádrokarton\"},{\"a\":[5.6,1.8],\"b\":[6.8,1.8],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,2.2],\"b\":[4.2,3]},{\"a\":[4.2,7.45],\"b\":[4.2,8.35],\"fire\":true},{\"a\":[6.8,5.95],\"b\":[6.8,6.85]},{\"a\":[4.5,7],\"b\":[5.4,7]},{\"a\":[4.8,1.8],\"b\":[5.6,1.8]}],\"exits\":[{\"a\":[11,5.2],\"b\":[11,6.8],\"name\":\"Terasa\"},{\"a\":[6.1,9],\"b\":[5.1,9],\"name\":\"Hlavní vchod\"}],\"groups\":[{\"id\":1,\"x\":7.3,\"y\":0.5,\"w\":3.2,\"h\":8,\"z\":0,\"n\":3,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Obývací pokoj s kuchyní\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":9,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Garáž\",\"x\":0,\"y\":3.4,\"w\":4.2,\"h\":5.6,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Zádveří\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Hala\",\"x\":4.2,\"y\":1.8,\"w\":2.6,\"h\":5.2,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Sklad\",\"x\":5.74,\"y\":2.2,\"w\":1.06,\"h\":3.6,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Prádelna a WC\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":3.4,\"mat\":\"C\"},{\"c\":\"7\",\"n\":\"Kotelna\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":1.8,\"mat\":\"C\"}],\"items\":[{\"id\":2,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":3,\"type\":\"ks\",\"x\":8.9,\"y\":1.6,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":4,\"type\":\"ks\",\"x\":2.2,\"y\":4,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":5,\"type\":\"hp\",\"x\":4.42,\"y\":7.35,\"z\":0.9,\"name\":\"Hasicí přístroj\"}],\"furn\":[{\"x\":2.1,\"y\":6.3,\"w\":1.9,\"d\":4.4,\"h\":1.5,\"rot\":180,\"fk\":\"auto\"},{\"x\":0.5,\"y\":4.4,\"w\":1.4,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"regal\"},{\"x\":8.3,\"y\":0.5,\"w\":2.6,\"d\":0.6,\"h\":2.1,\"rot\":0,\"fk\":\"kuchyn\"},{\"x\":10.4,\"y\":0.5,\"w\":0.7,\"d\":0.6,\"h\":2,\"rot\":0,\"fk\":\"skrin\"},{\"x\":8.9,\"y\":3.1,\"w\":2,\"d\":2,\"h\":0.9,\"rot\":0,\"fk\":\"jednaci\"},{\"x\":8.7,\"y\":7.9,\"w\":2.2,\"d\":0.9,\"h\":0.8,\"rot\":180,\"fk\":\"pohovka\"},{\"x\":8.7,\"y\":6.7,\"w\":1,\"d\":0.5,\"h\":0.4,\"rot\":0,\"fk\":\"stul\"},{\"x\":10.45,\"y\":8.4,\"w\":0.5,\"d\":0.5,\"h\":1.3,\"rot\":0,\"fk\":\"rostlina\"},{\"x\":6.45,\"y\":8.1,\"w\":1.2,\"d\":0.4,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":0.6,\"y\":0.6,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":0,\"fk\":\"wc\"},{\"x\":1.6,\"y\":0.45,\"w\":0.6,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":3.3,\"y\":0.5,\"w\":0.65,\"d\":0.65,\"h\":0.9,\"rot\":0,\"fk\":\"jine\"},{\"x\":4.6,\"y\":0.5,\"w\":0.55,\"d\":0.55,\"h\":1.6,\"rot\":0,\"fk\":\"jine\"}],\"fire\":null,\"under\":null,\"demo\":false,\"fl\":{\"cur\":1,\"n\":3,\"storey\":3,\"data\":{\"1\":{\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,5.2],\"mat\":\"beton\"},{\"a\":[11,6.8],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[6.1,9],\"mat\":\"beton\"},{\"a\":[5.1,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,2.2],\"mat\":\"beton\"},{\"a\":[4.2,3],\"b\":[4.2,7.45],\"mat\":\"beton\"},{\"a\":[4.2,8.35],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,5.95],\"mat\":\"beton\"},{\"a\":[6.8,6.85],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.5,7],\"mat\":\"sádrokarton\"},{\"a\":[5.4,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,3.4],\"b\":[4.2,3.4],\"mat\":\"beton\"},{\"a\":[4.2,1.8],\"b\":[4.8,1.8],\"mat\":\"sádrokarton\"},{\"a\":[5.6,1.8],\"b\":[6.8,1.8],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,2.2],\"b\":[4.2,3]},{\"a\":[4.2,7.45],\"b\":[4.2,8.35],\"fire\":true},{\"a\":[6.8,5.95],\"b\":[6.8,6.85]},{\"a\":[4.5,7],\"b\":[5.4,7]},{\"a\":[4.8,1.8],\"b\":[5.6,1.8]}],\"exits\":[{\"a\":[11,5.2],\"b\":[11,6.8],\"name\":\"Terasa\"},{\"a\":[6.1,9],\"b\":[5.1,9],\"name\":\"Hlavní vchod\"}],\"groups\":[{\"id\":1,\"x\":7.3,\"y\":0.5,\"w\":3.2,\"h\":8,\"z\":0,\"n\":3,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Obývací pokoj s kuchyní\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":9,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Garáž\",\"x\":0,\"y\":3.4,\"w\":4.2,\"h\":5.6,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Zádveří\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Hala\",\"x\":4.2,\"y\":1.8,\"w\":2.6,\"h\":5.2,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Sklad\",\"x\":5.74,\"y\":2.2,\"w\":1.06,\"h\":3.6,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Prádelna a WC\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":3.4,\"mat\":\"C\"},{\"c\":\"7\",\"n\":\"Kotelna\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":1.8,\"mat\":\"C\"}],\"items\":[{\"id\":2,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":3,\"type\":\"ks\",\"x\":8.9,\"y\":1.6,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":4,\"type\":\"ks\",\"x\":2.2,\"y\":4,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":5,\"type\":\"hp\",\"x\":4.42,\"y\":7.35,\"z\":0.9,\"name\":\"Hasicí přístroj\"}],\"furn\":[{\"x\":2.1,\"y\":6.3,\"w\":1.9,\"d\":4.4,\"h\":1.5,\"rot\":180,\"fk\":\"auto\"},{\"x\":0.5,\"y\":4.4,\"w\":1.4,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"regal\"},{\"x\":8.3,\"y\":0.5,\"w\":2.6,\"d\":0.6,\"h\":2.1,\"rot\":0,\"fk\":\"kuchyn\"},{\"x\":10.4,\"y\":0.5,\"w\":0.7,\"d\":0.6,\"h\":2,\"rot\":0,\"fk\":\"skrin\"},{\"x\":8.9,\"y\":3.1,\"w\":2,\"d\":2,\"h\":0.9,\"rot\":0,\"fk\":\"jednaci\"},{\"x\":8.7,\"y\":7.9,\"w\":2.2,\"d\":0.9,\"h\":0.8,\"rot\":180,\"fk\":\"pohovka\"},{\"x\":8.7,\"y\":6.7,\"w\":1,\"d\":0.5,\"h\":0.4,\"rot\":0,\"fk\":\"stul\"},{\"x\":10.45,\"y\":8.4,\"w\":0.5,\"d\":0.5,\"h\":1.3,\"rot\":0,\"fk\":\"rostlina\"},{\"x\":6.45,\"y\":8.1,\"w\":1.2,\"d\":0.4,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":0.6,\"y\":0.6,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":0,\"fk\":\"wc\"},{\"x\":1.6,\"y\":0.45,\"w\":0.6,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":3.3,\"y\":0.5,\"w\":0.65,\"d\":0.65,\"h\":0.9,\"rot\":0,\"fk\":\"jine\"},{\"x\":4.6,\"y\":0.5,\"w\":0.55,\"d\":0.55,\"h\":1.6,\"rot\":0,\"fk\":\"jine\"}],\"fire\":null},\"2\":{\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,3.3],\"mat\":\"beton\"},{\"a\":[4.2,4.1],\"b\":[4.2,5.9],\"mat\":\"beton\"},{\"a\":[4.2,6.7],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,0.85],\"mat\":\"beton\"},{\"a\":[6.8,1.55],\"b\":[6.8,6],\"mat\":\"beton\"},{\"a\":[6.8,6.8],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.75,7],\"mat\":\"sádrokarton\"},{\"a\":[5.45,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,4.5],\"b\":[4.2,4.5],\"mat\":\"sádrokarton\"},{\"a\":[6.8,3.6],\"b\":[11,3.6],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,3.3],\"b\":[4.2,4.1]},{\"a\":[4.2,5.9],\"b\":[4.2,6.7]},{\"a\":[6.8,0.85],\"b\":[6.8,1.55]},{\"a\":[6.8,6],\"b\":[6.8,6.8]},{\"a\":[4.75,7],\"b\":[5.45,7]}],\"exits\":[{\"a\":[5.79,5.8],\"b\":[6.69,5.8],\"name\":\"Schodiště\"}],\"groups\":[{\"id\":6,\"x\":0.5,\"y\":0.5,\"w\":3.2,\"h\":3.5,\"z\":0,\"n\":2,\"delay\":60,\"speed\":1.2,\"lim\":0},{\"id\":7,\"x\":0.5,\"y\":5,\"w\":3.2,\"h\":3.5,\"z\":0,\"n\":1,\"delay\":60,\"speed\":1.2,\"lim\":0},{\"id\":8,\"x\":7.3,\"y\":4.1,\"w\":3.2,\"h\":4.4,\"z\":0,\"n\":1,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Ložnice\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Dětský pokoj 1\",\"x\":0,\"y\":4.5,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Dětský pokoj 2\",\"x\":6.8,\"y\":3.6,\"w\":4.2,\"h\":5.4,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Koupelna\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":3.6,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Šatna\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Hala\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":7,\"mat\":\"C\"}],\"items\":[{\"id\":9,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":10,\"type\":\"ks\",\"x\":2.2,\"y\":2.9,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6}],\"furn\":[{\"x\":1.6,\"y\":1.35,\"w\":1.8,\"d\":2.1,\"h\":0.5,\"rot\":0,\"fk\":\"postel\"},{\"x\":2,\"y\":4.15,\"w\":2.4,\"d\":0.55,\"h\":2.1,\"rot\":180,\"fk\":\"skrin\"},{\"x\":0.75,\"y\":7.75,\"w\":0.95,\"d\":2,\"h\":0.5,\"rot\":180,\"fk\":\"postel\"},{\"x\":3.2,\"y\":8.05,\"w\":1.2,\"d\":1.3,\"h\":1.2,\"rot\":180,\"fk\":\"pracoviste\"},{\"x\":0.5,\"y\":5.3,\"w\":1.1,\"d\":0.5,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":10.3,\"y\":4.85,\"w\":0.95,\"d\":2,\"h\":0.5,\"rot\":0,\"fk\":\"postel\"},{\"x\":8.9,\"y\":8.05,\"w\":1.2,\"d\":1.3,\"h\":1.2,\"rot\":180,\"fk\":\"pracoviste\"},{\"x\":8,\"y\":4,\"w\":1.4,\"d\":0.5,\"h\":2,\"rot\":0,\"fk\":\"skrin\"},{\"x\":10.1,\"y\":0.75,\"w\":1.5,\"d\":0.8,\"h\":0.55,\"rot\":0,\"fk\":\"jine\"},{\"x\":8.3,\"y\":0.45,\"w\":0.7,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":7.4,\"y\":3.1,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":180,\"fk\":\"wc\"},{\"x\":4.55,\"y\":8.2,\"w\":1.2,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"regal\"},{\"x\":6.4,\"y\":8,\"w\":1.6,\"d\":0.45,\"h\":2,\"rot\":270,\"fk\":\"regal\"}],\"fire\":null},\"3\":{\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,3.3],\"mat\":\"beton\"},{\"a\":[4.2,4.1],\"b\":[4.2,5.9],\"mat\":\"beton\"},{\"a\":[4.2,6.7],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,0.85],\"mat\":\"beton\"},{\"a\":[6.8,1.55],\"b\":[6.8,6],\"mat\":\"beton\"},{\"a\":[6.8,6.8],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.75,7],\"mat\":\"sádrokarton\"},{\"a\":[5.45,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,4.5],\"b\":[4.2,4.5],\"mat\":\"sádrokarton\"},{\"a\":[6.8,3],\"b\":[11,3],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,3.3],\"b\":[4.2,4.1]},{\"a\":[4.2,5.9],\"b\":[4.2,6.7]},{\"a\":[6.8,0.85],\"b\":[6.8,1.55]},{\"a\":[6.8,6],\"b\":[6.8,6.8]},{\"a\":[4.75,7],\"b\":[5.45,7]}],\"exits\":[{\"a\":[5.79,2.2],\"b\":[6.69,2.2],\"name\":\"Schodiště\"}],\"groups\":[{\"id\":11,\"x\":0.5,\"y\":5,\"w\":3.2,\"h\":3.5,\"z\":0,\"n\":2,\"delay\":60,\"speed\":1.2,\"lim\":0},{\"id\":12,\"x\":7.3,\"y\":3.5,\"w\":3.2,\"h\":5,\"z\":0,\"n\":1,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Pracovna\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Pokoj pro hosty\",\"x\":0,\"y\":4.5,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Herna\",\"x\":6.8,\"y\":3,\"w\":4.2,\"h\":6,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Koupelna\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":3,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Komora\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Hala\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":7,\"mat\":\"C\"}],\"items\":[{\"id\":13,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":14,\"type\":\"hp\",\"x\":4.42,\"y\":5.3,\"z\":0.9,\"name\":\"Hasicí přístroj\"}],\"furn\":[{\"x\":2.2,\"y\":1.2,\"w\":1.6,\"d\":1.5,\"h\":1.2,\"rot\":0,\"fk\":\"pracoviste\"},{\"x\":0.5,\"y\":3,\"w\":2,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":2,\"y\":4,\"w\":1.8,\"d\":0.85,\"h\":0.8,\"rot\":180,\"fk\":\"pohovka\"},{\"x\":1.6,\"y\":7.75,\"w\":1.6,\"d\":2,\"h\":0.5,\"rot\":180,\"fk\":\"postel\"},{\"x\":0.5,\"y\":5.4,\"w\":1.1,\"d\":0.5,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":10.35,\"y\":6,\"w\":2.2,\"d\":0.9,\"h\":0.8,\"rot\":90,\"fk\":\"pohovka\"},{\"x\":8.7,\"y\":4.4,\"w\":1.8,\"d\":1,\"h\":0.75,\"rot\":0,\"fk\":\"stul\"},{\"x\":7.3,\"y\":8.5,\"w\":0.5,\"d\":0.5,\"h\":1.3,\"rot\":0,\"fk\":\"rostlina\"},{\"x\":8.6,\"y\":3.4,\"w\":1.8,\"d\":0.4,\"h\":1.8,\"rot\":0,\"fk\":\"regal\"},{\"x\":10.1,\"y\":0.75,\"w\":1.5,\"d\":0.8,\"h\":0.55,\"rot\":0,\"fk\":\"jine\"},{\"x\":8.3,\"y\":0.45,\"w\":0.7,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":7.4,\"y\":2.5,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":180,\"fk\":\"wc\"},{\"x\":6.4,\"y\":8,\"w\":1.6,\"d\":0.45,\"h\":2,\"rot\":270,\"fk\":\"regal\"}],\"fire\":null}}},\"p\":{}}";
+var HOUSE="{\"name\":\"Rodinný dům (ukázka)\",\"sub\":\"vzorový příklad · 3 podlaží\",\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,5.2],\"mat\":\"beton\"},{\"a\":[11,6.8],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[6.1,9],\"mat\":\"beton\"},{\"a\":[5.1,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,2.2],\"mat\":\"beton\"},{\"a\":[4.2,3],\"b\":[4.2,7.45],\"mat\":\"beton\"},{\"a\":[4.2,8.35],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,5.95],\"mat\":\"beton\"},{\"a\":[6.8,6.85],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.5,7],\"mat\":\"sádrokarton\"},{\"a\":[5.4,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,3.4],\"b\":[4.2,3.4],\"mat\":\"beton\"},{\"a\":[4.2,1.8],\"b\":[4.8,1.8],\"mat\":\"sádrokarton\"},{\"a\":[5.6,1.8],\"b\":[6.8,1.8],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,2.2],\"b\":[4.2,3]},{\"a\":[4.2,7.45],\"b\":[4.2,8.35],\"fire\":true},{\"a\":[6.8,5.95],\"b\":[6.8,6.85]},{\"a\":[4.5,7],\"b\":[5.4,7]},{\"a\":[4.8,1.8],\"b\":[5.6,1.8]}],\"exits\":[{\"a\":[11,5.2],\"b\":[11,6.8],\"name\":\"Terasa\"},{\"a\":[6.1,9],\"b\":[5.1,9],\"name\":\"Hlavní vchod\"}],\"groups\":[{\"id\":1,\"x\":7.3,\"y\":0.5,\"w\":3.2,\"h\":8,\"z\":0,\"n\":3,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Obývací pokoj s kuchyní\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":9,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Garáž\",\"x\":0,\"y\":3.4,\"w\":4.2,\"h\":5.6,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Zádveří\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Hala\",\"x\":4.2,\"y\":1.8,\"w\":2.6,\"h\":5.2,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Sklad\",\"x\":5.74,\"y\":2.2,\"w\":1.06,\"h\":3.6,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Prádelna a WC\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":3.4,\"mat\":\"C\"},{\"c\":\"7\",\"n\":\"Kotelna\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":1.8,\"mat\":\"C\"}],\"items\":[{\"id\":2,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":3,\"type\":\"ks\",\"x\":8.9,\"y\":1.6,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":4,\"type\":\"ks\",\"x\":2.2,\"y\":4,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":5,\"type\":\"hp\",\"x\":4.42,\"y\":7.35,\"z\":0.9,\"name\":\"Hasicí přístroj\"}],\"furn\":[{\"x\":2.1,\"y\":6.3,\"w\":1.9,\"d\":4.4,\"h\":1.5,\"rot\":180,\"fk\":\"auto\"},{\"x\":0.5,\"y\":4.4,\"w\":1.4,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"regal\"},{\"x\":8.3,\"y\":0.5,\"w\":2.6,\"d\":0.6,\"h\":2.1,\"rot\":0,\"fk\":\"kuchyn\"},{\"x\":10.4,\"y\":0.5,\"w\":0.65,\"d\":0.65,\"h\":1.85,\"rot\":0,\"fk\":\"lednice\"},{\"x\":8.9,\"y\":3.1,\"w\":2,\"d\":2,\"h\":0.9,\"rot\":0,\"fk\":\"jednaci\"},{\"x\":8.7,\"y\":7.9,\"w\":2.2,\"d\":0.9,\"h\":0.8,\"rot\":180,\"fk\":\"pohovka\"},{\"x\":8.7,\"y\":6.7,\"w\":1,\"d\":0.5,\"h\":0.4,\"rot\":0,\"fk\":\"stul\"},{\"x\":10.45,\"y\":8.4,\"w\":0.5,\"d\":0.5,\"h\":1.3,\"rot\":0,\"fk\":\"rostlina\"},{\"x\":6.45,\"y\":8.1,\"w\":1.2,\"d\":0.4,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":0.6,\"y\":0.6,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":0,\"fk\":\"wc\"},{\"x\":1.6,\"y\":0.45,\"w\":0.6,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":3.3,\"y\":0.5,\"w\":0.6,\"d\":0.6,\"h\":0.85,\"rot\":0,\"fk\":\"pracka\"},{\"x\":4.6,\"y\":0.4,\"w\":0.5,\"d\":0.45,\"h\":1.6,\"rot\":0,\"fk\":\"kotel\"}],\"fire\":null,\"under\":null,\"demo\":false,\"fl\":{\"cur\":1,\"n\":3,\"storey\":3,\"data\":{\"1\":{\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,5.2],\"mat\":\"beton\"},{\"a\":[11,6.8],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[6.1,9],\"mat\":\"beton\"},{\"a\":[5.1,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,2.2],\"mat\":\"beton\"},{\"a\":[4.2,3],\"b\":[4.2,7.45],\"mat\":\"beton\"},{\"a\":[4.2,8.35],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,5.95],\"mat\":\"beton\"},{\"a\":[6.8,6.85],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.5,7],\"mat\":\"sádrokarton\"},{\"a\":[5.4,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,3.4],\"b\":[4.2,3.4],\"mat\":\"beton\"},{\"a\":[4.2,1.8],\"b\":[4.8,1.8],\"mat\":\"sádrokarton\"},{\"a\":[5.6,1.8],\"b\":[6.8,1.8],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,2.2],\"b\":[4.2,3]},{\"a\":[4.2,7.45],\"b\":[4.2,8.35],\"fire\":true},{\"a\":[6.8,5.95],\"b\":[6.8,6.85]},{\"a\":[4.5,7],\"b\":[5.4,7]},{\"a\":[4.8,1.8],\"b\":[5.6,1.8]}],\"exits\":[{\"a\":[11,5.2],\"b\":[11,6.8],\"name\":\"Terasa\"},{\"a\":[6.1,9],\"b\":[5.1,9],\"name\":\"Hlavní vchod\"}],\"groups\":[{\"id\":1,\"x\":7.3,\"y\":0.5,\"w\":3.2,\"h\":8,\"z\":0,\"n\":3,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Obývací pokoj s kuchyní\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":9,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Garáž\",\"x\":0,\"y\":3.4,\"w\":4.2,\"h\":5.6,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Zádveří\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Hala\",\"x\":4.2,\"y\":1.8,\"w\":2.6,\"h\":5.2,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Sklad\",\"x\":5.74,\"y\":2.2,\"w\":1.06,\"h\":3.6,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Prádelna a WC\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":3.4,\"mat\":\"C\"},{\"c\":\"7\",\"n\":\"Kotelna\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":1.8,\"mat\":\"C\"}],\"items\":[{\"id\":2,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":3,\"type\":\"ks\",\"x\":8.9,\"y\":1.6,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":4,\"type\":\"ks\",\"x\":2.2,\"y\":4,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":5,\"type\":\"hp\",\"x\":4.42,\"y\":7.35,\"z\":0.9,\"name\":\"Hasicí přístroj\"}],\"furn\":[{\"x\":2.1,\"y\":6.3,\"w\":1.9,\"d\":4.4,\"h\":1.5,\"rot\":180,\"fk\":\"auto\"},{\"x\":0.5,\"y\":4.4,\"w\":1.4,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"regal\"},{\"x\":8.3,\"y\":0.5,\"w\":2.6,\"d\":0.6,\"h\":2.1,\"rot\":0,\"fk\":\"kuchyn\"},{\"x\":10.4,\"y\":0.5,\"w\":0.65,\"d\":0.65,\"h\":1.85,\"rot\":0,\"fk\":\"lednice\"},{\"x\":8.9,\"y\":3.1,\"w\":2,\"d\":2,\"h\":0.9,\"rot\":0,\"fk\":\"jednaci\"},{\"x\":8.7,\"y\":7.9,\"w\":2.2,\"d\":0.9,\"h\":0.8,\"rot\":180,\"fk\":\"pohovka\"},{\"x\":8.7,\"y\":6.7,\"w\":1,\"d\":0.5,\"h\":0.4,\"rot\":0,\"fk\":\"stul\"},{\"x\":10.45,\"y\":8.4,\"w\":0.5,\"d\":0.5,\"h\":1.3,\"rot\":0,\"fk\":\"rostlina\"},{\"x\":6.45,\"y\":8.1,\"w\":1.2,\"d\":0.4,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":0.6,\"y\":0.6,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":0,\"fk\":\"wc\"},{\"x\":1.6,\"y\":0.45,\"w\":0.6,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":3.3,\"y\":0.5,\"w\":0.6,\"d\":0.6,\"h\":0.85,\"rot\":0,\"fk\":\"pracka\"},{\"x\":4.6,\"y\":0.4,\"w\":0.5,\"d\":0.45,\"h\":1.6,\"rot\":0,\"fk\":\"kotel\"}],\"fire\":null},\"2\":{\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,3.3],\"mat\":\"beton\"},{\"a\":[4.2,4.1],\"b\":[4.2,5.9],\"mat\":\"beton\"},{\"a\":[4.2,6.7],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,0.85],\"mat\":\"beton\"},{\"a\":[6.8,1.55],\"b\":[6.8,6],\"mat\":\"beton\"},{\"a\":[6.8,6.8],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.75,7],\"mat\":\"sádrokarton\"},{\"a\":[5.45,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,4.5],\"b\":[4.2,4.5],\"mat\":\"sádrokarton\"},{\"a\":[6.8,3.6],\"b\":[11,3.6],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,3.3],\"b\":[4.2,4.1]},{\"a\":[4.2,5.9],\"b\":[4.2,6.7]},{\"a\":[6.8,0.85],\"b\":[6.8,1.55]},{\"a\":[6.8,6],\"b\":[6.8,6.8]},{\"a\":[4.75,7],\"b\":[5.45,7]}],\"exits\":[{\"a\":[5.79,5.8],\"b\":[6.69,5.8],\"name\":\"Schodiště\"}],\"groups\":[{\"id\":6,\"x\":0.5,\"y\":0.5,\"w\":3.2,\"h\":3.5,\"z\":0,\"n\":2,\"delay\":60,\"speed\":1.2,\"lim\":0},{\"id\":7,\"x\":0.5,\"y\":5,\"w\":3.2,\"h\":3.5,\"z\":0,\"n\":1,\"delay\":60,\"speed\":1.2,\"lim\":0},{\"id\":8,\"x\":7.3,\"y\":4.1,\"w\":3.2,\"h\":4.4,\"z\":0,\"n\":1,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Ložnice\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Dětský pokoj 1\",\"x\":0,\"y\":4.5,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Dětský pokoj 2\",\"x\":6.8,\"y\":3.6,\"w\":4.2,\"h\":5.4,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Koupelna\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":3.6,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Šatna\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Hala\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":7,\"mat\":\"C\"}],\"items\":[{\"id\":9,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":10,\"type\":\"ks\",\"x\":2.2,\"y\":2.9,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6}],\"furn\":[{\"x\":1.6,\"y\":1.35,\"w\":1.8,\"d\":2.1,\"h\":0.5,\"rot\":0,\"fk\":\"postel\"},{\"x\":2,\"y\":4.15,\"w\":2.4,\"d\":0.55,\"h\":2.1,\"rot\":180,\"fk\":\"skrin\"},{\"x\":0.75,\"y\":7.75,\"w\":0.95,\"d\":2,\"h\":0.5,\"rot\":180,\"fk\":\"postel\"},{\"x\":3.2,\"y\":8.05,\"w\":1.2,\"d\":1.3,\"h\":1.2,\"rot\":180,\"fk\":\"pracoviste\"},{\"x\":0.5,\"y\":5.3,\"w\":1.1,\"d\":0.5,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":10.3,\"y\":4.85,\"w\":0.95,\"d\":2,\"h\":0.5,\"rot\":0,\"fk\":\"postel\"},{\"x\":8.9,\"y\":8.05,\"w\":1.2,\"d\":1.3,\"h\":1.2,\"rot\":180,\"fk\":\"pracoviste\"},{\"x\":8,\"y\":4,\"w\":1.4,\"d\":0.5,\"h\":2,\"rot\":0,\"fk\":\"skrin\"},{\"x\":10,\"y\":0.6,\"w\":1.65,\"d\":0.8,\"h\":0.57,\"rot\":0,\"fk\":\"vana\"},{\"x\":8.3,\"y\":0.45,\"w\":0.7,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":7.4,\"y\":3.1,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":180,\"fk\":\"wc\"},{\"x\":4.55,\"y\":8.2,\"w\":1.2,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"regal\"},{\"x\":6.4,\"y\":8,\"w\":1.6,\"d\":0.45,\"h\":2,\"rot\":270,\"fk\":\"regal\"}],\"fire\":null},\"3\":{\"walls\":[{\"a\":[0,0],\"b\":[11,0],\"mat\":\"beton\"},{\"a\":[11,0],\"b\":[11,9],\"mat\":\"beton\"},{\"a\":[11,9],\"b\":[0,9],\"mat\":\"beton\"},{\"a\":[0,9],\"b\":[0,0],\"mat\":\"beton\"},{\"a\":[4.2,0],\"b\":[4.2,3.3],\"mat\":\"beton\"},{\"a\":[4.2,4.1],\"b\":[4.2,5.9],\"mat\":\"beton\"},{\"a\":[4.2,6.7],\"b\":[4.2,9],\"mat\":\"beton\"},{\"a\":[6.8,0],\"b\":[6.8,0.85],\"mat\":\"beton\"},{\"a\":[6.8,1.55],\"b\":[6.8,6],\"mat\":\"beton\"},{\"a\":[6.8,6.8],\"b\":[6.8,9],\"mat\":\"beton\"},{\"a\":[4.2,7],\"b\":[4.75,7],\"mat\":\"sádrokarton\"},{\"a\":[5.45,7],\"b\":[6.8,7],\"mat\":\"sádrokarton\"},{\"a\":[0,4.5],\"b\":[4.2,4.5],\"mat\":\"sádrokarton\"},{\"a\":[6.8,3],\"b\":[11,3],\"mat\":\"sádrokarton\"}],\"doors\":[{\"a\":[4.2,3.3],\"b\":[4.2,4.1]},{\"a\":[4.2,5.9],\"b\":[4.2,6.7]},{\"a\":[6.8,0.85],\"b\":[6.8,1.55]},{\"a\":[6.8,6],\"b\":[6.8,6.8]},{\"a\":[4.75,7],\"b\":[5.45,7]}],\"exits\":[{\"a\":[5.79,2.2],\"b\":[6.69,2.2],\"name\":\"Schodiště\"}],\"groups\":[{\"id\":11,\"x\":0.5,\"y\":5,\"w\":3.2,\"h\":3.5,\"z\":0,\"n\":2,\"delay\":60,\"speed\":1.2,\"lim\":0},{\"id\":12,\"x\":7.3,\"y\":3.5,\"w\":3.2,\"h\":5,\"z\":0,\"n\":1,\"delay\":60,\"speed\":1.2,\"lim\":0}],\"rooms\":[{\"c\":\"1\",\"n\":\"Pracovna\",\"x\":0,\"y\":0,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"2\",\"n\":\"Pokoj pro hosty\",\"x\":0,\"y\":4.5,\"w\":4.2,\"h\":4.5,\"mat\":\"C\"},{\"c\":\"3\",\"n\":\"Herna\",\"x\":6.8,\"y\":3,\"w\":4.2,\"h\":6,\"mat\":\"C\"},{\"c\":\"4\",\"n\":\"Koupelna\",\"x\":6.8,\"y\":0,\"w\":4.2,\"h\":3,\"mat\":\"C\"},{\"c\":\"5\",\"n\":\"Komora\",\"x\":4.2,\"y\":7,\"w\":2.6,\"h\":2,\"mat\":\"C\"},{\"c\":\"6\",\"n\":\"Hala\",\"x\":4.2,\"y\":0,\"w\":2.6,\"h\":7,\"mat\":\"C\"}],\"items\":[{\"id\":13,\"type\":\"ks\",\"x\":5,\"y\":3.3,\"z\":2.7,\"name\":\"Kouřové čidlo\",\"cov\":6},{\"id\":14,\"type\":\"hp\",\"x\":4.42,\"y\":5.3,\"z\":0.9,\"name\":\"Hasicí přístroj\"}],\"furn\":[{\"x\":2.2,\"y\":1.2,\"w\":1.6,\"d\":1.5,\"h\":1.2,\"rot\":0,\"fk\":\"pracoviste\"},{\"x\":0.5,\"y\":3,\"w\":2,\"d\":0.45,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":2,\"y\":4,\"w\":1.8,\"d\":0.85,\"h\":0.8,\"rot\":180,\"fk\":\"pohovka\"},{\"x\":1.6,\"y\":7.75,\"w\":1.6,\"d\":2,\"h\":0.5,\"rot\":180,\"fk\":\"postel\"},{\"x\":0.5,\"y\":5.4,\"w\":1.1,\"d\":0.5,\"h\":2,\"rot\":90,\"fk\":\"skrin\"},{\"x\":10.35,\"y\":6,\"w\":2.2,\"d\":0.9,\"h\":0.8,\"rot\":90,\"fk\":\"pohovka\"},{\"x\":8.7,\"y\":4.4,\"w\":1.8,\"d\":1,\"h\":0.75,\"rot\":0,\"fk\":\"stul\"},{\"x\":7.3,\"y\":8.5,\"w\":0.5,\"d\":0.5,\"h\":1.3,\"rot\":0,\"fk\":\"rostlina\"},{\"x\":8.6,\"y\":3.4,\"w\":1.8,\"d\":0.4,\"h\":1.8,\"rot\":0,\"fk\":\"regal\"},{\"x\":10.35,\"y\":0.65,\"w\":0.9,\"d\":0.9,\"h\":2,\"rot\":0,\"fk\":\"sprcha\"},{\"x\":8.3,\"y\":0.45,\"w\":0.7,\"d\":0.45,\"h\":0.85,\"rot\":0,\"fk\":\"umyvadlo\"},{\"x\":7.4,\"y\":2.5,\"w\":0.4,\"d\":0.65,\"h\":0.8,\"rot\":180,\"fk\":\"wc\"},{\"x\":6.4,\"y\":8,\"w\":1.6,\"d\":0.45,\"h\":2,\"rot\":270,\"fk\":\"regal\"}],\"fire\":null}}},\"p\":{}}";
 function demoModel(){
   var m=emptyModel(); m.demo=true; m.name='Kancelářská budova B'; m.sub='1. NP · ukázkový model · scénář S2';
   function seg(a,b,c,d){ m.walls.push({a:[a,b],b:[c,d]}); }
@@ -467,122 +467,236 @@ var LOWLIB=(function(){
 const isPerson = (k) => ['osoba', 'dite', 'vozickar', 'hasic'].includes(k || '');
 const SHIRTS = ['#3A6EA5', '#C8553D', '#5B8E7D', '#8E6C8A', '#D9A441', '#4F5D75', '#B56576', '#6B9080', '#E07A5F', '#457B9D'], PANTS = ['#2B2D42', '#3D405B', '#7A6460', '#6D5D4B', '#1D3557'], HAIR = ['#2B2118', '#5A3A22', '#A67B45', '#1C1C1E', '#8C8C8C'], SKIN = ['#E8B796', '#D9A07A', '#A9714B', '#F1C9A8', '#7A4E34'];
 function createLowpoly(T) {
-    /** Skládá jeden model z jednoduchých těles do jediné geometrie s barvou ve vrcholech. */
+    const H = Math.PI / 2;
+    /** Kvádr se zaoblenými hranami: 24 vrcholů jako BoxGeometry, normály ploch se na zkosení plynule prolínají. */
+    function rbox(w, h, d, r) {
+        const half = [w / 2, h / 2, d / 2], pos = [], nor = [], idx = [];
+        const id = (c, a) => c * 3 + a, sg = (c, a) => ((c >> a) & 1 ? 1 : -1);
+        for (let c = 0; c < 8; c++)
+            for (let a = 0; a < 3; a++)
+                for (let k = 0; k < 3; k++) {
+                    pos.push(sg(c, k) * (k === a ? half[k] : half[k] - r));
+                    nor.push(k === a ? sg(c, k) : 0);
+                }
+        const tri = (a, b, c) => { const q = (i, k) => pos[i * 3 + k]; const u = [0, 1, 2].map((k) => q(b, k) - q(a, k)), v = [0, 1, 2].map((k) => q(c, k) - q(a, k)); const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const o = n[0] * (q(a, 0) + q(b, 0) + q(c, 0)) + n[1] * (q(a, 1) + q(b, 1) + q(c, 1)) + n[2] * (q(a, 2) + q(b, 2) + q(c, 2)); if (o >= 0)
+            idx.push(a, b, c);
+        else
+            idx.push(a, c, b); };
+        for (let a = 0; a < 3; a++) {
+            const p = (a + 1) % 3, q = (a + 2) % 3;
+            for (const s of [0, 1]) {
+                const o = s << a, c = [o, o | (1 << p), o | (1 << p) | (1 << q), o | (1 << q)].map((x) => id(x, a));
+                tri(c[0], c[1], c[2]);
+                tri(c[0], c[2], c[3]);
+            }
+            for (const m of [0, 1, 2, 3]) {
+                const c0 = ((m & 1) << p) | ((m >> 1) << q), c1 = c0 | (1 << a);
+                tri(id(c0, p), id(c1, p), id(c1, q));
+                tri(id(c0, p), id(c1, q), id(c0, q));
+            }
+        }
+        for (let c = 0; c < 8; c++)
+            tri(id(c, 0), id(c, 1), id(c, 2));
+        const g = new T.BufferGeometry();
+        g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+        g.setAttribute('normal', new T.Float32BufferAttribute(nor, 3));
+        g.setIndex(idx);
+        return g;
+    }
+    /** Skládá model z jednoduchých těles do jediné geometrie s barvou ve vrcholech. `floor` = model stojí na podlaze (ztmaví se u země). */
     class Kit {
-        constructor() {
+        constructor(floor = false) {
+            this.floor = floor;
             this.p = [];
             this.n = [];
             this.c = [];
+            this.i = [];
         }
-        add(g, color, at = [0, 0, 0], rot = [0, 0, 0], sc = [1, 1, 1]) { const m = new T.Matrix4().compose(new T.Vector3(...at), new T.Quaternion().setFromEuler(new T.Euler(...rot)), new T.Vector3(...sc)); const q = g.index ? g.toNonIndexed() : g; q.applyMatrix4(m); q.computeVertexNormals(); const a = q.attributes.position.array, b = q.attributes.normal.array, k = new T.Color(color); for (let i = 0; i < a.length; i++) {
+        add(g, color, at = [0, 0, 0], rot = [0, 0, 0], sc = [1, 1, 1]) { var _a; g.applyMatrix4(new T.Matrix4().compose(new T.Vector3(...at), new T.Quaternion().setFromEuler(new T.Euler(...rot)), new T.Vector3(...sc))); const a = g.attributes.position.array, b = g.attributes.normal.array, own = (_a = g.attributes.color) === null || _a === void 0 ? void 0 : _a.array, k = new T.Color(color), o = this.p.length / 3, n = a.length / 3; for (let i = 0; i < a.length; i++) {
             this.p.push(a[i]);
             this.n.push(b[i]);
-        } for (let i = 0; i < a.length / 3; i++)
-            this.c.push(k.r, k.g, k.b); q.dispose(); g.dispose(); return this; }
-        box(w, h, d, c, at, rot) { return this.add(new T.BoxGeometry(w, h, d), c, at, rot); }
-        cyl(r1, r2, h, c, at, rot, s = 8) { return this.add(new T.CylinderGeometry(r1, r2, h, s), c, at, rot); }
-        sph(r, c, at, sc) { return this.add(new T.IcosahedronGeometry(r, 1), c, at, [0, 0, 0], sc); }
-        tor(r, t, c, at, rot) { return this.add(new T.TorusGeometry(r, t, 5, 14), c, at, rot); }
-        get geo() { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); return g; }
+        } for (let i = 0; i < n; i++)
+            this.c.push(k.r * (own ? own[i * 3] : 1), k.g * (own ? own[i * 3 + 1] : 1), k.b * (own ? own[i * 3 + 2] : 1)); if (g.index) {
+            const x = g.index.array;
+            for (let i = 0; i < x.length; i++)
+                this.i.push(x[i] + o);
+        }
+        else
+            for (let i = 0; i < n; i++)
+                this.i.push(o + i); g.dispose(); return this; }
+        box(w, h, d, c, at, rot, r) { const m = Math.min(w, h, d); return this.add(m < 0.028 && r == null ? new T.BoxGeometry(w, h, d) : rbox(w, h, d, Math.min(m * 0.45, r !== null && r !== void 0 ? r : Math.min(0.018, m * 0.22))), c, at, rot); }
+        cyl(r1, r2, h, c, at, rot, s = 10) { return this.add(new T.CylinderGeometry(r1, r2, h, s), c, at, rot); }
+        sph(r, c, at, sc, s = 10) { return this.add(new T.SphereGeometry(r, s, Math.max(4, Math.round(s * 0.6))), c, at, [0, 0, 0], sc); }
+        tor(r, t, c, at, rot, arc = Math.PI * 2, s = 16) { return this.add(new T.TorusGeometry(r, t, 6, Math.max(4, Math.round(s * arc / (Math.PI * 2))), arc), c, at, rot); }
+        /** Rotační těleso z profilu [poloměr, výška] odspodu nahoru. */
+        lat(pts, c, at = [0, 0, 0], s = 12, rot, sc) { return this.add(new T.LatheGeometry(pts.map(([x, y]) => new T.Vector2(Math.max(x, 0.0001), y)), s), c, at, rot, sc); }
+        /** Zaoblená končetina od y=0 dolů. */
+        limb(r1, r2, l, c, at, rot, s = 7) { return this.lat([[0, -l - r2 * 0.5], [r2 * 0.8, -l - r2 * 0.15], [r2, -l + r2 * 0.5], [r1, -r1 * 0.4], [r1 * 0.75, r1 * 0.35], [0, r1 * 0.6]], c, at, s, rot); }
+        /** Vytažení bočního profilu [z, y] do šířky w (osa X) s jemně sraženou hranou. */
+        ext(pts, w, c, x = 0, bev = 0.03) { const s = new T.Shape(); pts.forEach(([z, y], i) => i ? s.lineTo(z, y) : s.moveTo(z, y)); const g = new T.ExtrudeGeometry(s, { depth: w - 2 * bev, bevelEnabled: bev > 0, bevelSize: bev, bevelThickness: bev, bevelOffset: -bev, bevelSegments: 1, steps: 1 }); g.deleteAttribute('uv'); return this.add(g, c, [x + w / 2 - bev, 0, 0], [0, -H, 0]); }
+        get geo() { const m = this.p.length / 3; for (let v = 0; v < m; v++) {
+            const y = this.p[v * 3 + 1], ny = this.n[v * 3 + 1];
+            let k = ny < -0.4 ? 0.62 : 1;
+            if (this.floor) {
+                const t = Math.min(1, Math.max(0, y / 0.55));
+                k *= 0.7 + 0.3 * t * (2 - t);
+            }
+            for (let q = 0; q < 3; q++)
+                this.c[v * 3 + q] *= k;
+        } const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); return g; }
     }
-    const H = Math.PI / 2;
-    const mat = (o = {}) => new T.MeshStandardMaterial({ vertexColors: true, roughness: 0.8, flatShading: true, ...o });
+    /** Lambertovo stínování: na 4K monitoru výrazně levnější než fyzikální materiál a u matných povrchů vypadá stejně. */
+    const mat = (o = {}) => new T.MeshLambertMaterial({ vertexColors: true, ...o });
     // ---------- Osoby ----------
-    /** Části postavy vysoké 1,75 m. Končetiny mají počátek v kloubu, aby se daly rozhýbat. */
-    const parts = () => ({
-        torso: new Kit().add(new T.CylinderGeometry(0.2, 0.15, 0.5, 6), '#ffffff', [0, 1.2, 0], [0, 0, 0], [1, 1, 0.62]).box(0.34, 0.12, 0.21, '#ffffff', [0, 0.94, 0]).geo,
-        head: new Kit().cyl(0.05, 0.055, 0.1, '#ffffff', [0, 1.48, 0]).sph(0.115, '#ffffff', [0, 1.61, 0.005], [0.9, 1.12, 0.98]).box(0.03, 0.035, 0.03, '#ffffff', [0, 1.6, 0.115]).geo,
-        hair: new Kit().sph(0.125, '#ffffff', [0, 1.655, -0.02], [0.95, 0.88, 0.98]).geo,
-        arm: new Kit().box(0.085, 0.3, 0.095, '#ffffff', [0, -0.13, 0]).box(0.07, 0.27, 0.08, '#ffffff', [0, -0.39, 0.02], [-0.12, 0, 0]).geo, hand: new Kit().box(0.06, 0.09, 0.07, '#ffffff', [0, -0.55, 0.04]).geo,
-        leg: new Kit().box(0.13, 0.44, 0.14, '#ffffff', [0, -0.2, 0]).box(0.105, 0.42, 0.12, '#ffffff', [0, -0.6, 0]).geo, shoe: new Kit().box(0.115, 0.08, 0.25, '#ffffff', [0, -0.85, 0.05]).geo
-    });
-    const SHOULDER = [0.235, 1.4, 0], HIP = [0.085, 0.89, 0];
+    /** Části postavy vysoké 1,75 m. Končetiny mají počátek v kloubu, aby se daly rozhýbat. `lite` = úsporná verze pro velké davy. */
+    const parts = (lite = false) => {
+        const s = lite ? 7 : 10, l = lite ? 5 : 7;
+        const tube = (r1, r2, len, y, rx = 0) => new Kit().add(new T.CylinderGeometry(r1, r2, len, 5, 1, true), '#ffffff', [0, y, 0], [rx, 0, 0]);
+        if (lite)
+            return {
+                torso: new Kit().lat([[0.01, 0.86], [0.155, 0.9], [0.15, 1.07], [0.2, 1.33], [0.15, 1.45], [0.01, 1.48]], '#ffffff', [0, 0, 0], 7, undefined, [1, 1, 0.64]).geo, head: new Kit().add(new T.CylinderGeometry(0.048, 0.056, 0.13, 5, 1, true), '#ffffff', [0, 1.49, 0]).add(new T.SphereGeometry(0.112, 7, 5), '#ffffff', [0, 1.625, 0.008], undefined, [0.86, 1.12, 0.97]).geo, hair: new Kit().add(new T.SphereGeometry(0.121, 7, 3, 0, Math.PI * 2, 0, 1.75), '#ffffff', [0, 1.643, -0.008], [-0.42, 0, 0], [0.9, 1.06, 0.98]).geo,
+                arm: tube(0.052, 0.034, 0.52, -0.25).geo, hand: new Kit().add(new T.SphereGeometry(0.042, 5, 3), '#ffffff', [0, -0.545, 0.02], undefined, [0.75, 1.25, 0.95]).geo, leg: tube(0.082, 0.05, 0.84, -0.41).geo, shoe: new Kit().add(new T.BoxGeometry(0.1, 0.075, 0.25), '#ffffff', [0, -0.852, 0.045]).geo
+            };
+        return {
+            torso: new Kit().lat([[0, 0.85], [0.135, 0.87], [0.165, 0.95], [0.15, 1.07], [0.17, 1.2], [0.2, 1.33], [0.175, 1.42], [0.07, 1.475], [0, 1.48]], '#ffffff', [0, 0, 0], s, undefined, [1, 1, 0.64]).geo,
+            head: new Kit().cyl(0.048, 0.056, 0.13, '#ffffff', [0, 1.49, 0], undefined, l).sph(0.112, '#ffffff', [0, 1.625, 0.008], [0.86, 1.12, 0.97], s).box(0.026, 0.036, 0.03, '#ffffff', [0, 1.612, 0.112]).geo,
+            hair: new Kit().add(new T.SphereGeometry(0.121, s, 4, 0, Math.PI * 2, 0, 1.75), '#ffffff', [0, 1.643, -0.008], [-0.42, 0, 0], [0.9, 1.06, 0.98]).geo,
+            arm: new Kit().limb(0.054, 0.042, 0.27, '#ffffff', [0, 0, 0], undefined, l).limb(0.042, 0.032, 0.23, '#ffffff', [0, -0.27, 0], [-0.14, 0, 0], l).geo, hand: new Kit().sph(0.042, '#ffffff', [0, -0.565, 0.045], [0.75, 1.25, 0.95], l).geo,
+            leg: new Kit().limb(0.082, 0.062, 0.42, '#ffffff', [0, 0.02, 0], undefined, l).limb(0.06, 0.05, 0.4, '#ffffff', [0, -0.4, 0], undefined, l).geo, shoe: new Kit().box(0.1, 0.075, 0.25, '#ffffff', [0, -0.852, 0.045], undefined, 0.03).geo
+        };
+    };
+    const SHOULDER = [0.222, 1.385, 0], HIP = [0.083, 0.89, 0];
     const pick = (a, i) => a[Math.abs(Math.floor(i)) % a.length];
     /** Celá postava jako jedna geometrie (statické modely). */
     function person(kind, seed = 0, w = 0.5, h = 1.75) {
-        const k = new Kit();
-        const sh = kind === 'hasic' ? '#3A2224' : pick(SHIRTS, seed), pa = kind === 'hasic' ? '#3A2224' : pick(PANTS, seed * 3 + 1), sk = pick(SKIN, seed * 7 + 2), ha = pick(HAIR, seed * 5 + 1);
+        const k = new Kit(true);
+        const ff = kind === 'hasic', seat = kind === 'vozickar', sh = ff ? '#3A3230' : pick(SHIRTS, seed), pa = ff ? '#3A3230' : pick(PANTS, seed * 3 + 1), sk = pick(SKIN, seed * 7 + 2), ha = pick(HAIR, seed * 5 + 1);
         const P = parts();
-        const seat = kind === 'vozickar';
-        const put = (g, c, at = [0, 0, 0], r = [0, 0, 0]) => k.add(g, c, at, r);
-        const dy = seat ? -0.42 : 0;
-        put(P.torso, sh, [0, dy, seat ? -0.08 : 0]);
-        put(P.head, sk, [0, dy, seat ? -0.08 : 0]);
-        if (kind === 'hasic')
-            k.add(new T.SphereGeometry(0.155, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), '#F2C230', [0, 1.63, 0]).cyl(0.19, 0.19, 0.02, '#F2C230', [0, 1.63, -0.01]).box(0.42, 0.05, 0.27, '#E6F04A', [0, 1.12, 0]).cyl(0.075, 0.075, 0.42, '#D9B021', [0, 1.2, -0.2]);
-        else
-            put(P.hair, ha, [0, dy, seat ? -0.08 : 0]);
+        const dy = seat ? -0.42 : 0, bz = seat ? -0.08 : 0;
+        k.add(P.torso, sh, [0, dy, bz]).add(P.head, sk, [0, dy, bz]);
+        for (const s of [-1, 1])
+            k.sph(0.013, '#2A2322', [s * 0.036, 1.645 + dy, 0.109 + bz], undefined, 5);
+        if (ff) {
+            k.lat([[0.2, 0], [0.2, 0.012], [0.155, 0.03], [0.15, 0.1], [0.1, 0.17], [0, 0.19]], '#F2C230', [0, 1.655, -0.015], 12).box(0.03, 0.04, 0.27, '#D9A21B', [0, 1.83, -0.015]).box(0.16, 0.075, 0.02, '#5B4A3E', [0, 1.655, 0.14]);
+            for (const y of [1.0, 1.24])
+                k.lat([[0.178, 0], [0.184, 0.022], [0.178, 0.045]], '#E6F04A', [0, y, 0], 10, undefined, [1.02, 1, 0.68]);
+            k.limb(0.07, 0.07, 0.36, '#D9B021', [-0.075, 1.4, -0.185]).limb(0.07, 0.07, 0.36, '#D9B021', [0.075, 1.4, -0.185]).cyl(0.02, 0.02, 0.08, '#2E1C1D', [0, 1.46, -0.185]);
+        }
+        else {
+            k.add(P.hair, ha, [0, dy, bz]);
+            if (seed % 3 === 1)
+                k.sph(0.075, ha, [0, 1.6 + dy, -0.115 + bz], [1, 1.5, 0.7], 8);
+            k.lat([[0.168, 0], [0.171, 0.03]], '#2E1C1D', [0, 0.93 + dy, bz], 10, undefined, [1, 1, 0.65]);
+        }
         for (const s of [-1, 1]) {
-            const A = parts();
-            const ar = seat ? [-0.75, 0, 0] : [s * 0.12, 0, s * 0.06];
-            const sp = [SHOULDER[0] * s, SHOULDER[1] + dy, seat ? -0.08 : 0];
-            put(A.arm, sh, sp, ar);
-            put(A.hand, sk, sp, ar);
-            const lp = [HIP[0] * s, HIP[1] + dy, 0];
-            if (seat) {
-                k.box(0.13, 0.14, 0.46, pa, [lp[0], 0.53, 0.16]).box(0.11, 0.42, 0.12, pa, [lp[0], 0.32, 0.38]).box(0.115, 0.08, 0.25, '#2E1C1D', [lp[0], 0.12, 0.44]);
-            }
+            const A = s > 0 ? P : parts();
+            const ar = seat ? [-0.75, 0, 0] : [s * 0.14, 0, s * 0.07], sp = [SHOULDER[0] * s, SHOULDER[1] + dy, bz];
+            k.add(A.arm, sh, sp, ar).add(A.hand, ff ? '#2E1C1D' : sk, sp, ar);
+            const x = HIP[0] * s;
+            if (seat)
+                k.limb(0.078, 0.062, 0.4, pa, [x, 0.53, 0.0], [-H, 0, 0]).limb(0.06, 0.05, 0.36, pa, [x, 0.52, 0.4]).box(0.1, 0.075, 0.25, '#2E1C1D', [x, 0.12, 0.45], undefined, 0.03);
             else {
                 const lr = [-s * 0.13, 0, 0];
-                put(A.leg, pa, lp, lr);
-                put(A.shoe, '#2E1C1D', lp, lr);
-                if (kind === 'hasic')
-                    k.box(0.15, 0.05, 0.16, '#E6F04A', [lp[0], 0.34, s * 0.07]);
+                k.add(A.leg, pa, [x, HIP[1], 0], lr).add(A.shoe, ff ? '#1E1A19' : '#2E1C1D', [x, HIP[1], 0], lr);
+                if (ff)
+                    k.cyl(0.066, 0.064, 0.045, '#E6F04A', [x, 0.34, s * 0.07]);
             }
         }
         if (seat)
             wheels(k);
         const g = k.geo;
-        const s = kind === 'dite' ? h / 1.75 : seat ? h / 1.35 : h / (kind === 'hasic' ? 1.8 : 1.75);
         void w;
+        const s = kind === 'dite' ? h / 1.75 : seat ? h / 1.35 : h / (ff ? 1.86 : 1.75);
         g.scale(s, s, s);
         return g;
     }
     /** Invalidní vozík. */
-    function wheels(k) { k.box(0.44, 0.06, 0.46, '#4A2C2E', [0, 0.44, 0.02]).box(0.44, 0.46, 0.05, '#4A2C2E', [0, 0.7, -0.22], [-0.08, 0, 0]); for (const s of [-1, 1])
-        k.tor(0.29, 0.022, '#2E1C1D', [s * 0.27, 0.31, -0.05], [0, H, 0]).cyl(0.03, 0.03, 0.05, '#D7BDA8', [s * 0.27, 0.31, -0.05], [0, 0, H]).box(0.012, 0.54, 0.012, '#D7BDA8', [s * 0.27, 0.31, -0.05]).box(0.012, 0.012, 0.54, '#D7BDA8', [s * 0.27, 0.31, -0.05]).cyl(0.07, 0.07, 0.035, '#2E1C1D', [s * 0.2, 0.07, 0.33], [0, 0, H]).box(0.03, 0.03, 0.36, '#9A857F', [s * 0.22, 0.64, 0.02]).box(0.03, 0.03, 0.14, '#9A857F', [s * 0.2, 0.94, -0.3]); k.box(0.3, 0.02, 0.18, '#9A857F', [0, 0.07, 0.46]); return k; }
+    function wheels(k) { k.box(0.42, 0.06, 0.44, '#3B3A40', [0, 0.44, 0.02]).box(0.42, 0.44, 0.045, '#3B3A40', [0, 0.72, -0.22], [-0.08, 0, 0]); for (const s of [-1, 1]) {
+        k.tor(0.285, 0.02, '#26201F', [s * 0.27, 0.305, -0.05], [0, H, 0], undefined, 20).tor(0.24, 0.009, '#C9CDD3', [s * 0.3, 0.305, -0.05], [0, H, 0], undefined, 16).cyl(0.03, 0.03, 0.06, '#C9CDD3', [s * 0.27, 0.305, -0.05], [0, 0, H]);
+        for (let i = 0; i < 3; i++)
+            k.box(0.008, 0.54, 0.008, '#C9CDD3', [s * 0.27, 0.305, -0.05], [i * Math.PI / 3, 0, 0]);
+        k.cyl(0.07, 0.07, 0.03, '#26201F', [s * 0.2, 0.07, 0.33], [0, 0, H]).box(0.022, 0.3, 0.022, '#C9CDD3', [s * 0.2, 0.25, 0.3]).box(0.045, 0.035, 0.32, '#3B3A40', [s * 0.235, 0.66, 0.02]).box(0.022, 0.2, 0.022, '#C9CDD3', [s * 0.235, 0.55, 0.12]).box(0.03, 0.03, 0.14, '#26201F', [s * 0.19, 0.95, -0.3]);
+    } k.box(0.3, 0.025, 0.18, '#8C8F96', [0, 0.07, 0.46]); return k; }
     // ---------- Zařízení ----------
+    const RED = '#C0302B', DKR = '#8E211E', BLK = '#26201F', STEEL = '#C2C6CC', WHITE = '#FBFAF8', BRASS = '#C99A3B';
     /** Model zařízení; `wall` = montuje se na stěnu (zadní strana je v z=0), `ceil` = visí ze stropu (horní hrana v y=0). */
     const EQ = {
-        hasicak: { mount: 'wall', build: () => new Kit().box(0.06, 0.3, 0.02, '#D7BDA8', [0, 0.02, 0.01]).cyl(0.11, 0.11, 0.52, '#A13730', [0, 0, 0.13], undefined, 10).add(new T.SphereGeometry(0.11, 10, 4, 0, Math.PI * 2, 0, H), '#A13730', [0, 0.26, 0.13]).cyl(0.03, 0.03, 0.08, '#2E1C1D', [0, 0.4, 0.13]).box(0.05, 0.03, 0.18, '#2E1C1D', [0, 0.46, 0.17], [0.2, 0, 0]).box(0.05, 0.025, 0.15, '#2E1C1D', [0, 0.41, 0.19]).cyl(0.03, 0.03, 0.03, '#F8F4F1', [0.05, 0.4, 0.14], [0, 0, H]).add(new T.TorusGeometry(0.11, 0.014, 5, 10, Math.PI), '#2E1C1D', [0.1, 0.24, 0.13], [0, 0, -H]).box(0.03, 0.12, 0.03, '#2E1C1D', [0.1, 0.09, 0.2]).box(0.14, 0.16, 0.02, '#F8F4F1', [0, 0.02, 0.235]).geo },
-        hydrant: { mount: 'wall', build: () => new Kit().box(0.7, 0.7, 0.22, '#A13730', [0, 0, 0.11]).box(0.6, 0.6, 0.02, '#B3000F', [0, 0, 0.225]).tor(0.2, 0.045, '#F8F4F1', [0, 0, 0.245]).tor(0.11, 0.035, '#F8F4F1', [0, 0, 0.245]).cyl(0.05, 0.05, 0.05, '#9A857F', [0, 0, 0.25], [H, 0, 0]).box(0.03, 0.12, 0.03, '#D7BDA8', [0.27, 0, 0.245]).geo },
-        detektor: { mount: 'ceil', build: () => new Kit().cyl(0.15, 0.15, 0.035, '#FFFFFF', [0, -0.018, 0], undefined, 12).cyl(0.12, 0.075, 0.07, '#F1E9E4', [0, -0.07, 0], undefined, 12).cyl(0.125, 0.125, 0.012, '#7A6460', [0, -0.045, 0], undefined, 12).sph(0.018, '#E06B45', [0.07, -0.1, 0]).geo },
-        eps: { mount: 'wall', build: () => new Kit().box(0.26, 0.26, 0.09, '#A13730', [0, 0, 0.045]).box(0.17, 0.17, 0.02, '#FFFFFF', [0, 0, 0.095]).cyl(0.04, 0.04, 0.03, '#2E1C1D', [0, 0, 0.11], [H, 0, 0]).box(0.05, 0.012, 0.012, '#2E1C1D', [-0.055, 0, 0.11]).box(0.05, 0.012, 0.012, '#2E1C1D', [0.055, 0, 0.11]).geo },
-        sprinkler: { mount: 'ceil', build: () => new Kit().cyl(0.07, 0.07, 0.015, '#E8DED8', [0, -0.01, 0]).cyl(0.03, 0.03, 0.12, '#C99A3B', [0, -0.07, 0]).box(0.012, 0.1, 0.02, '#C99A3B', [-0.035, -0.17, 0], [0, 0, 0.2]).box(0.012, 0.1, 0.02, '#C99A3B', [0.035, -0.17, 0], [0, 0, -0.2]).cyl(0.012, 0.012, 0.09, '#E06B45', [0, -0.17, 0]).cyl(0.085, 0.085, 0.012, '#C99A3B', [0, -0.225, 0], undefined, 12).geo },
-        osvetleni: { mount: 'wall', build: () => new Kit().box(0.44, 0.17, 0.08, '#F8F4F1', [0, 0, 0.04]).box(0.4, 0.13, 0.02, '#D9FFE3', [0, 0, 0.085]).box(0.02, 0.02, 0.02, '#6FA878', [0.18, -0.07, 0.09]).geo },
-        znaceni: { mount: 'wall', build: () => new Kit().box(0.62, 0.3, 0.03, '#3B7D4A', [0, 0, 0.015]).box(0.2, 0.045, 0.012, '#FFFFFF', [0.14, 0, 0.035]).add(new T.ConeGeometry(0.075, 0.1, 3), '#FFFFFF', [0.25, 0, 0.035], [0, 0, -H], [1, 1, 0.15]).sph(0.032, '#FFFFFF', [-0.13, 0.085, 0.035], [1, 1, 0.4]).box(0.035, 0.1, 0.012, '#FFFFFF', [-0.15, 0.01, 0.035], [0, 0, -0.35]).box(0.03, 0.1, 0.012, '#FFFFFF', [-0.115, -0.075, 0.035], [0, 0, 0.6]).box(0.03, 0.1, 0.012, '#FFFFFF', [-0.2, -0.075, 0.035], [0, 0, -0.7]).box(0.09, 0.025, 0.012, '#FFFFFF', [-0.1, 0.03, 0.035], [0, 0, 0.3]).geo },
-        klapka: { mount: 'ceil', build: () => { const k = new Kit().box(0.5, 0.36, 0.7, '#B9BDC6', [0, -0.2, 0]).box(0.56, 0.42, 0.04, '#9A857F', [0, -0.2, 0.35]).box(0.56, 0.42, 0.04, '#9A857F', [0, -0.2, -0.35]).box(0.12, 0.16, 0.2, '#7B4B6A', [0.31, -0.2, 0]); for (let i = 0; i < 3; i++)
-                k.box(0.46, 0.02, 0.1, '#7A6460', [0, -0.1 - i * 0.1, 0.37], [0.6, 0, 0]); return k.geo; } },
-        otk: { mount: 'ceil', build: () => new Kit().box(0.9, 0.12, 0.9, '#9A857F', [0, -0.06, 0]).box(0.78, 0.03, 0.78, '#BFE0FF', [0, -0.13, 0]).box(0.78, 0.03, 0.03, '#FFFFFF', [0, -0.15, 0]).box(0.03, 0.03, 0.78, '#FFFFFF', [0, -0.15, 0]).geo },
-        dvere: { mount: 'wall', build: () => new Kit().box(0.34, 0.5, 0.04, '#9A857F', [0, 0, 0.02]).box(0.28, 0.44, 0.03, '#A13730', [0, -0.01, 0.045]).box(0.05, 0.02, 0.04, '#F8F4F1', [0.09, 0, 0.075]).geo },
-        vzt: { mount: 'ceil', build: () => { const k = new Kit().box(0.6, 0.06, 0.6, '#E8DED8', [0, -0.03, 0]); for (let i = 0; i < 4; i++)
-                k.box(0.5 - i * 0.12, 0.02, 0.5 - i * 0.12, i % 2 ? '#E8DED8' : '#7A6460', [0, -0.065 - i * 0.008, 0]); return k.geo; } },
-        jine: { mount: 'wall', build: () => new Kit().box(0.34, 0.4, 0.14, '#9A857F', [0, 0, 0.07]).box(0.24, 0.1, 0.02, '#D9F0FF', [0, 0.1, 0.145]).box(0.05, 0.05, 0.02, '#6FA878', [-0.07, -0.08, 0.145]).box(0.05, 0.05, 0.02, '#E06B45', [0.07, -0.08, 0.145]).geo },
-        sirena: { mount: 'wall', build: () => new Kit().cyl(0.13, 0.13, 0.08, '#A13730', [0, 0, 0.04], [H, 0, 0], 10).cyl(0.09, 0.05, 0.08, '#FF6961', [0, 0, 0.11], [H, 0, 0], 10).geo },
-        riziko: { mount: 'free', build: () => new Kit().add(new T.CylinderGeometry(0.3, 0.3, 0.06, 3), '#FFCC00', [0, 0, 0], [H, 0, 0]).box(0.05, 0.17, 0.09, '#2E1C1D', [0, 0.02, 0]).box(0.05, 0.05, 0.09, '#2E1C1D', [0, -0.13, 0]).geo.rotateY(0) },
-        zavada: { mount: 'free', build: () => new Kit().box(0.52, 0.13, 0.08, '#A13730', [0, 0, 0], [0, 0, 0.785]).box(0.52, 0.13, 0.08, '#A13730', [0, 0, 0], [0, 0, -0.785]).geo }
+        hasicak: { mount: 'wall', build: () => new Kit().box(0.07, 0.34, 0.02, STEEL, [0, 0.02, 0.01]).lat([[0, -0.27], [0.1, -0.27], [0.112, -0.25], [0.112, 0.2], [0.095, 0.26], [0.05, 0.305], [0.034, 0.32], [0.034, 0.35], [0, 0.35]], RED, [0, 0, 0.135], 14).lat([[0.1125, -0.12], [0.1145, -0.12], [0.1145, 0.1], [0.1125, 0.1]], WHITE, [0, 0, 0.135], 14).box(0.07, 0.03, 0.012, RED, [0, 0.05, 0.252]).cyl(0.026, 0.03, 0.07, BLK, [0, 0.375, 0.135]).box(0.035, 0.022, 0.2, BLK, [0, 0.44, 0.185], [0.28, 0, 0]).box(0.035, 0.02, 0.17, BLK, [0, 0.395, 0.2]).cyl(0.026, 0.026, 0.03, WHITE, [0.045, 0.37, 0.145], [0, 0, H]).tor(0.095, 0.013, BLK, [0.1, 0.27, 0.135], [0, 0, -0.35], Math.PI * 0.95).cyl(0.013, 0.013, 0.26, BLK, [0.185, 0.13, 0.135]).cyl(0.014, 0.026, 0.09, BLK, [0.185, -0.04, 0.135]).geo },
+        hydrant: { mount: 'wall', build: () => new Kit().box(0.72, 0.72, 0.2, RED, [0, 0, 0.1]).box(0.66, 0.66, 0.03, DKR, [0, 0, 0.205]).box(0.6, 0.6, 0.02, RED, [0, 0, 0.222]).box(0.42, 0.42, 0.01, '#E9EEF1', [-0.03, 0.02, 0.236]).tor(0.15, 0.022, '#F4EFE9', [-0.03, 0.02, 0.244]).tor(0.105, 0.022, '#E6DED4', [-0.03, 0.02, 0.246]).cyl(0.06, 0.06, 0.03, RED, [-0.03, 0.02, 0.246], [H, 0, 0]).box(0.03, 0.13, 0.035, STEEL, [0.255, 0, 0.245]).box(0.12, 0.08, 0.008, WHITE, [-0.2, 0.255, 0.236]).geo },
+        detektor: { mount: 'ceil', build: () => new Kit().lat([[0, -0.115], [0.03, -0.113], [0.07, -0.095], [0.078, -0.07], [0.115, -0.05], [0.13, -0.03], [0.135, 0], [0, 0]], WHITE, [0, 0, 0], 16).lat([[0.081, -0.072], [0.09, -0.066], [0.1, -0.056]], '#6E6765', [0, -0.002, 0], 16).cyl(0.012, 0.012, 0.012, '#E0402E', [0.095, -0.062, 0], undefined, 6).geo },
+        eps: { mount: 'wall', build: () => new Kit().box(0.26, 0.26, 0.08, RED, [0, 0, 0.04], undefined, 0.03).box(0.17, 0.17, 0.02, WHITE, [0, 0, 0.082]).cyl(0.036, 0.036, 0.02, BLK, [0, 0, 0.096], [H, 0, 0], 14).box(0.045, 0.013, 0.01, BLK, [-0.058, 0, 0.094]).box(0.045, 0.013, 0.01, BLK, [0.058, 0, 0.094]).box(0.12, 0.018, 0.006, WHITE, [0, 0.107, 0.081]).cyl(0.008, 0.008, 0.01, '#F2C230', [0, -0.107, 0.082], [H, 0, 0], 6).geo },
+        sprinkler: { mount: 'ceil', build: () => { const k = new Kit().lat([[0, -0.018], [0.05, -0.016], [0.075, 0], [0, 0]], STEEL, [0, 0, 0], 14).cyl(0.022, 0.022, 0.07, BRASS, [0, -0.045, 0]).cyl(0.034, 0.034, 0.02, BRASS, [0, -0.075, 0], undefined, 6).cyl(0.011, 0.011, 0.08, '#E0402E', [0, -0.13, 0], undefined, 8).cyl(0.075, 0.075, 0.008, BRASS, [0, -0.2, 0], undefined, 14); for (const s of [-1, 1])
+                k.box(0.012, 0.075, 0.018, BRASS, [s * 0.036, -0.115, 0], [0, 0, s * 0.28]).box(0.012, 0.065, 0.018, BRASS, [s * 0.028, -0.17, 0], [0, 0, -s * 0.62]); for (let i = 0; i < 6; i++)
+                k.box(0.03, 0.009, 0.012, BRASS, [Math.cos(i * Math.PI / 3) * 0.085, -0.2, Math.sin(i * Math.PI / 3) * 0.085], [0, -i * Math.PI / 3, 0]); return k.geo; } },
+        osvetleni: { mount: 'wall', build: () => new Kit().box(0.44, 0.17, 0.07, WHITE, [0, 0, 0.035], undefined, 0.025).box(0.39, 0.12, 0.025, '#E4FFE9', [0, 0, 0.075], undefined, 0.012).box(0.018, 0.018, 0.012, '#3FB35C', [0.195, -0.065, 0.074]).geo },
+        znaceni: { mount: 'wall', build: () => { const G = '#1F8A4C', y = 0.036; return new Kit().box(0.62, 0.3, 0.035, G, [0, 0, 0.0175], undefined, 0.01).box(0.6, 0.012, 0.006, WHITE, [0, 0.138, y]).box(0.6, 0.012, 0.006, WHITE, [0, -0.138, y]).box(0.12, 0.21, 0.006, WHITE, [-0.21, -0.005, y]).box(0.1, 0.19, 0.008, G, [-0.21, -0.015, y]).box(0.15, 0.04, 0.008, WHITE, [0.14, 0, y]).add(new T.CylinderGeometry(0.075, 0.075, 0.008, 3), WHITE, [0.235, 0, y], [H, 0, -H], [1, 1, 1]).cyl(0.026, 0.026, 0.01, WHITE, [-0.07, 0.088, y], [H, 0, 0]).box(0.042, 0.1, 0.01, WHITE, [-0.095, 0.02, y], [0, 0, -0.32]).box(0.024, 0.085, 0.01, WHITE, [-0.075, -0.058, y], [0, 0, 0.55]).box(0.022, 0.07, 0.01, WHITE, [-0.052, -0.105, y], [0, 0, -0.15]).box(0.024, 0.09, 0.01, WHITE, [-0.14, -0.06, y], [0, 0, -0.75]).box(0.02, 0.085, 0.01, WHITE, [-0.045, 0.028, y], [0, 0, 1.05]).box(0.02, 0.075, 0.01, WHITE, [-0.142, 0.038, y], [0, 0, 0.95]).geo; } },
+        klapka: { mount: 'ceil', build: () => { const k = new Kit().box(0.5, 0.36, 0.72, '#B9BDC6', [0, -0.2, 0]); for (const z of [-0.35, 0.35])
+                k.box(0.58, 0.44, 0.035, '#8D9199', [0, -0.2, z]); k.box(0.44, 0.3, 0.02, '#4A4543', [0, -0.2, 0.365]); for (let i = 0; i < 3; i++)
+                k.box(0.43, 0.02, 0.1, '#A7ABB2', [0, -0.11 - i * 0.09, 0.372], [0.7, 0, 0]); k.box(0.12, 0.2, 0.22, '#7B4B6A', [0.31, -0.2, 0]).cyl(0.03, 0.03, 0.03, '#F2C230', [0.38, -0.2, 0], [0, 0, H]); return k.geo; } },
+        otk: { mount: 'ceil', build: () => { const k = new Kit(); for (const s of [-1, 1])
+                k.box(0.92, 0.14, 0.07, '#8D9199', [0, -0.07, s * 0.425]).box(0.07, 0.14, 0.78, '#8D9199', [s * 0.425, -0.07, 0]); k.box(0.8, 0.03, 0.8, '#CFE7F7', [0, -0.05, 0]).box(0.78, 0.035, 0.03, WHITE, [0, -0.075, 0]).box(0.03, 0.035, 0.78, WHITE, [0, -0.075, 0]).cyl(0.022, 0.022, 0.3, STEEL, [0.24, -0.13, 0.2], [0, 0, 1.1]).box(0.1, 0.07, 0.07, RED, [0.38, -0.17, 0.2]); return k.geo; } },
+        dvere: { mount: 'wall', build: () => new Kit().box(0.34, 0.5, 0.035, '#8D9199', [0, 0, 0.0175]).box(0.28, 0.45, 0.03, RED, [0, -0.012, 0.04]).box(0.07, 0.14, 0.008, '#CFE7F7', [-0.05, 0.1, 0.057]).box(0.075, 0.018, 0.03, STEEL, [0.08, 0, 0.068]).cyl(0.015, 0.015, 0.03, STEEL, [0.11, 0, 0.06], [H, 0, 0]).geo },
+        vzt: { mount: 'ceil', build: () => { const k = new Kit().box(0.62, 0.03, 0.62, WHITE, [0, -0.015, 0]).box(0.54, 0.01, 0.54, '#5D5655', [0, -0.031, 0]); for (let i = 0; i < 4; i++) {
+                const a = 0.25 - i * 0.06;
+                for (const s of [-1, 1])
+                    k.box(a * 2, 0.014, 0.034, WHITE, [0, -0.04, s * a], [s * 0.6, 0, 0]).box(0.034, 0.014, a * 2, WHITE, [s * a, -0.04, 0], [0, 0, -s * 0.6]);
+            } return k.geo; } },
+        jine: { mount: 'wall', build: () => new Kit().box(0.34, 0.42, 0.13, '#B8BCC3', [0, 0, 0.065], undefined, 0.02).box(0.28, 0.36, 0.015, '#E6E8EB', [0, 0, 0.13]).box(0.2, 0.1, 0.012, '#27404F', [0, 0.09, 0.139]).box(0.15, 0.012, 0.006, '#8FE0B0', [0, 0.1, 0.147]).cyl(0.02, 0.02, 0.014, '#3FB35C', [-0.06, -0.06, 0.142], [H, 0, 0]).cyl(0.02, 0.02, 0.014, '#E06B45', [0, -0.06, 0.142], [H, 0, 0]).cyl(0.02, 0.02, 0.014, '#C0302B', [0.06, -0.06, 0.142], [H, 0, 0]).geo },
+        sirena: { mount: 'wall', build: () => new Kit().lat([[0, 0], [0.13, 0], [0.13, 0.05], [0.1, 0.075], [0, 0.08]], RED, [0, 0, 0], 14, [H, 0, 0]).lat([[0.085, 0.075], [0.07, 0.125], [0, 0.14]], '#FF8A7A', [0, 0, 0], 12, [H, 0, 0]).geo },
+        riziko: { mount: 'free', build: () => new Kit().add(new T.CylinderGeometry(0.33, 0.33, 0.05, 3), BLK, [0, 0, 0], [H, 0, 0]).add(new T.CylinderGeometry(0.285, 0.285, 0.062, 3), '#FFCC00', [0, 0, 0], [H, 0, 0]).box(0.045, 0.16, 0.08, BLK, [0, 0.035, 0]).cyl(0.027, 0.027, 0.08, BLK, [0, -0.09, 0], [H, 0, 0]).geo },
+        zavada: { mount: 'free', build: () => new Kit().box(0.54, 0.13, 0.08, RED, [0, 0, 0], [0, 0, 0.785], 0.03).box(0.54, 0.13, 0.079, RED, [0, 0, 0], [0, 0, -0.785], 0.03).geo }
     };
     // ---------- Vybavení ----------
-    const W1 = '#C69C6D', W2 = '#A87B4F', ME = '#9A857F', DK = '#4A2C2E', LT = '#F1E9E4', BL = '#4F6D8F';
-    const chair = (k, x, z, ry, c = BL) => { const f = (dx, dz) => [x + dx * Math.cos(ry) + dz * Math.sin(ry), z - dx * Math.sin(ry) + dz * Math.cos(ry)]; const b = (w, h, d, col, dx, y, dz) => { const [a, e] = f(dx, dz); k.box(w, h, d, col, [a, y, e], [0, ry, 0]); }; b(0.42, 0.06, 0.42, c, 0, 0.45, 0); b(0.42, 0.42, 0.05, c, 0, 0.72, -0.2); for (const a of [-1, 1])
+    const W1 = '#C99F70', W2 = '#A5784C', ME = '#A9ADB4', DK = '#3F3634', LT = '#F3EEE8', BL = '#4F7396', CH = '#D9DCE1', GLASS = '#2C3E4A', CREAM = '#EFE7DC';
+    const chair = (k, x, z, ry, c = BL, office = false) => {
+        const co = Math.cos(ry), si = Math.sin(ry);
+        const b = (w, h, d, col, dx, y, dz, rx = 0, r) => k.box(w, h, d, col, [x + dx * co + dz * si, y, z - dx * si + dz * co], [rx, ry, 0], r);
+        b(0.44, 0.065, 0.43, c, 0, 0.455, 0.01, 0, 0.026);
+        b(0.41, 0.36, 0.045, c, 0, 0.74, -0.215, -0.12, 0.02);
+        if (office) {
+            k.cyl(0.026, 0.026, 0.3, DK, [x, 0.27, z]);
+            for (let i = 0; i < 5; i++) {
+                const a = ry + i * 1.2566;
+                k.box(0.25, 0.028, 0.045, DK, [x + Math.cos(a) * 0.13, 0.085, z - Math.sin(a) * 0.13], [0, a, 0]).cyl(0.028, 0.028, 0.03, BLK, [x + Math.cos(a) * 0.25, 0.03, z - Math.sin(a) * 0.25], [H, a, 0], 6);
+            }
+            b(0.05, 0.22, 0.025, DK, 0, 0.53, -0.225, -0.12);
+            for (const s of [-1, 1]) {
+                b(0.045, 0.03, 0.24, DK, s * 0.24, 0.65, -0.02);
+                b(0.03, 0.2, 0.03, DK, s * 0.24, 0.55, -0.02);
+            }
+        }
+        else
+            for (const a of [-1, 1]) {
+                b(0.032, 0.43, 0.032, W2, a * 0.185, 0.215, 0.185);
+                b(0.032, 0.62, 0.032, W2, a * 0.185, 0.31, -0.2);
+            }
+    };
+    const table = (k, w, d, h, z = 0, c = W1, leg = DK) => { k.box(w, 0.038, d, c, [0, h - 0.019, z]); for (const e of [-1, 1])
+        k.box(w - 0.2, 0.05, 0.022, leg, [0, h - 0.063, z + e * (d / 2 - 0.07)]); for (const a of [-1, 1]) {
+        k.box(0.022, 0.05, d - 0.16, leg, [a * (w / 2 - 0.07), h - 0.063, z]);
         for (const e of [-1, 1])
-            b(0.035, 0.43, 0.035, DK, a * 0.18, 0.215, e * 0.18); };
-    const table = (k, w, d, h, z = 0, c = W1) => { k.box(w, 0.05, d, c, [0, h - 0.025, z]); for (const a of [-1, 1])
-        for (const e of [-1, 1])
-            k.box(0.06, h - 0.05, 0.06, DK, [a * (w / 2 - 0.06), (h - 0.05) / 2, z + e * (d / 2 - 0.06)]); };
+            k.box(0.048, h - 0.04, 0.048, leg, [a * (w / 2 - 0.07), (h - 0.04) / 2, z + e * (d / 2 - 0.07)]);
+    } };
+    /** Kohoutek: sloupek a oblouk směrem k +Z. */
+    const tap = (k, x, y, z, s = 1) => k.cyl(0.016 * s, 0.02 * s, 0.13 * s, STEEL, [x, y + 0.065 * s, z], undefined, 8).tor(0.055 * s, 0.011 * s, STEEL, [x, y + 0.13 * s, z + 0.055 * s], [0, H, 0], Math.PI, 14).box(0.012, 0.012, 0.06 * s, STEEL, [x + 0.03 * s, y + 0.07 * s, z]);
+    const monitor = (k, x, y, z, w, ry = 0) => { const f = Math.cos(ry); k.box(w, w * 0.58, 0.028, BLK, [x, y + 0.14 + w * 0.29, z], [0, ry, 0]).box(w - 0.03, w * 0.58 - 0.03, 0.006, '#9CCBEF', [x, y + 0.14 + w * 0.29, z + 0.0155 * f], [0, ry, 0]).box(0.045, 0.16, 0.02, DK, [x, y + 0.08, z - 0.022 * f]).box(0.24, 0.012, 0.16, DK, [x, y + 0.006, z - 0.01 * f]); };
     function furniture(kind, w, d, h, seed = 0) {
         if (isPerson(kind))
             return person(kind, seed, w, h);
-        const k = new Kit();
+        const k = new Kit(true);
         switch (kind) {
             case 'stul':
                 table(k, w, d, h);
                 break;
             case 'pracoviste': {
                 const td = Math.min(0.8, d * 0.55), z = -d / 2 + td / 2;
-                table(k, w, td, 0.75, z);
-                k.box(Math.min(0.62, w * 0.5), 0.36, 0.03, '#2E1C1D', [0, 1.02, z - td * 0.2]).box(Math.min(0.56, w * 0.45), 0.3, 0.01, '#8FC7FF', [0, 1.02, z - td * 0.2 + 0.021]).box(0.05, 0.12, 0.04, DK, [0, 0.81, z - td * 0.2]).box(0.24, 0.02, 0.16, DK, [0, 0.76, z - td * 0.2]).box(0.42, 0.02, 0.14, LT, [0, 0.765, z + td * 0.2]);
-                chair(k, 0, d / 2 - 0.3, Math.PI);
+                table(k, w, td, 0.75, z, W1, '#5C5654');
+                monitor(k, 0, 0.75, z - td * 0.2, Math.min(0.6, w * 0.45));
+                k.box(0.42, 0.018, 0.14, '#E8E9EC', [0, 0.759, z + td * 0.2]).box(0.06, 0.025, 0.1, '#E8E9EC', [0.31, 0.762, z + td * 0.2]).box(0.4, 0.52, td * 0.75, LT, [w / 2 - 0.3, 0.38, z]);
+                for (let i = 0; i < 3; i++)
+                    k.box(0.14, 0.014, 0.02, ME, [w / 2 - 0.3, 0.24 + i * 0.16, z + td * 0.375 + 0.01]);
+                k.cyl(0.035, 0.03, 0.09, '#E06B45', [-w * 0.36, 0.795, z + td * 0.1], undefined, 10).box(0.22, 0.03, 0.3, '#FFFFFF', [-w * 0.33, 0.765, z - td * 0.15], [0, 0.15, 0]);
+                chair(k, 0.02, d / 2 - 0.32, Math.PI, BL, true);
                 break;
             }
             case 'jednaci': {
@@ -594,124 +708,346 @@ function createLowpoly(T) {
                     chair(k, x, -td / 2 - 0.28, 0);
                     chair(k, x, td / 2 + 0.28, Math.PI);
                 }
+                if (w > 1.4)
+                    k.lat([[0.05, 0], [0.13, 0.05], [0.145, 0.065], [0.12, 0.05], [0, 0.02]], '#E8DED8', [0, 0.75, 0], 14).sph(0.04, '#D0663C', [0.03, 0.81, 0.02], undefined, 7).sph(0.04, '#7FA650', [-0.04, 0.81, -0.01], undefined, 7);
                 break;
             }
             case 'zidle':
                 chair(k, 0, 0, 0);
                 break;
-            case 'skrin':
-                k.box(w, h, d, W1, [0, h / 2, 0]);
-                for (const s of [-1, 1])
-                    k.box(w / 2 - 0.03, h - 0.12, 0.02, W2, [s * w / 4, h / 2 + 0.02, d / 2 + 0.01]).box(0.02, 0.16, 0.03, ME, [s * 0.05, h / 2, d / 2 + 0.03]);
-                break;
-            case 'pult':
-                k.box(w, h - 0.05, d * 0.7, LT, [0, (h - 0.05) / 2, d * 0.12]).box(w + 0.06, 0.05, d * 0.85, W2, [0, h - 0.025, d * 0.1]).box(w * 0.9, 0.08, 0.02, '#B94A25', [0, h * 0.55, d * 0.48]).box(0.4, 0.28, 0.03, '#2E1C1D', [-w * 0.2, h + 0.12, 0], [0, Math.PI, 0]);
-                break;
-            case 'regal': {
-                for (const a of [-1, 1])
-                    for (const e of [-1, 1])
-                        k.box(0.05, h, 0.05, '#0F5CA8', [a * (w / 2 - 0.025), h / 2, e * (d / 2 - 0.025)]);
-                const n = Math.max(2, Math.round(h / 0.55));
-                const C = ['#C99A6B', '#B98555', '#D8B48A', '#8FA6B8'];
+            case 'skrin': {
+                k.box(w, 0.06, d - 0.04, DK, [0, 0.03, -0.01]).box(w, h - 0.06, d - 0.03, W1, [0, (h + 0.06) / 2, -0.015]);
+                const n = Math.max(1, Math.round(w / 0.55));
                 for (let i = 0; i < n; i++) {
-                    const y = 0.1 + i * (h - 0.15) / n;
-                    k.box(w, 0.04, d, '#E06B45', [0, y, 0]);
-                    const m = Math.max(2, Math.floor(w / 0.5));
-                    for (let q = 0; q < m; q++)
-                        if ((i * 7 + q * 3) % 5) {
-                            const bh = Math.min(0.34, (h - 0.15) / n - 0.1) * (0.7 + ((i + q) % 3) * 0.15);
-                            k.box(w / m * 0.8, bh, d * 0.75, C[(i * 3 + q) % 4], [-w / 2 + (q + 0.5) * w / m, y + 0.02 + bh / 2, 0]);
+                    const x = -w / 2 + (i + 0.5) * w / n;
+                    k.box(w / n - 0.012, h - 0.1, 0.022, '#D9B586', [x, h / 2 + 0.03, d / 2 - 0.015]).box(0.014, 0.22, 0.022, DK, [x + (i % 2 ? -1 : 1) * (w / n / 2 - 0.045) * (n > 1 ? 1 : 1), h * 0.52, d / 2 + 0.006]);
+                }
+                break;
+            }
+            case 'pult': {
+                k.box(w, 0.08, d * 0.66, DK, [0, 0.04, d * 0.06]).box(w, h - 0.12, d * 0.7, LT, [0, (h - 0.12) / 2 + 0.08, d * 0.1]);
+                const n = Math.max(3, Math.round(w / 0.16));
+                for (let i = 0; i < n; i++)
+                    k.box(0.05, h - 0.16, 0.025, W1, [-w / 2 + (i + 0.5) * w / n, (h - 0.12) / 2 + 0.08, d * 0.45 + 0.01]);
+                k.box(w + 0.05, 0.045, d * 0.6, W2, [0, h - 0.022, d * 0.2]).box(w, 0.035, d * 0.42, W1, [0, 0.76, -d * 0.28]);
+                monitor(k, -w * 0.2, 0.775, -d * 0.2, 0.44, Math.PI);
+                break;
+            }
+            case 'regal': {
+                const m = Math.max(1, Math.round(w / 1.8)), bl = '#2F6CA8';
+                for (let a = 0; a <= m; a++) {
+                    const x = -w / 2 + 0.025 + a * (w - 0.05) / m;
+                    for (const e of [-1, 1])
+                        k.box(0.05, h, 0.05, bl, [x, h / 2, e * (d / 2 - 0.025)]);
+                    const st = Math.max(1, Math.round(h / 1));
+                    for (let q = 0; q < st; q++) {
+                        const L = Math.hypot(h / st, d - 0.1);
+                        k.box(0.018, L, 0.018, bl, [x, (q + 0.5) * h / st, 0], [(q % 2 ? -1 : 1) * Math.atan2(d - 0.1, h / st), 0, 0]);
+                    }
+                }
+                const n = Math.max(2, Math.round(h / 0.6));
+                const C = ['#C99A6B', '#B98555', '#D8B48A', '#8FA6B8', '#D98A5C'];
+                for (let i = 0; i < n; i++) {
+                    const y = 0.12 + i * (h - 0.15) / n;
+                    for (const e of [-1, 1])
+                        k.box(w - 0.06, 0.07, 0.03, '#E0703F', [0, y, e * (d / 2 - 0.02)]);
+                    k.box(w - 0.06, 0.02, d - 0.07, CH, [0, y + 0.03, 0]);
+                    const c = Math.max(2, Math.floor(w / 0.5));
+                    for (let q = 0; q < c; q++)
+                        if ((i * 7 + q * 3 + seed) % 5) {
+                            const bh = Math.min(0.36, (h - 0.15) / n - 0.13) * (0.7 + ((i + q) % 3) * 0.15), x = -w / 2 + (q + 0.5) * w / c, bw = w / c * 0.78;
+                            k.box(bw, bh, d * 0.72, C[(i * 3 + q) % 5], [x, y + 0.04 + bh / 2, 0]).box(0.05, bh + 0.004, d * 0.724, '#E9D5B4', [x, y + 0.04 + bh / 2, 0]);
                         }
                 }
                 break;
             }
             case 'paleta': {
-                for (const z of [-1, 0, 1])
-                    k.box(w, 0.09, 0.1, W2, [0, 0.045, z * (d / 2 - 0.05)]);
-                k.box(w, 0.04, d, W1, [0, 0.11, 0]);
-                const r = Math.max(1, Math.round((h - 0.13) / 0.35));
+                for (const z of [-1, 0, 1]) {
+                    k.box(w, 0.022, 0.1, W2, [0, 0.011, z * (d / 2 - 0.05)]);
+                    for (const x of [-1, 0, 1])
+                        k.box(0.13, 0.08, 0.1, W2, [x * (w / 2 - 0.065), 0.06, z * (d / 2 - 0.05)]);
+                }
+                for (let i = 0; i < 5; i++)
+                    k.box(w, 0.022, d / 5 - 0.03, W1, [0, 0.112, -d / 2 + (i + 0.5) * d / 5]);
+                const r = Math.max(1, Math.round((h - 0.13) / 0.35)), bh = (h - 0.13) / r;
                 for (let y = 0; y < r; y++)
                     for (const x of [-1, 0, 1])
-                        for (const z of [-1, 1])
-                            k.box(w / 3 - 0.02, (h - 0.13) / r - 0.015, d / 2 - 0.02, (x + z + y) % 2 ? '#C99A6B' : '#D8B48A', [x * w / 3, 0.13 + (y + 0.5) * (h - 0.13) / r, z * d / 4]);
+                        for (const z of [-1, 1]) {
+                            const at = [x * w / 3, 0.125 + (y + 0.5) * bh, z * d / 4];
+                            k.box(w / 3 - 0.012, bh - 0.01, d / 2 - 0.012, (x + z + y) % 2 ? '#C99A6B' : '#D8B48A', at);
+                            if (z > 0)
+                                k.box(w / 3 - 0.01, 0.045, 0.004, '#EAD9BC', [at[0], at[1], d / 2 - 0.004]);
+                        }
                 break;
             }
-            case 'stroj':
-                k.box(w, h * 0.55, d, '#4F7A6A', [0, h * 0.275, 0]).box(w * 0.45, h * 0.42, d * 0.8, '#5F8E7C', [-w * 0.22, h * 0.75, 0]).box(w * 0.3, h * 0.28, 0.03, '#8FC7FF', [-w * 0.22, h * 0.78, d * 0.41]).cyl(d * 0.16, d * 0.16, w * 0.35, ME, [w * 0.25, h * 0.68, 0], [0, 0, H]).box(0.22, 0.3, 0.08, LT, [w * 0.38, h * 0.62, d * 0.5]).cyl(0.04, 0.04, 0.05, '#A13730', [w * 0.38, h * 0.68, d * 0.5 + 0.06], [H, 0, 0]).box(w, 0.08, d + 0.01, '#FFCC00', [0, 0.1, 0]);
-                break;
-            case 'rozvadec':
-                k.box(w, h, d, '#C7CBD1', [0, h / 2, 0]).box(w - 0.06, h - 0.1, 0.02, '#E3D8D0', [0, h / 2, d / 2 + 0.01]).box(0.03, 0.18, 0.03, DK, [w / 2 - 0.09, h / 2, d / 2 + 0.03]).add(new T.CylinderGeometry(0.15, 0.15, 0.02, 3), '#FFCC00', [0, h * 0.72, d / 2 + 0.03], [H, 0, 0]).box(0.03, 0.11, 0.03, '#2E1C1D', [0.012, h * 0.735, d / 2 + 0.035], [0, 0, -0.45]).box(0.03, 0.1, 0.03, '#2E1C1D', [-0.012, h * 0.69, d / 2 + 0.035], [0, 0, -0.45]);
-                break;
-            case 'auto': {
-                const c = ['#3A6EA5', '#B23A48', '#6E7780', '#E8DED8'][seed % 4];
-                k.box(w * 0.94, h * 0.38, d, c, [0, h * 0.37, 0]).add(new T.CylinderGeometry(0.62, 0.82, 1, 4, 1), '#BFD9EE', [0, h * 0.75, -d * 0.03], [0, Math.PI / 4, 0], [w * 0.75, h * 0.4, d * 0.42]).box(w * 0.66, 0.04, d * 0.36, c, [0, h * 0.96, -d * 0.03]);
-                for (const a of [-1, 1]) {
-                    for (const e of [-1, 1])
-                        k.cyl(h * 0.21, h * 0.21, 0.2, '#2E1C1D', [a * (w / 2 - 0.1), h * 0.21, e * d * 0.31], [0, 0, H], 10).cyl(h * 0.11, h * 0.11, 0.21, ME, [a * (w / 2 - 0.1), h * 0.21, e * d * 0.31], [0, 0, H], 8);
-                    k.box(0.3, 0.12, 0.03, '#FFF3C4', [a * w * 0.32, h * 0.42, d / 2 + 0.01]).box(0.3, 0.1, 0.03, '#A13730', [a * w * 0.32, h * 0.42, -d / 2 - 0.01]);
-                }
+            case 'stroj': {
+                const g = '#4C8575';
+                k.box(w, h * 0.12, d, DK, [0, h * 0.06, 0]).box(w * 0.98, h * 0.42, d * 0.94, g, [0, h * 0.32, 0], undefined, 0.03).box(w * 0.5, h * 0.44, d * 0.86, '#6AA392', [-w * 0.22, h * 0.76, -d * 0.02], undefined, 0.04).box(w * 0.36, h * 0.28, 0.02, GLASS, [-w * 0.22, h * 0.78, d * 0.415]).box(0.02, h * 0.2, 0.03, STEEL, [-w * 0.02, h * 0.76, d * 0.425]).cyl(d * 0.15, d * 0.15, w * 0.12, STEEL, [w * 0.1, h * 0.68, 0], [0, 0, H], 16).cyl(d * 0.09, d * 0.09, w * 0.3, ME, [w * 0.22, h * 0.68, 0], [0, 0, H], 12).box(w * 0.12, h * 0.26, d * 0.4, g, [w * 0.4, h * 0.65, 0], undefined, 0.03).box(0.03, 0.34, 0.03, ME, [w * 0.44, h * 0.6, d * 0.42]).box(0.24, 0.3, 0.06, LT, [w * 0.42, h * 0.6 + 0.2, d * 0.46], [-0.2, 0, 0]).box(0.17, 0.12, 0.008, '#9CCBEF', [w * 0.42, h * 0.6 + 0.25, d * 0.46 + 0.026], [-0.2, 0, 0]).cyl(0.024, 0.024, 0.025, RED, [w * 0.42 + 0.06, h * 0.6 + 0.12, d * 0.46 + 0.055], [H - 0.2, 0, 0]).cyl(0.018, 0.018, 0.02, '#3FB35C', [w * 0.42 - 0.04, h * 0.6 + 0.12, d * 0.46 + 0.055], [H - 0.2, 0, 0]).cyl(0.03, 0.03, 0.09, '#F2B52E', [-w * 0.4, h * 1.01, -d * 0.2]).cyl(0.03, 0.03, 0.04, '#3FB35C', [-w * 0.4, h * 1.04, -d * 0.2]);
+                for (let i = 0; i < 6; i++)
+                    k.box(w / 13, 0.06, 0.012, '#F2C230', [-w / 2 + (i + 0.5) * w / 6, h * 0.06, d / 2 + 0.004]);
                 break;
             }
-            case 'postel':
-                k.box(w, 0.25, d, W1, [0, 0.2, 0]).box(w - 0.06, 0.18, d - 0.08, '#FFFFFF', [0, 0.4, 0]).box(w - 0.02, 0.08, d * 0.62, '#7FA3C7', [0, 0.48, d * 0.17]).box(w * 0.7, 0.1, 0.32, LT, [0, 0.53, -d / 2 + 0.26]).box(w, h + 0.35, 0.05, W2, [0, (h + 0.35) / 2, -d / 2]);
-                break;
-            case 'pohovka':
-                k.box(w, 0.22, d, '#5B7A99', [0, 0.25, 0]).box(w, h - 0.2, 0.22, '#5B7A99', [0, (h - 0.2) / 2 + 0.2, -d / 2 + 0.11]);
-                for (const s of [-1, 1])
-                    k.box(0.18, 0.4, d, '#4C6984', [s * (w / 2 - 0.09), 0.4, 0]).box((w - 0.4) / 2 - 0.02, 0.12, d - 0.26, '#7C9AB7', [s * (w - 0.38) / 4, 0.42, 0.1]).box(0.06, 0.14, 0.06, DK, [s * (w / 2 - 0.1), 0.07, d / 2 - 0.08]);
-                break;
-            case 'kuchyn': {
-                k.box(w, 0.85, d, LT, [0, 0.425, 0]).box(w, 0.04, d + 0.03, '#7A6460', [0, 0.87, 0]);
-                const n = Math.max(2, Math.round(w / 0.6));
+            case 'rozvadec': {
+                k.box(w, 0.08, d - 0.04, DK, [0, 0.04, 0]).box(w, h - 0.08, d - 0.03, '#C3C7CD', [0, (h + 0.08) / 2, -0.015]);
+                const n = w > 1 ? 2 : 1;
                 for (let i = 0; i < n; i++) {
                     const x = -w / 2 + (i + 0.5) * w / n;
-                    k.box(w / n - 0.03, 0.72, 0.02, '#DDE3EA', [x, 0.44, d / 2 + 0.01]).box(0.16, 0.02, 0.03, ME, [x, 0.74, d / 2 + 0.03]);
-                    if (h > 1.6)
-                        k.box(w / n - 0.03, 0.62, d * 0.55, '#DDE3EA', [x, h - 0.33, -d * 0.22]);
+                    k.box(w / n - 0.03, h - 0.14, 0.024, '#DADDE1', [x, h / 2 + 0.04, d / 2 - 0.015]).box(0.026, 0.16, 0.03, DK, [x + w / n / 2 - 0.07, h * 0.52, d / 2 + 0.01]);
+                    for (let q = 0; q < 4; q++)
+                        k.box(w / n * 0.45, 0.012, 0.008, '#7E838B', [x, 0.24 + q * 0.035, d / 2 - 0.001]);
                 }
-                k.box(0.45, 0.015, 0.4, ME, [-w * 0.25, 0.895, 0]).cyl(0.015, 0.015, 0.22, ME, [-w * 0.25, 1, -d * 0.3]).box(0.5, 0.015, 0.42, '#2E1C1D', [w * 0.25, 0.895, 0]);
+                const y = h * 0.74, z = d / 2 + 0.004;
+                k.add(new T.CylinderGeometry(0.135, 0.135, 0.01, 3), BLK, [0, y, z], [H, 0, 0]).add(new T.CylinderGeometry(0.115, 0.115, 0.014, 3), '#FFCC00', [0, y, z], [H, 0, 0]).box(0.018, 0.07, 0.008, BLK, [0.012, y + 0.025, z + 0.007], [0, 0, -0.4]).box(0.045, 0.014, 0.008, BLK, [0, y - 0.005, z + 0.007], [0, 0, 0.2]).box(0.018, 0.06, 0.008, BLK, [-0.01, y - 0.03, z + 0.007], [0, 0, -0.4]);
                 break;
             }
-            case 'lavice':
-                for (let i = 0; i < 3; i++)
-                    k.box(w, 0.05, d / 3 - 0.03, W1, [0, h - 0.025, -d / 3 + i * d / 3]);
+            case 'auto': {
+                const c = ['#33658F', '#A83A40', '#5F6A73', '#E4DFD8'][seed % 4], L = (z, y) => [z * d, y * h];
+                const tz = [0.315, -0.295], wr = h * 0.215;
+                k.ext([L(-0.495, 0.2), L(-0.5, 0.42), L(-0.485, 0.58), L(-0.44, 0.63), L(0.2, 0.62), L(0.43, 0.53), L(0.485, 0.45), L(0.5, 0.34), L(0.49, 0.19)], w * 0.92, c, 0, 0.05).ext([L(-0.46, 0.13), L(-0.46, 0.24), L(0.46, 0.24), L(0.46, 0.13)], w * 0.88, BLK, 0, 0.01);
+                k.ext([L(-0.43, 0.6), L(-0.3, 0.93), L(-0.22, 0.965), L(0.0, 0.965), L(0.07, 0.92), L(0.235, 0.6)], w * 0.78, GLASS, 0, 0.05).ext([L(-0.315, 0.925), L(-0.23, 0.985), L(0.0, 0.99), L(0.085, 0.925), L(0.0, 0.95), L(-0.22, 0.945)], w * 0.8, c, 0, 0.012);
+                for (const a of [-1, 1]) {
+                    const x = a * w * 0.396;
+                    for (const [z0, y0, z1, y1, t] of [[0.235, 0.61, 0.075, 0.935, 0.05], [-0.1, 0.61, -0.1, 0.95, 0.055], [-0.42, 0.61, -0.3, 0.935, 0.09]]) {
+                        const A = L(z0, y0), B = L(z1, y1), l = Math.hypot(B[0] - A[0], B[1] - A[1]);
+                        k.box(0.03, l, t, c, [x - a * 0.025 * (y0 < 0.7 ? 1 : 0), (A[1] + B[1]) / 2, (A[0] + B[0]) / 2], [Math.atan2(B[0] - A[0], B[1] - A[1]), 0, a * 0.0]);
+                    }
+                    for (const z of tz)
+                        k.cyl(wr * 1.16, wr * 1.16, 0.05, '#1E1A19', [a * (w * 0.46 - 0.018), wr * 1.05, z * d], [0, 0, H], 18).cyl(wr, wr, 0.2, BLK, [a * (w / 2 - 0.125), wr, z * d], [0, 0, H], 18).cyl(wr * 0.64, wr * 0.64, 0.206, STEEL, [a * (w / 2 - 0.125), wr, z * d], [0, 0, H], 12).cyl(wr * 0.2, wr * 0.2, 0.214, '#6E7780', [a * (w / 2 - 0.125), wr, z * d], [0, 0, H], 8);
+                    k.box(0.012, 0.012, d * 0.5, '#26201F', [a * w * 0.46, h * 0.3, 0]).box(0.01, h * 0.3, 0.012, '#26201F', [a * w * 0.4605, h * 0.45, -0.1 * d]).box(0.01, h * 0.3, 0.012, '#26201F', [a * w * 0.4605, h * 0.45, 0.155 * d]);
+                    for (const z of [0.0, -0.24])
+                        k.box(0.025, 0.025, 0.15, c, [a * w * 0.465, h * 0.54, z * d - 0.1]);
+                    k.box(0.17, 0.11, 0.1, c, [a * w * 0.47, h * 0.665, d * 0.16], undefined, 0.03).box(w * 0.2, 0.09, 0.1, '#FFF6D6', [a * w * 0.33, h * 0.46, d * 0.472], [0, a * 0.18, 0], 0.03).box(w * 0.17, 0.12, 0.06, '#C0302B', [a * w * 0.35, h * 0.53, -d * 0.486], undefined, 0.02);
+                }
+                k.box(w * 0.4, 0.09, 0.03, BLK, [0, h * 0.38, d * 0.497]).box(w * 0.62, 0.07, 0.03, BLK, [0, h * 0.24, d * 0.49]).box(0.48, 0.1, 0.012, WHITE, [0, h * 0.29, d * 0.504]).box(0.48, 0.1, 0.012, WHITE, [0, h * 0.42, -d * 0.503]).box(w * 0.7, 0.07, 0.04, BLK, [0, h * 0.24, -d * 0.49]);
+                break;
+            }
+            case 'postel': {
+                const two = w > 1.3, q = ['#7396B5', '#8AA58C', '#C98B6F', '#8C8FB0'][seed % 4], q2 = ['#9DB7CD', '#AEC3AF', '#DDB09A', '#AFB1CB'][seed % 4];
+                for (const a of [-1, 1])
+                    for (const e of [-1, 1])
+                        k.box(0.06, 0.12, 0.06, W2, [a * (w / 2 - 0.07), 0.06, e * (d / 2 - 0.09)]);
+                k.box(w, 0.16, d - 0.05, W1, [0, 0.19, 0.02]).box(w, h + 0.4, 0.06, W2, [0, (h + 0.4) / 2 + 0.05, -d / 2 + 0.03], undefined, 0.025).box(w - 0.08, 0.2, d - 0.16, '#FBFAF7', [0, 0.36, 0.03], undefined, 0.06).box(w - 0.01, 0.13, d * 0.6, q, [0, 0.435, d * 0.17], undefined, 0.055).box(w - 0.005, 0.135, 0.24, q2, [0, 0.44, -d * 0.115], undefined, 0.055);
+                const n = two ? 2 : 1;
+                for (let i = 0; i < n; i++)
+                    k.box(Math.min(0.68, (w - 0.16) / n - 0.04), 0.13, 0.38, WHITE, [n > 1 ? (i - 0.5) * (w / 2) : 0, 0.52, -d / 2 + 0.31], [0.22, 0, 0], 0.055);
+                break;
+            }
+            case 'pohovka': {
+                const c = ['#5D7E9E', '#8C7A6B', '#6E8B7B'][seed % 3], c2 = ['#7696B4', '#A69384', '#86A393'][seed % 3], arm = Math.min(0.18, w * 0.12), iw = w - 2 * arm, n = Math.max(1, Math.round(iw / 0.75));
+                for (const a of [-1, 1])
+                    for (const e of [-1, 1])
+                        k.cyl(0.022, 0.016, 0.12, W2, [a * (w / 2 - 0.09), 0.06, e * (d / 2 - 0.09)], undefined, 8);
+                k.box(w - 0.02, 0.2, d - 0.04, c, [0, 0.21, 0], undefined, 0.035).box(w - 0.02, h - 0.16, 0.18, c, [0, (h - 0.16) / 2 + 0.14, -d / 2 + 0.1], undefined, 0.05);
                 for (const s of [-1, 1])
-                    k.box(0.06, h - 0.05, d * 0.85, DK, [s * (w / 2 - 0.2), (h - 0.05) / 2, 0]);
-                break;
-            case 'wc':
-                k.box(w * 0.95, 0.4, 0.18, '#FFFFFF', [0, 0.6, -d / 2 + 0.09]).cyl(w * 0.45, w * 0.3, 0.38, '#FFFFFF', [0, 0.2, 0.06], undefined, 10).cyl(w * 0.48, w * 0.48, 0.05, LT, [0, 0.41, 0.06], undefined, 10).cyl(w * 0.28, w * 0.28, 0.01, '#8FC7FF', [0, 0.44, 0.08], undefined, 10);
-                break;
-            case 'umyvadlo':
-                k.box(w, 0.14, d, '#FFFFFF', [0, h - 0.07, 0]).box(w * 0.7, 0.02, d * 0.6, '#BFE0FF', [0, h, 0.03]).cyl(0.06, 0.08, h - 0.14, LT, [0, (h - 0.14) / 2, -d * 0.15]).cyl(0.015, 0.015, 0.16, ME, [0, h + 0.07, -d * 0.35]).box(0.03, 0.02, 0.14, ME, [0, h + 0.14, -d * 0.25]);
-                break;
-            case 'rostlina': {
-                const r = Math.min(w, d) / 2;
-                k.cyl(r * 0.6, r * 0.45, h * 0.28, '#B5654A', [0, h * 0.14, 0]).cyl(0.025, 0.035, h * 0.35, W2, [0, h * 0.42, 0]);
-                k.sph(r * 0.85, '#3F8F52', [0, h * 0.72, 0], [1, 1.1, 1]).sph(r * 0.55, '#56A868', [r * 0.45, h * 0.58, r * 0.2]).sph(r * 0.5, '#347A45', [-r * 0.4, h * 0.6, -r * 0.25]).sph(r * 0.45, '#56A868', [-0.02, h * 0.92, 0.03]);
+                    k.box(arm, 0.44, d - 0.02, c, [s * (w / 2 - arm / 2), 0.36, 0], undefined, 0.05);
+                for (let i = 0; i < n; i++) {
+                    const x = -iw / 2 + (i + 0.5) * iw / n;
+                    k.box(iw / n - 0.012, 0.15, d - 0.26, c2, [x, 0.375, 0.085], undefined, 0.045).box(iw / n - 0.02, 0.36, 0.15, c2, [x, 0.6, -d / 2 + 0.25], [-0.16, 0, 0], 0.055);
+                }
+                k.box(0.36, 0.34, 0.12, '#E08A5F', [-iw / 2 + 0.22, 0.6, -d / 2 + 0.37], [-0.3, 0.25, 0.12], 0.05);
                 break;
             }
-            default: k.box(w, h, d, '#CDBFA9', [0, h / 2, 0]).box(w + 0.02, 0.04, d + 0.02, '#A89F91', [0, h * 0.98, 0]);
+            case 'kuchyn': {
+                const n = Math.max(2, Math.round(w / 0.6)), cw = w / n, ov = n > 2 ? n - 2 : n - 1, si = 0;
+                const top = 0.9, front = '#E9E4DC';
+                k.box(w - 0.02, 0.1, d - 0.08, DK, [0, 0.05, -0.03]).box(w, 0.76, d - 0.03, CREAM, [0, 0.48, -0.015]).box(w + 0.01, 0.04, d + 0.015, '#6E625C', [0, 0.88, 0.005]);
+                for (let i = 0; i < n; i++) {
+                    const x = -w / 2 + (i + 0.5) * cw;
+                    if (i === ov)
+                        k.box(cw - 0.014, 0.6, 0.024, BLK, [x, 0.5, d / 2 - 0.012]).box(cw - 0.12, 0.3, 0.01, '#4A5963', [x, 0.46, d / 2 + 0.003]).box(cw - 0.12, 0.018, 0.03, STEEL, [x, 0.69, d / 2 + 0.014]).box(0.1, 0.03, 0.008, '#8FE0B0', [x, 0.755, d / 2 + 0.002]);
+                    else if ((i + n) % 2) {
+                        for (const [y, hh] of [[0.24, 0.27], [0.52, 0.25], [0.74, 0.17]])
+                            k.box(cw - 0.014, hh, 0.024, front, [x, y, d / 2 - 0.012]).box(cw * 0.42, 0.012, 0.022, ME, [x, y + hh / 2 - 0.035, d / 2 + 0.01]);
+                    }
+                    else
+                        k.box(cw - 0.014, 0.72, 0.024, front, [x, 0.475, d / 2 - 0.012]).box(0.012, 0.16, 0.022, ME, [x + cw / 2 - 0.05, 0.72, d / 2 + 0.01]);
+                }
+                const sx = -w / 2 + (si + 0.5) * cw, ox = -w / 2 + (ov + 0.5) * cw;
+                k.box(cw * 0.78, 0.012, d * 0.68, STEEL, [sx, top + 0.003, 0.02]).box(cw * 0.6, 0.012, d * 0.5, '#6F757C', [sx, top + 0.006, 0.03]);
+                tap(k, sx, top, -d * 0.36, 1.35);
+                k.box(cw * 0.92, 0.01, d * 0.8, '#1E1A19', [ox, top + 0.004, 0]);
+                for (const a of [-1, 1])
+                    for (const e of [-1, 1])
+                        k.cyl(a * e > 0 ? 0.085 : 0.066, a * e > 0 ? 0.085 : 0.066, 0.005, '#5A5250', [ox + a * cw * 0.22, top + 0.011, e * d * 0.19], undefined, 16);
+                if (h > 1.6) {
+                    k.box(w, h - 0.7 - top, 0.015, '#DDE5E6', [0, (h - 0.7 + top) / 2, -d / 2 + 0.008]);
+                    for (let i = 0; i < n; i++) {
+                        const x = -w / 2 + (i + 0.5) * cw;
+                        if (i === ov)
+                            k.ext([[-d / 2 + 0.01, h - 0.62], [-d / 2 + 0.01, h - 0.42], [-d * 0.18, h - 0.5], [d * 0.12, h - 0.6], [d * 0.12, h - 0.63]], cw - 0.02, STEEL, x, 0.008).box(0.24, 0.44, 0.24, STEEL, [x, h - 0.22, -d / 2 + 0.14]);
+                        else
+                            k.box(cw - 0.006, 0.68, d * 0.55, CREAM, [x, h - 0.34, -d * 0.225]).box(cw - 0.014, 0.67, 0.02, front, [x, h - 0.34, d * 0.055]).box(cw * 0.42, 0.012, 0.02, ME, [x, h - 0.64, d * 0.055 + 0.018]);
+                    }
+                }
+                k.cyl(0.075, 0.07, 0.11, '#C0502F', [ox + cw * 0.2, top + 0.07, d * 0.18], undefined, 14).box(0.15, 0.014, 0.02, BLK, [ox + cw * 0.2 + 0.13, top + 0.1, d * 0.18]);
+                break;
+            }
+            case 'lavice': {
+                for (let i = 0; i < 4; i++)
+                    k.box(w, 0.035, d / 4 - 0.02, W1, [0, h - 0.018, -d / 2 + (i + 0.5) * d / 4]);
+                for (const s of [-1, 1])
+                    k.box(0.05, h - 0.04, 0.05, DK, [s * (w / 2 - 0.2), (h - 0.04) / 2, d * 0.34]).box(0.05, h - 0.04, 0.05, DK, [s * (w / 2 - 0.2), (h - 0.04) / 2, -d * 0.34]).box(0.05, 0.04, d * 0.86, DK, [s * (w / 2 - 0.2), h - 0.055, 0]).box(0.05, 0.03, d * 0.7, DK, [s * (w / 2 - 0.2), 0.09, 0]);
+                break;
+            }
+            case 'wc': {
+                const r = w * 0.46, sz = (d - 0.2) / 2 / r;
+                k.box(w * 0.94, h - 0.4, 0.17, WHITE, [0, (h - 0.4) / 2 + 0.4, -d / 2 + 0.09], undefined, 0.035).box(w * 0.98, 0.03, 0.19, WHITE, [0, h - 0.01, -d / 2 + 0.095], undefined, 0.012).cyl(0.026, 0.026, 0.012, STEEL, [0, h + 0.01, -d / 2 + 0.095]).lat([[r * 0.62, 0], [r * 0.6, 0.08], [r * 0.68, 0.2], [r * 0.95, 0.35], [r, 0.4], [r * 0.7, 0.4], [r * 0.5, 0.3], [0, 0.26]], WHITE, [0, 0, 0.09], 16, undefined, [1, 1, sz]).box(w * 0.5, 0.36, 0.2, WHITE, [0, 0.18, -d / 2 + 0.16]).tor(r * 0.83, r * 0.17, '#F1EFEC', [0, 0.412, 0.09], [H, 0, 0], undefined, 18).box(w * 0.86, d * 0.52, 0.022, '#F7F5F2', [0, 0.41 + d * 0.27, -d / 2 + 0.205], [-0.14, 0, 0], 0.01).cyl(r * 0.5, r * 0.5, 0.01, '#A9D4EC', [0, 0.305, 0.09], undefined, 14);
+                break;
+            }
+            case 'umyvadlo': {
+                const n = w > 0.75 ? 2 : 1;
+                k.box(w * 0.94, h - 0.28, d * 0.86, CREAM, [0, (h - 0.28) / 2 + 0.14, -d * 0.05]).box(w * 0.86, 0.14, d * 0.7, DK, [0, 0.07, -d * 0.08]);
+                for (let i = 0; i < n; i++)
+                    k.box(w * 0.94 / n - 0.012, h - 0.31, 0.02, W1, [(i - (n - 1) / 2) * w * 0.94 / n, (h - 0.28) / 2 + 0.14, d * 0.38 + 0.004]).box(w * 0.3 / n, 0.012, 0.02, ME, [(i - (n - 1) / 2) * w * 0.94 / n, h - 0.2, d * 0.38 + 0.022]);
+                k.box(w, 0.13, d, WHITE, [0, h - 0.07, 0], undefined, 0.03).box(w * 0.72, 0.012, d * 0.58, '#D5E6EE', [0, h - 0.002, d * 0.06], undefined, 0.005).cyl(0.018, 0.018, 0.01, STEEL, [0, h + 0.005, d * 0.06]);
+                tap(k, 0, h - 0.005, -d * 0.36, 1);
+                break;
+            }
+            case 'vana': {
+                k.box(w, h - 0.03, d, WHITE, [0, (h - 0.03) / 2, 0], undefined, 0.05);
+                for (const s of [-1, 1])
+                    k.box(w, 0.06, 0.09, WHITE, [0, h - 0.01, s * (d / 2 - 0.045)], undefined, 0.025).box(0.09, 0.06, d - 0.1, WHITE, [s * (w / 2 - 0.045), h - 0.01, 0], undefined, 0.025);
+                k.box(w - 0.18, 0.02, d - 0.18, '#A9D4EC', [0, h - 0.02, 0], undefined, 0.008).cyl(0.02, 0.02, 0.02, STEEL, [w / 2 - 0.05, h + 0.03, 0]).cyl(0.014, 0.014, 0.16, STEEL, [w / 2 - 0.05, h + 0.1, -0.06]).cyl(0.014, 0.014, 0.16, STEEL, [w / 2 - 0.05, h + 0.1, 0.06]).box(0.05, 0.035, 0.2, STEEL, [w / 2 - 0.05, h + 0.17, 0]).box(0.14, 0.022, 0.03, STEEL, [w / 2 - 0.12, h + 0.165, 0]).box(0.1, 0.05, 0.34, '#E08A5F', [-w / 2 + 0.05, h + 0.035, d * 0.12], undefined, 0.02);
+                break;
+            }
+            case 'sprcha': {
+                k.box(w, 0.07, d, WHITE, [0, 0.035, 0], undefined, 0.02).box(w - 0.12, 0.012, d - 0.12, '#E3E8EA', [0, 0.072, 0]).cyl(0.045, 0.045, 0.008, STEEL, [0, 0.082, 0], undefined, 14);
+                for (const [x, z] of [[-1, 1], [1, 1], [1, -1]])
+                    k.box(0.025, h - 0.07, 0.025, STEEL, [x * (w / 2 - 0.013), (h + 0.07) / 2, z * (d / 2 - 0.013)]);
+                k.box(w, 0.025, 0.025, STEEL, [0, h - 0.012, d / 2 - 0.013]).box(0.025, 0.025, d, STEEL, [w / 2 - 0.013, h - 0.012, 0]);
+                for (let i = 0; i < 4; i++)
+                    k.box(0.006, h - 0.12, 0.006, '#BBDDEB', [-w / 2 + (i + 1) * w / 5, (h + 0.07) / 2, d / 2 - 0.013]).box(0.006, h - 0.12, 0.006, '#BBDDEB', [w / 2 - 0.013, (h + 0.07) / 2, -d / 2 + (i + 1) * d / 5]);
+                k.box(0.02, 0.24, 0.035, DK, [-w * 0.1, h * 0.52, d / 2 + 0.01]).cyl(0.012, 0.012, 1, STEEL, [0, h * 0.52 + 0.25, -d / 2 + 0.04]).box(0.03, 0.02, 0.24, STEEL, [0, h - 0.24, -d / 2 + 0.15]).cyl(0.11, 0.09, 0.025, STEEL, [0, h - 0.26, -d / 2 + 0.27], undefined, 16).box(0.2, 0.04, 0.05, STEEL, [0, h * 0.52 - 0.24, -d / 2 + 0.05]);
+                break;
+            }
+            case 'pracka': {
+                const r = Math.min(w * 0.36, h * 0.27);
+                k.box(w, h - 0.02, d - 0.02, WHITE, [0, h / 2, -0.01], undefined, 0.02).box(w - 0.03, h * 0.14, 0.016, '#E4E6EA', [0, h * 0.89, d / 2 - 0.018]).box(0.17, 0.05, 0.008, GLASS, [w * 0.18, h * 0.89, d / 2 - 0.008]).cyl(0.032, 0.036, 0.03, STEEL, [-w * 0.08, h * 0.89, d / 2 - 0.002], [H, 0, 0], 14).box(0.13, 0.06, 0.008, WHITE, [-w * 0.32, h * 0.89, d / 2 - 0.008]).tor(r * 0.9, 0.028, STEEL, [0, h * 0.45, d / 2 - 0.012], undefined, undefined, 22).lat([[r * 0.86, 0], [r * 0.6, 0.03], [0, 0.045]], GLASS, [0, h * 0.45, d / 2 - 0.02], 18, [H, 0, 0]).box(0.03, 0.09, 0.03, ME, [r * 0.92, h * 0.45, d / 2 + 0.012]).box(w - 0.04, 0.05, 0.01, '#D5D8DC', [0, 0.045, d / 2 - 0.018]);
+                break;
+            }
+            case 'lednice': {
+                const c = '#D3D7DC', s = h * 0.36;
+                k.box(w, h - 0.04, d - 0.05, '#BFC4CA', [0, h / 2 + 0.02, -0.025], undefined, 0.015).box(w * 0.94, 0.05, d - 0.1, DK, [0, 0.025, -0.02]).box(w - 0.006, h - s - 0.055, 0.045, c, [0, s + (h - s) / 2 + 0.02, d / 2 - 0.025], undefined, 0.014).box(w - 0.006, s - 0.03, 0.045, c, [0, s / 2 + 0.025, d / 2 - 0.025], undefined, 0.014).box(0.022, 0.42, 0.032, '#6E757D', [w / 2 - 0.06, s + 0.3, d / 2 + 0.012]).box(0.022, 0.3, 0.032, '#6E757D', [w / 2 - 0.06, s - 0.22, d / 2 + 0.012]).box(0.1, 0.05, 0.006, '#4B5A66', [-w * 0.2, h * 0.86, d / 2 - 0.001]);
+                break;
+            }
+            case 'kotel': {
+                const y0 = Math.min(0.5, h * 0.3);
+                k.box(w, h - y0, d - 0.02, WHITE, [0, (h + y0) / 2, -0.01], undefined, 0.03).box(w * 0.6, 0.1, 0.012, '#30444F', [0, y0 + (h - y0) * 0.22, d / 2 - 0.014]).box(w * 0.26, 0.05, 0.006, '#8FE0B0', [0, y0 + (h - y0) * 0.22, d / 2 - 0.006]).cyl(0.022, 0.022, 0.02, ME, [w * 0.24, y0 + (h - y0) * 0.22, d / 2], [H, 0, 0], 12).cyl(0.05, 0.05, 0.5, STEEL, [0, h + 0.2, -d * 0.12], undefined, 12);
+                for (let i = 0; i < 4; i++)
+                    k.cyl(0.014, 0.014, y0, i % 3 ? '#C98A5A' : STEEL, [(i - 1.5) * w * 0.2, y0 / 2, -d * 0.2], undefined, 7);
+                k.cyl(0.13, 0.13, 0.09, RED, [w * 0.12, y0 * 0.45, -d * 0.16], [H, 0, 0], 14);
+                break;
+            }
+            case 'televize': {
+                const t = Math.min(0.5, h * 0.42), sw = Math.min(w * 0.88, 1.7), sh = Math.min(h - t - 0.09, sw * 0.57);
+                k.box(w, t - 0.08, d, W1, [0, (t - 0.08) / 2 + 0.08, 0]).box(w - 0.1, 0.08, d - 0.08, DK, [0, 0.04, -0.01]);
+                const n = Math.max(2, Math.round(w / 0.6));
+                for (let i = 0; i < n; i++)
+                    k.box(w / n - 0.014, t - 0.11, 0.018, '#D9B586', [-w / 2 + (i + 0.5) * w / n, (t - 0.08) / 2 + 0.08, d / 2 + 0.002]);
+                k.box(sw * 0.4, 0.016, d * 0.5, BLK, [0, t + 0.008, 0]).box(0.06, 0.09, 0.03, BLK, [0, t + 0.045, 0]).box(sw, sh, 0.035, BLK, [0, t + 0.08 + sh / 2, 0]).box(sw - 0.035, sh - 0.035, 0.006, '#3E5F7A', [0, t + 0.08 + sh / 2, 0.019]);
+                break;
+            }
+            case 'rostlina': {
+                const r = Math.min(w, d) / 2, ph = h * 0.26, G = ['#3F8F52', '#56A868', '#347A45', '#6BB57A'];
+                k.lat([[0, 0], [r * 0.45, 0], [r * 0.62, ph * 0.92], [r * 0.66, ph * 0.93], [r * 0.66, ph], [r * 0.56, ph], [r * 0.54, ph * 0.9], [0, ph * 0.9]], '#C4694A', [0, 0, 0], 14);
+                const n = 14;
+                for (let i = 0; i < n; i++) {
+                    const a = i * 2.4 + seed, t = i / n, y = ph + (h - ph) * (0.18 + 0.62 * t), out = r * (0.72 - 0.42 * t), l = (h - ph) * (0.42 - 0.12 * t), tilt = 1.0 - 0.72 * t;
+                    k.add(new T.SphereGeometry(0.5, 6, 4), G[i % 4], [Math.sin(a) * out * 0.75, y, Math.cos(a) * out * 0.75], [tilt * Math.cos(a), 0, -tilt * Math.sin(a)], [r * 0.42, l, r * 0.42]);
+                }
+                k.cyl(0.018, 0.028, h * 0.45, W2, [0, ph + h * 0.2, 0], undefined, 6);
+                break;
+            }
+            default: k.box(w, h, d, '#CDBFA9', [0, h / 2, 0]).box(w + 0.015, 0.03, d + 0.015, '#A89F91', [0, h - 0.014, 0]).box(w * 0.36, 0.014, 0.012, DK, [0, h * 0.72, d / 2 + 0.005]);
         }
         return k.geo;
     }
     /** Dveřní křídlo se zárubní a klikou (šířka × výška), střed dole. */
-    function door(w, h, color, kind) { const k = new Kit(); const f = 0.05; k.box(f, h, 0.12, LT, [-w / 2 + f / 2, h / 2, 0]).box(f, h, 0.12, LT, [w / 2 - f / 2, h / 2, 0]).box(w, f, 0.12, LT, [0, h - f / 2, 0]); const two = w > 1.3; const leaf = (x, lw, hx) => { k.box(lw - 0.01, h - f - 0.01, 0.05, color, [x, (h - f) / 2, 0]); for (const s of [-1, 1]) {
-        k.box(0.12, 0.025, 0.03, '#D7BDA8', [x + hx * (lw / 2 - 0.11), 1.02, s * 0.05]);
-        if (kind === 'vychod')
-            k.box(lw * 0.8, 0.05, 0.05, '#D7BDA8', [x, 1.02, s * 0.055]);
-        else if (kind !== 'pozarni')
-            k.box(lw * 0.62, h * 0.3, 0.008, '#ffffff22'.slice(0, 7), [x, h * 0.72, s * 0.027]).box(lw * 0.58, h * 0.27, 0.01, color, [x, h * 0.72, s * 0.03]);
+    function door(w, h, color, kind) {
+        const k = new Kit(), f = 0.06, out = kind === 'vychod', fire = kind === 'pozarni', fr = out ? '#E9EBEE' : LT;
+        for (const s of [-1, 1])
+            k.box(f, h, 0.17, fr, [s * (w / 2 - f / 2), h / 2, 0]);
+        k.box(w, f, 0.17, fr, [0, h - f / 2, 0]);
+        const two = w > 1.3, dark = '#' + new T.Color(color).multiplyScalar(0.72).getHexString();
+        const leaf = (x, lw, hx) => {
+            const lh = h - f - 0.012;
+            k.box(lw - 0.012, lh, 0.045, color, [x, lh / 2 + 0.006, 0]);
+            for (const s of [-1, 1]) {
+                const z = s * 0.024, X = x + hx * (lw / 2 - 0.075);
+                if (out)
+                    k.box(lw * 0.5, h * 0.34, 0.008, '#CFE7F7', [x, h * 0.68, z]).box(lw * 0.78, 0.04, 0.035, STEEL, [x, 1.02, s * 0.06]).box(0.05, 0.09, 0.05, BLK, [x - lw * 0.36, 1.02, s * 0.045]).box(0.05, 0.09, 0.05, BLK, [x + lw * 0.36, 1.02, s * 0.045]);
+                else if (fire)
+                    k.box(lw * 0.24, h * 0.26, 0.008, '#CFE7F7', [x, h * 0.7, z]).box(0.13, 0.05, 0.006, WHITE, [x, h * 0.86, z]);
+                else
+                    for (const [y, ph] of [[h * 0.27, h * 0.3], [h * 0.7, h * 0.4]])
+                        k.box(lw * 0.68, ph, 0.008, dark, [x, y, z]).box(lw * 0.68 - 0.05, ph - 0.05, 0.014, color, [x, y, z]);
+                if (!out)
+                    k.box(0.035, 0.16, 0.01, STEEL, [X, 1.02, s * 0.028]).cyl(0.01, 0.01, 0.045, STEEL, [X, 1.05, s * 0.05], [H, 0, 0], 8).box(0.12, 0.02, 0.018, STEEL, [X - hx * 0.05, 1.05, s * 0.07]);
+            }
+            if (fire)
+                k.box(0.22, 0.05, 0.045, STEEL, [x - hx * lw * 0.2, h - f - 0.05, 0.045]);
+        };
+        if (two) {
+            leaf(-(w - 2 * f) / 4, (w - 2 * f) / 2, 1);
+            leaf((w - 2 * f) / 4, (w - 2 * f) / 2, -1);
+        }
         else
-            k.box(lw * 0.22, h * 0.24, 0.01, '#BFE0FF', [x, h * 0.72, s * 0.027]);
-    } }; if (two) {
-        leaf(-(w - 2 * f) / 4, (w - 2 * f) / 2, 1);
-        leaf((w - 2 * f) / 4, (w - 2 * f) / 2, -1);
+            leaf(0, w - 2 * f, 1);
+        return k.geo;
     }
-    else
-        leaf(0, w - 2 * f, 1); return k.geo; }
+    /** Rám okna s příčkami, parapetem a klikou; střed otvoru je v počátku. */
+    function frame(w, h) { const k = new Kit(), n = Math.max(1, Math.round(w / 0.95)), c = WHITE; for (const s of [-1, 1])
+        k.box(0.06, h, 0.09, c, [s * (w / 2 - 0.03), 0, 0]).box(w, 0.06, 0.09, c, [0, s * (h / 2 - 0.03), 0]); for (let i = 0; i < n; i++) {
+        const x = -w / 2 + (i + 0.5) * w / n;
+        if (i)
+            k.box(0.07, h, 0.08, c, [-w / 2 + i * w / n, 0, 0]);
+        if (w / n > 0.5 && h > 0.7)
+            k.box(0.02, 0.11, 0.05, STEEL, [x + w / n / 2 - (i === n - 1 ? 0.045 : 0.0), 0, -0.06]);
+    } k.box(w + 0.1, 0.03, 0.2, '#E9E4DD', [0, -h / 2 + 0.005, 0.12]).box(w + 0.1, 0.03, 0.2, '#E9E4DD', [0, -h / 2 + 0.005, -0.12]); return k.geo; }
+    /** Sekční vrata; střed otvoru je v počátku. */
+    function gate(w, h) { const k = new Kit(), n = Math.max(3, Math.round(h / 0.5)); for (const s of [-1, 1])
+        k.box(0.07, h, 0.14, '#E9EBEE', [s * (w / 2 - 0.035), 0, 0]); k.box(w, 0.07, 0.14, '#E9EBEE', [0, h / 2 - 0.035, 0]); for (let i = 0; i < n; i++) {
+        const y = -h / 2 + (i + 0.5) * (h - 0.07) / n;
+        k.box(w - 0.14, (h - 0.07) / n - 0.012, 0.05, '#8A9097', [0, y, 0], undefined, 0.012);
+        if (i === n - 2)
+            for (let q = 0; q < 4; q++)
+                for (const s of [-1, 1])
+                    k.box((w - 0.4) / 5, (h - 0.07) / n * 0.45, 0.006, '#CFE7F7', [-w / 2 + (q + 0.5) * w / 4, y, s * 0.025]);
+    } for (const s of [-1, 1])
+        k.box(0.18, 0.03, 0.03, BLK, [0, -h / 2 + 0.32, s * 0.035]); return k.geo; }
+    /** Schodišťové rameno: stupnice, podstupnice, schodnice a zábradlí. Nástup je u +Z. `up=false` = jen zábradlí kolem otvoru v nejvyšším podlaží. */
+    function stairs(w, d, H0, up = true) {
+        const k = new Kit();
+        const rail = '#6E625C';
+        if (!up) {
+            for (const s of [-1, 1]) {
+                k.box(0.045, 0.04, d + 0.04, W2, [s * w / 2, 0.98, 0]).box(0.025, 0.025, d, rail, [s * w / 2, 0.1, 0]);
+                const n = Math.max(3, Math.round(d / 0.13));
+                for (let i = 0; i <= n; i++)
+                    k.add(new T.BoxGeometry(0.014, 0.88, 0.014), rail, [s * w / 2, 0.54, -d / 2 + d * i / n]);
+            }
+            k.box(w, 0.04, 0.045, W2, [0, 0.98, d / 2]).box(w, 0.025, 0.025, rail, [0, 0.1, d / 2]);
+            const n = Math.max(3, Math.round(w / 0.13));
+            for (let i = 1; i < n; i++)
+                k.add(new T.BoxGeometry(0.014, 0.88, 0.014), rail, [-w / 2 + w * i / n, 0.54, d / 2]);
+            return k.geo;
+        }
+        const n = Math.max(3, Math.round(H0 / 0.175)), t = d / n, r = H0 / n, a = Math.atan2(H0, d), L = Math.hypot(H0, d);
+        for (let i = 0; i < n; i++) {
+            const y = r * (i + 1), z = d / 2 - t * (i + 0.5);
+            k.box(w - 0.05, 0.04, t + 0.03, W1, [0, y - 0.02, z + 0.012]).add(new T.BoxGeometry(w - 0.06, r - 0.03, 0.016), CREAM, [0, y - r / 2 - 0.02, z + t / 2 - 0.008]);
+        }
+        for (const s of [-1, 1]) {
+            k.box(0.035, 0.26, L, CREAM, [s * (w / 2 - 0.018), H0 / 2 - 0.03, 0], [a, 0, 0]).box(0.04, 0.035, L - 0.1, W2, [s * (w / 2 - 0.02), H0 / 2 + 0.98, 0], [a, 0, 0]);
+            for (let i = 0; i < n; i += 2)
+                k.add(new T.BoxGeometry(0.016, 0.92, 0.016), rail, [s * (w / 2 - 0.02), r * (i + 0.5) + 0.5, d / 2 - t * (i + 0.5)]);
+        }
+        return k.geo;
+    }
     /** Plamen (animuje se měřítkem) a hořící podklad. */
-    const flame = () => new Kit().add(new T.ConeGeometry(0.5, 1.4, 6), '#FF6A00', [0, 0.7, 0]).add(new T.ConeGeometry(0.34, 1, 5), '#FFB300', [0.12, 0.55, 0.18]).add(new T.ConeGeometry(0.28, 0.85, 5), '#FFD60A', [-0.16, 0.48, 0.2]).add(new T.ConeGeometry(0.26, 0.9, 5), '#FF8A00', [-0.1, 0.5, -0.24]).cyl(0.055, 0.055, 0.8, '#6B4A2F', [0, 0.05, 0], [0, 0.4, H]).cyl(0.055, 0.055, 0.8, '#5A3D26', [0, 0.05, 0], [0, 1.9, H]).geo;
-    return { Kit, mat, parts, person, wheelchair: () => wheels(new Kit()).geo, furniture, door, flame, EQ, SHOULDER, HIP, pick };
+    const flame = () => { const k = new Kit(); const f = (r, h, c, x, z, s = 8) => k.lat([[0, 0], [r * 0.7, h * 0.04], [r, h * 0.2], [r * 0.72, h * 0.48], [r * 0.3, h * 0.78], [0, h]], c, [x, 0, z], s, [x * 0.3, 0, -z * 0.3]); f(0.42, 1.45, '#FF5A00', 0, 0, 10); f(0.27, 1.0, '#FFA31A', 0.16, 0.2); f(0.23, 0.85, '#FFD60A', -0.17, 0.22); f(0.23, 0.95, '#FF7A00', -0.12, -0.25); f(0.2, 0.75, '#FFB300', 0.24, -0.12); for (let i = 0; i < 4; i++)
+        k.cyl(0.05, 0.055, 0.85, i % 2 ? '#5A3D26' : '#6B4A2F', [0, 0.05 + i * 0.02, 0], [0, i * 0.8, H], 7); return k.geo; };
+    return { Kit, mat, parts, person, wheelchair: () => wheels(new Kit(true)).geo, furniture, door, frame, gate, stairs, flame, EQ, SHOULDER, HIP, pick };
 }
 
 return {createLowpoly:createLowpoly,SHIRTS:SHIRTS,PANTS:PANTS,HAIR:HAIR,SKIN:SKIN}; })();
@@ -738,8 +1074,8 @@ async function init3dReal(){
   scene=new TH.Scene(); scene.background=new TH.Color(PAL.bg3d);
   camera=new TH.PerspectiveCamera(50,1,0.1,5000);
   controls=new OrbitControls(camera,renderer.domElement); controls.enableDamping=true; controls.maxPolarAngle=Math.PI/2-0.02;
-  scene.add(new TH.HemisphereLight('#ffffff','#B8C0C8',1.0)); dirLight=new TH.DirectionalLight('#fff7ec',1.7); dirLight.castShadow=true; dirLight.shadow.mapSize.set(2048,2048); var sc0=dirLight.shadow.camera; sc0.left=-45; sc0.right=45; sc0.top=45; sc0.bottom=-45; sc0.near=1; sc0.far=200; dirLight.shadow.bias=-0.0005; dirLight.position.set(30,50,20); scene.add(dirLight,dirLight.target);
-  renderer.shadowMap.enabled=true; renderer.shadowMap.type=TH.PCFSoftShadowMap; renderer.toneMapping=TH.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
+  scene.add(new TH.HemisphereLight('#ffffff','#D9CCC2',1.9)); dirLight=new TH.DirectionalLight('#fff7ec',1.7); dirLight.castShadow=true; dirLight.shadow.mapSize.set(2048,2048); var sc0=dirLight.shadow.camera; sc0.left=-45; sc0.right=45; sc0.top=45; sc0.bottom=-45; sc0.near=1; sc0.far=200; dirLight.shadow.bias=-0.0005; dirLight.position.set(30,50,20); scene.add(dirLight,dirLight.target);
+  renderer.shadowMap.enabled=true; renderer.shadowMap.autoUpdate=false; renderer.shadowMap.type=TH.PCFSoftShadowMap; renderer.toneMapping=TH.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05;
   modelG=new TH.Group(); impHolder=new TH.Group(); peopleG=new TH.Group(); fxG=new TH.Group(); scene.add(modelG,impHolder,peopleG,fxG);
   var fgeo=LOW.flame(); fgeo.translate(0,-0.9,0); fireMesh=new TH.Mesh(fgeo,new TH.MeshBasicMaterial({vertexColors:true})); fireMesh.visible=false; fireLight=new TH.PointLight('#FB923C',30,12); fireMesh.add(fireLight); fireLight.position.y=1; fxG.add(fireMesh);
   new ResizeObserver(resize3d).observe(pane);
@@ -751,7 +1087,7 @@ function resize3d(){ if(!V3.ok) return; var p=$('pane3d'), w=p.clientWidth, h=p.
 function sceneBounds(){ var b=contentBounds(); if(imp){ b.x0=Math.min(b.x0,0); b.y0=Math.min(b.y0,0); b.x1=Math.max(b.x1,imp.W); b.y1=Math.max(b.y1,imp.D); } return b; }
 function fitCamera(top){
   if(!V3.ok) return; var b=sceneBounds(), cx=(b.x0+b.x1)/2, cz=(b.y0+b.y1)/2, sz=Math.max(b.x1-b.x0,b.y1-b.y0,10), d=sz*0.8;
-  controls.target.set(cx,0,cz); if(dirLight){ dirLight.target.position.set(cx,0,cz); dirLight.position.set(cx+30,50,cz+20); } if(top) camera.position.set(cx,d*1.15,cz+0.01); else camera.position.set(cx+d*0.42,d*1.05,cz+d*0.95); camera.near=0.1; camera.far=sz*20+100; camera.updateProjectionMatrix(); controls.update();
+  controls.target.set(cx,0,cz); if(dirLight){ dirLight.target.position.set(cx,0,cz); dirLight.position.set(cx+30,50,cz+20); var se=dirLight.shadow.camera, sr=Math.max(8,sz*0.85); se.left=se.bottom=-sr; se.right=se.top=sr; se.updateProjectionMatrix(); renderer.shadowMap.needsUpdate=true; } if(top) camera.position.set(cx,d*1.15,cz+0.01); else camera.position.set(cx+d*0.42,d*1.05,cz+d*0.95); camera.near=0.1; camera.far=sz*20+100; camera.updateProjectionMatrix(); controls.update();
 }
 function disposeG(g){ while(g.children.length){ var c=g.children.pop(); if(c.geometry) c.geometry.dispose(); if(c.material&&c.material.dispose) c.material.dispose(); if(c.children&&c.children.length) disposeG(c); } }
 function rebuild3d(){
@@ -762,8 +1098,8 @@ function rebuild3d(){
   function box(s,h,y,th,mat){ var l=len(s); if(l<0.01) return; var m=new TH.Mesh(new TH.BoxGeometry(l,h,th),mat); m.position.set((s.a[0]+s.b[0])/2,y,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; m.receiveShadow=true; modelG.add(m); }
   M.groups.forEach(function(g,i){ var on=sel&&sel.type==='group'&&sel.i===i; var m=new TH.Mesh(new TH.PlaneGeometry(g.w,g.h),new TH.MeshBasicMaterial({color:PAL.sel,transparent:true,opacity:on?0.4:0.2,side:TH.DoubleSide,depthWrite:false})); m.rotation.x=-Math.PI/2; m.position.set(g.x+g.w/2,(g.z||0)+0.03,g.y+g.h/2); m.userData.noPick=true; modelG.add(m); });
   var wmc={}; function wmat(k){ k=k||'beton'; if(!wmc[k]) wmc[k]=new TH.MeshStandardMaterial({color:WMAT[k]||WMAT.beton,transparent:k==='sklo',opacity:k==='sklo'?0.45:1}); return wmc[k]; }
-  function leaf(s,c,k){ var l=len(s); if(l<0.2) return; var m=new TH.Mesh(LOW.door(l,2.1,c,k),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:k==='vychod'?'#0F5B25':'#000000',emissiveIntensity:.5})); m.position.set((s.a[0]+s.b[0])/2,0,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; modelG.add(m); }
-  (M.furn||[]).forEach(function(f,i){ var m=new TH.Mesh(LOW.furniture(f.fk||'jine',f.w,f.d,f.h||.75,i),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85})); m.position.set(f.x,0,f.y); m.rotation.y=-(f.rot||0)*Math.PI/180; m.castShadow=true; m.receiveShadow=true; m.userData.noPick=true; modelG.add(m); });
+  function leaf(s,c,k){ var l=len(s); if(l<0.2) return; var m=new TH.Mesh(LOW.door(l,2.1,c,k),new TH.MeshLambertMaterial({vertexColors:true,emissive:k==='vychod'?'#0F5B25':'#000000',emissiveIntensity:.25})); m.position.set((s.a[0]+s.b[0])/2,0,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; modelG.add(m); }
+  (M.furn||[]).forEach(function(f,i){ var m=new TH.Mesh(LOW.furniture(f.fk||'jine',f.w,f.d,f.h||.75,i),new TH.MeshLambertMaterial({vertexColors:true})); m.position.set(f.x,0,f.y); m.rotation.y=-(f.rot||0)*Math.PI/180; m.castShadow=true; m.receiveShadow=true; m.userData.noPick=true; modelG.add(m); });
   M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });
   var fdMat=new TH.MeshStandardMaterial({color:'#A13730',emissive:'#A13730',emissiveIntensity:0.25});
   M.doors.forEach(function(s){ box(s,0.9,2.55,0.2,wallMat); leaf(s,s.fire?'#A13730':'#A8815A',s.fire?'pozarni':'dvere'); });
@@ -771,16 +1107,16 @@ function rebuild3d(){
   M.items.forEach(function(it,i){ var d=IT[it.type]; if(!d) return; var on=sel&&sel.type==='item'&&sel.i===i, col=new TH.Color(d.c);
     var q=LOW.EQ[ITEQ[it.type]]||LOW.EQ.jine, z0=it.z||d.z, x=it.x, y=it.y, ry=0;
     if(q.mount==='wall'){ var best=1.2, ws=M.walls.concat(M.doors,M.exits); ws.forEach(function(s){ var ds=distSeg(it.x,it.y,s.a,s.b); if(ds<best){ best=ds; var l2=Math.pow(len(s),2)||1, u=Math.max(0,Math.min(1,((it.x-s.a[0])*(s.b[0]-s.a[0])+(it.y-s.a[1])*(s.b[1]-s.a[1]))/l2)), nx=s.a[0]+u*(s.b[0]-s.a[0]), ny=s.a[1]+u*(s.b[1]-s.a[1]), dx=it.x-nx, dy=it.y-ny, l=Math.hypot(dx,dy); if(l<0.02){ dx=-(s.b[1]-s.a[1]); dy=s.b[0]-s.a[0]; l=Math.hypot(dx,dy)||1; } x=nx+dx/l*0.11; y=ny+dy/l*0.11; ry=Math.atan2(dx,dy); } }); }
-    var m=new TH.Mesh(q.build(),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:on?col:new TH.Color('#000000'),emissiveIntensity:on?0.45:0})); m.scale.setScalar(on?1.7:1.35); m.rotation.y=ry; m.castShadow=true;
+    var m=new TH.Mesh(q.build(),new TH.MeshLambertMaterial({vertexColors:true,emissive:on?col:new TH.Color('#000000'),emissiveIntensity:on?0.45:0})); m.scale.setScalar(on?1.7:1.35); m.rotation.y=ry; m.castShadow=true;
     m.position.set(x,q.mount==='ceil'?Math.max(z0,2.7)+0.12:z0,y); m.userData.noPick=true; modelG.add(m); });
   dirty3d=false;
 }
 function buildPeople(list){
   if(PP){ PP.all.forEach(function(m){ peopleG.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); }); PP=null; } agentsMesh=null; HEAD=null; if(!list.length) return;
-  var P=LOW.parts(), n=list.length, all=[], C=new TH.Color(), wn=list.filter(Boolean).length;
-  function im(g,count){ var m=new TH.InstancedMesh(g,new TH.MeshStandardMaterial({color:'#ffffff',roughness:.8,flatShading:true}),Math.max(1,count)); m.castShadow=true; m.frustumCulled=false; m.count=count; peopleG.add(m); all.push(m); return m; }
+  var P=LOW.parts(list.length>60), n=list.length, all=[], C=new TH.Color(), wn=list.filter(Boolean).length;
+  function im(g,count){ var m=new TH.InstancedMesh(g,new TH.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),Math.max(1,count)); m.castShadow=true; m.frustumCulled=false; m.count=count; peopleG.add(m); all.push(m); return m; }
   PP={all:all,lim:list,torso:im(P.torso,n),head:im(P.head,n),hair:im(P.hair,n),arm:im(P.arm,2*n),hand:im(P.hand,2*n),leg:im(P.leg,2*n),shoe:im(P.shoe,2*n),chair:null};
-  if(wn){ PP.chair=im(LOW.wheelchair(),wn); PP.chair.material.vertexColors=true; PP.chair.material.needsUpdate=true; }
+  if(wn){ PP.chair=im(LOW.wheelchair(),wn); }
   HEAD=new Float32Array(n); var L=LOWLIB; function col(m,i,c){ C.set(c); m.setColorAt(i,C); }
   list.forEach(function(lim,i){ HEAD[i]=((i*2.399)%6.283); var sh=lim?PAL.lim:L.SHIRTS[(i*7+3)%L.SHIRTS.length], pa=L.PANTS[(i*3+1)%L.PANTS.length], sk=L.SKIN[(i*5+2)%L.SKIN.length], ha=L.HAIR[(i*11+1)%L.HAIR.length]; col(PP.torso,i,sh); col(PP.head,i,sk); col(PP.hair,i,ha); for(var k=0;k<2;k++){ col(PP.arm,2*i+k,sh); col(PP.hand,2*i+k,sk); col(PP.leg,2*i+k,pa); col(PP.shoe,2*i+k,'#2E1C1D'); } });
   all.forEach(function(m){ if(m.instanceColor) m.instanceColor.needsUpdate=true; }); agentsMesh=PP.torso;
@@ -1108,12 +1444,13 @@ function simUi(){
   $('exitBars').innerHTML=M.exits.map(function(e,k){ var v=S.exitCum[k][i]; return '<div style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>'+e.name+'</span><b>'+v+' osob</b></div><div class="bar" style="height:8px"><div style="width:'+(v/S.n*100)+'%"></div></div></div>'; }).join('');
   $('tNow').textContent=mm(simT); $('scrub').value=simT;
 }
+var wake3=0, last3=0, shad3=0; ['pointerdown','pointermove','pointerup','wheel','keydown','input','click'].forEach(function(t){ SIMROOT.addEventListener(t,function(){ wake3=performance.now()+500; },{passive:true}); });
 function loop(ts){ if(__dead) return;
   requestAnimationFrame(loop);
   if(mode==='sim'&&S&&playing){ if(lastTs) simT=Math.min(S.tEnd,simT+(ts-lastTs)/1000*speed); lastTs=ts; if(simT>=S.tEnd){ playing=false; $('playBtn').textContent='Přehrát'; } redraw=true; }
   if(mode==='sim') simUi();
   if(viewMode!=='3d'&&redraw){ redraw=false; draw2d(); }
-  if(viewMode!=='2d'&&V3.ok&&mode!=='res'){ update3d(); controls.update(); renderer.render(scene,camera); updCallouts(); }
+  if(viewMode!=='2d'&&V3.ok&&mode!=='res'){ var nw=performance.now(), mv=controls.update(), run=mode==='sim'&&playing; if(run||dirty3d||mv||nw<wake3||nw-last3>500||(M.fire&&nw-last3>80)){ if(run||dirty3d||nw-shad3>400){ renderer.shadowMap.needsUpdate=true; shad3=nw; } last3=nw; update3d(); renderer.render(scene,camera); updCallouts(); } }
 }
 
 /* ================= INIT ================= */

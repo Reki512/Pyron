@@ -115,10 +115,10 @@ const fnSwap = (name, code) => { const a = js.indexOf('function ' + name + '(');
 must('OBJLoader=P.OBJLoader; STLLoader=P.STLLoader;', 'OBJLoader=P.OBJLoader; STLLoader=P.STLLoader; LOW=LOWLIB.createLowpoly(TH);');
 fnSwap('buildPeople', `function buildPeople(list){
   if(PP){ PP.all.forEach(function(m){ peopleG.remove(m); m.geometry.dispose(); m.material.dispose(); m.dispose(); }); PP=null; } agentsMesh=null; HEAD=null; if(!list.length) return;
-  var P=LOW.parts(), n=list.length, all=[], C=new TH.Color(), wn=list.filter(Boolean).length;
-  function im(g,count){ var m=new TH.InstancedMesh(g,new TH.MeshStandardMaterial({color:'#ffffff',roughness:.8,flatShading:true}),Math.max(1,count)); m.castShadow=true; m.frustumCulled=false; m.count=count; peopleG.add(m); all.push(m); return m; }
+  var P=LOW.parts(list.length>60), n=list.length, all=[], C=new TH.Color(), wn=list.filter(Boolean).length;
+  function im(g,count){ var m=new TH.InstancedMesh(g,new TH.MeshLambertMaterial({color:'#ffffff',vertexColors:true}),Math.max(1,count)); m.castShadow=true; m.frustumCulled=false; m.count=count; peopleG.add(m); all.push(m); return m; }
   PP={all:all,lim:list,torso:im(P.torso,n),head:im(P.head,n),hair:im(P.hair,n),arm:im(P.arm,2*n),hand:im(P.hand,2*n),leg:im(P.leg,2*n),shoe:im(P.shoe,2*n),chair:null};
-  if(wn){ PP.chair=im(LOW.wheelchair(),wn); PP.chair.material.vertexColors=true; PP.chair.material.needsUpdate=true; }
+  if(wn){ PP.chair=im(LOW.wheelchair(),wn); }
   HEAD=new Float32Array(n); var L=LOWLIB; function col(m,i,c){ C.set(c); m.setColorAt(i,C); }
   list.forEach(function(lim,i){ HEAD[i]=((i*2.399)%6.283); var sh=lim?PAL.lim:L.SHIRTS[(i*7+3)%L.SHIRTS.length], pa=L.PANTS[(i*3+1)%L.PANTS.length], sk=L.SKIN[(i*5+2)%L.SKIN.length], ha=L.HAIR[(i*11+1)%L.HAIR.length]; col(PP.torso,i,sh); col(PP.head,i,sk); col(PP.hair,i,ha); for(var k=0;k<2;k++){ col(PP.arm,2*i+k,sh); col(PP.hand,2*i+k,sk); col(PP.leg,2*i+k,pa); col(PP.shoe,2*i+k,'#2E1C1D'); } });
   all.forEach(function(m){ if(m.instanceColor) m.instanceColor.needsUpdate=true; }); agentsMesh=PP.torso;
@@ -142,12 +142,12 @@ function placePeople(at,t){
 must("if(agentsMesh) agentsMesh.visible=!simView||$('lPeople').checked;", "if(PP){ var pv=!simView||$('lPeople').checked; PP.all.forEach(function(m){ m.visible=pv; }); }");
 { const a = js.indexOf("    var m=new TH.Mesh(it.type==='ot'"), z = js.indexOf('m.userData.noPick=true; modelG.add(m); });', a); if (a < 0 || z < 0) throw new Error('Nenalezeno vykreslení zařízení'); js = js.slice(0, a) + `    var q=LOW.EQ[ITEQ[it.type]]||LOW.EQ.jine, z0=it.z||d.z, x=it.x, y=it.y, ry=0;
     if(q.mount==='wall'){ var best=1.2, ws=M.walls.concat(M.doors,M.exits); ws.forEach(function(s){ var ds=distSeg(it.x,it.y,s.a,s.b); if(ds<best){ best=ds; var l2=Math.pow(len(s),2)||1, u=Math.max(0,Math.min(1,((it.x-s.a[0])*(s.b[0]-s.a[0])+(it.y-s.a[1])*(s.b[1]-s.a[1]))/l2)), nx=s.a[0]+u*(s.b[0]-s.a[0]), ny=s.a[1]+u*(s.b[1]-s.a[1]), dx=it.x-nx, dy=it.y-ny, l=Math.hypot(dx,dy); if(l<0.02){ dx=-(s.b[1]-s.a[1]); dy=s.b[0]-s.a[0]; l=Math.hypot(dx,dy)||1; } x=nx+dx/l*0.11; y=ny+dy/l*0.11; ry=Math.atan2(dx,dy); } }); }
-    var m=new TH.Mesh(q.build(),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:on?col:new TH.Color('#000000'),emissiveIntensity:on?0.45:0})); m.scale.setScalar(on?1.7:1.35); m.rotation.y=ry; m.castShadow=true;
+    var m=new TH.Mesh(q.build(),new TH.MeshLambertMaterial({vertexColors:true,emissive:on?col:new TH.Color('#000000'),emissiveIntensity:on?0.45:0})); m.scale.setScalar(on?1.7:1.35); m.rotation.y=ry; m.castShadow=true;
     m.position.set(x,q.mount==='ceil'?Math.max(z0,2.7)+0.12:z0,y); ` + js.slice(z); }
 must("box(s,2.1,1.05,0.05,s.fire?fdMat:doorMat);", "leaf(s,s.fire?'#A13730':'#A8815A',s.fire?'pozarni':'dvere');");
 must("box(s,2.1,1.05,0.08,exitMat);", "leaf(s,'#3B7D4A','vychod');");
-must("  M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });", `  function leaf(s,c,k){ var l=len(s); if(l<0.2) return; var m=new TH.Mesh(LOW.door(l,2.1,c,k),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:k==='vychod'?'#0F5B25':'#000000',emissiveIntensity:.5})); m.position.set((s.a[0]+s.b[0])/2,0,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; modelG.add(m); }
-  (M.furn||[]).forEach(function(f,i){ var m=new TH.Mesh(LOW.furniture(f.fk||'jine',f.w,f.d,f.h||.75,i),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85})); m.position.set(f.x,0,f.y); m.rotation.y=-(f.rot||0)*Math.PI/180; m.castShadow=true; m.receiveShadow=true; m.userData.noPick=true; modelG.add(m); });
+must("  M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });", `  function leaf(s,c,k){ var l=len(s); if(l<0.2) return; var m=new TH.Mesh(LOW.door(l,2.1,c,k),new TH.MeshLambertMaterial({vertexColors:true,emissive:k==='vychod'?'#0F5B25':'#000000',emissiveIntensity:.25})); m.position.set((s.a[0]+s.b[0])/2,0,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; modelG.add(m); }
+  (M.furn||[]).forEach(function(f,i){ var m=new TH.Mesh(LOW.furniture(f.fk||'jine',f.w,f.d,f.h||.75,i),new TH.MeshLambertMaterial({vertexColors:true})); m.position.set(f.x,0,f.y); m.rotation.y=-(f.rot||0)*Math.PI/180; m.castShadow=true; m.receiveShadow=true; m.userData.noPick=true; modelG.add(m); });
   M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });`);
 { const a = js.indexOf("fireMesh=new TH.Mesh(new TH.ConeGeometry(0.7"), z = js.indexOf("fireMesh.visible=false; fireLight=", a); if (a < 0 || z < 0) throw new Error('Nenalezen plamen'); js = js.slice(0, a) + "var fgeo=LOW.flame(); fgeo.translate(0,-0.9,0); fireMesh=new TH.Mesh(fgeo,new TH.MeshBasicMaterial({vertexColors:true})); " + js.slice(z); }
 must("fireMesh.material.color.set(M.fire.kind==='smoke'?'#8B98A3':'#F97316');", "fireMesh.material.color.set(M.fire.kind==='smoke'?'#8B98A3':'#ffffff');");
@@ -156,9 +156,16 @@ must("  M.doors.forEach(function(d){ each(d,0.3,function(c){ g.blocked[c]=0; });
   M.doors.forEach(function(d){ each(d,0.3,function(c){ g.blocked[c]=0; });`);
 must("['walls','doors','exits','groups','rooms','items'].forEach(function(k){ if(!Array.isArray(m[k])) m[k]=[]; });", "['walls','doors','exits','groups','rooms','items','furn'].forEach(function(k){ if(!Array.isArray(m[k])) m[k]=[]; });");
 must("var FK=['walls','doors','exits','groups','rooms','items','fire'];", "var FK=['walls','doors','exits','groups','rooms','items','furn','fire'];");
-must("'beton':'#7B8791','cihla':'#A0634F'", "'beton':'#CDD1D8','cihla':'#C98A73'");
+must("'beton':'#7B8791','cihla':'#A0634F'", "'beton':'#EFE8E2','cihla':'#C98A73'");
 must('.multiplyScalar(0.28)', ".lerp(new TH.Color('#ffffff'),0.72)");
-must('d=sz*1.25;', 'd=sz*0.8;'); must('camera.position.set(cx+d*0.55,d*0.8,cz+d*0.95)', 'camera.position.set(cx+d*0.42,d*1.05,cz+d*0.95)');
+must('d=sz*1.25;', 'd=sz*0.8;');
+// Úspora výkonu: 3D se kreslí, jen když se něco děje; stíny se přepočítají jen při změně modelu nebo pohybu osob
+must("if(viewMode!=='2d'&&V3.ok&&mode!=='res'){ update3d(); controls.update(); renderer.render(scene,camera); updCallouts(); }", `if(viewMode!=='2d'&&V3.ok&&mode!=='res'){ var nw=performance.now(), mv=controls.update(), run=mode==='sim'&&playing; if(run||dirty3d||mv||nw<wake3||nw-last3>500||(M.fire&&nw-last3>80)){ if(run||dirty3d||nw-shad3>400){ renderer.shadowMap.needsUpdate=true; shad3=nw; } last3=nw; update3d(); renderer.render(scene,camera); updCallouts(); } }`);
+must("function loop(ts){", "var wake3=0, last3=0, shad3=0; ['pointerdown','pointermove','pointerup','wheel','keydown','input','click'].forEach(function(t){ SIMROOT.addEventListener(t,function(){ wake3=performance.now()+500; },{passive:true}); });\nfunction loop(ts){");
+must("renderer.shadowMap.enabled=true;", "renderer.shadowMap.enabled=true; renderer.shadowMap.autoUpdate=false;");
+must("dirLight.position.set(cx+30,50,cz+20); }", "dirLight.position.set(cx+30,50,cz+20); var se=dirLight.shadow.camera, sr=Math.max(8,sz*0.85); se.left=se.bottom=-sr; se.right=se.top=sr; se.updateProjectionMatrix(); renderer.shadowMap.needsUpdate=true; }");
+must("scene.add(new TH.HemisphereLight('#ffffff','#B8C0C8',1.0));", "scene.add(new TH.HemisphereLight('#ffffff','#D9CCC2',1.9));");
+ must('camera.position.set(cx+d*0.55,d*0.8,cz+d*0.95)', 'camera.position.set(cx+d*0.42,d*1.05,cz+d*0.95)');
 // ASET je vždy vstup uživatele: bez zadání se nic nedopočítává a nic se neposuzuje
 must('p:{fireR:1.5,aset:486,', 'p:{fireR:1.5,aset:null,'); must("M.p.aset=+this.value||486;", "M.p.aset=+this.value||null;"); must(`max="3600" value="'+p.aset+'">'`, `max="3600" placeholder="nezadáno" value="'+(p.aset==null?'':p.aset)+'">'`);
 must("$('kAset').textContent=mm(p.aset);", "$('kAset').textContent=p.aset==null?'nezadáno':mm(p.aset); if(p.aset==null) $('kMar').textContent='—';");

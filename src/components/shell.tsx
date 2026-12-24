@@ -33,7 +33,7 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
   const [navOpen, setNavOpen] = useState(false);
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState<null | 'user' | 'org' | 'add'>(null);
-  const [closed, setClosed] = useState<string[]>(['Studio', 'Dokumentace', 'Tým a obchod', 'Systém']);
+  const [closed, setClosed] = useState<string[]>(['Dokumentace', 'Tým a obchod', 'Systém']);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -53,7 +53,7 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
 
   const toggleCollapse = useCallback(() => setCollapsed((c) => { try { localStorage.setItem('pyron.sidebar', c ? '0' : '1'); } catch {} return !c; }), []);
 
-  const best = nav.filter((n) => path === n.href || path.startsWith(n.href + '/')).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+  const best = nav.filter((n) => [n.href, ...(n.also || [])].some((h) => path === h || path.startsWith(h + '/'))).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const isOn = (h: string) => h === best;
   const groups = Array.from(new Set(nav.map((n) => n.group)));
   const initials = (user.name || user.email).split(/[\s@.]+/).filter(Boolean).slice(0, 2).map((s) => s[0]?.toUpperCase()).join('');
@@ -119,7 +119,7 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
         <main className="content" id="obsah">{children}</main>
       </div>
       <nav className="bottom-nav" aria-label="Rychlá navigace">{(client ? [['/portal', 'Přehled', LayoutDashboard], ['/zavady', 'Závady', TriangleAlert], ['/dokumenty', 'Dokumenty', FileText], ['/portal/zpravy', 'Zprávy', MessageSquare]] : [['/prehled', 'Přehled', LayoutDashboard], ['/teren', 'V terénu', HardHat], ['/teren/sken', 'Skenovat', QrCode], ['/ukoly', 'Úkoly', CheckSquare]] as [string, string, typeof Bell][]).map(([h, l, I]) => { const J = I as typeof Bell; return <Link key={h as string} href={h as string} className={path === h || (h !== '/teren' && path.startsWith(h + '/')) ? 'on' : ''}><J size={20} />{l as string}</Link>; })}<button onClick={() => setNavOpen(true)}><Menu size={20} />Menu</button></nav>
-      <Pwa />{palette && <CommandPalette nav={nav} add={add} onClose={() => setPalette(false)} onGo={(h) => { setPalette(false); router.push(h); }} />}
+      <Pwa />{palette && <CommandPalette nav={nav.flatMap((n) => n.also ? [n, { ...n, href: '/studio/3d', label: '3D model' }, { ...n, href: '/studio/dvojce', label: 'Digitální dvojče' }] : [n])} add={add} onClose={() => setPalette(false)} onGo={(h) => { setPalette(false); router.push(h); }} />}
     </div>
   );
 }

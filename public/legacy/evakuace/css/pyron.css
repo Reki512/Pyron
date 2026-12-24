@@ -170,7 +170,7 @@ body[data-mod=home] #home,body[data-mod=proj] #projects{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 
 /* paleta pro canvas / 3D (čte js/app.js) */
-:root{--p-bg:#FFFFFF;--p-grid:#F1E9E4;--p-room:#F8F4F1;--p-ink:#2E1C1D;--p-muted:#7A6460;--p-wall:#4A2C2E;--p-door:#5C7F8E;--p-exit:#2F8A4B;--p-fire:#E06B45;--p-sel:#B94A25;--p-person:#B94A25;--p-lim:#D9890B;--p-edge:#FFFFFF;--p-bg3d:#F1E9E4;--p-floor3:#E8DED8;--p-room3:#F8F4F1;--p-wall3:#D7BDA8;--p-door3:#5C7F8E;--p-smoke:#7A6B66;--under-filter:grayscale(1) brightness(1.05)}
+:root{--p-bg:#FFFFFF;--p-grid:#F1E9E4;--p-room:#F8F4F1;--p-ink:#2E1C1D;--p-muted:#7A6460;--p-wall:#4A2C2E;--p-door:#5C7F8E;--p-exit:#2F8A4B;--p-fire:#E06B45;--p-sel:#B94A25;--p-person:#B94A25;--p-lim:#D9890B;--p-edge:#FFFFFF;--p-bg3d:#F1E9E4;--p-floor3:#E8DED8;--p-room3:#F8F4F1;--p-wall3:#EFE8E2;--p-door3:#5C7F8E;--p-smoke:#7A6B66;--under-filter:grayscale(1) brightness(1.05)}
 .note{font-size:12px;color:var(--muted);line-height:1.5}
 .pbtn{height:40px;padding:0 18px;border-radius:999px;border:1px solid var(--line2);background:var(--panel2);font-weight:600;cursor:pointer;color:var(--ink)}
 .pbtn:hover{border-color:var(--teal)}.pbtn.red{background:var(--red);border-color:var(--red);color:#080808}.pbtn.wh{background:var(--teal);border-color:var(--teal);color:#fff}

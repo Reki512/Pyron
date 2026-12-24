@@ -174,10 +174,10 @@ await shot(page, '10-dashboard');
 
 step('Duplikace a archivace budovy');
 await page.goto(bUrl);
-await page.click('button:has-text("Duplikovat")');
+await page.click('summary:has-text("Další")'); await page.click('button:has-text("Duplikovat")');
 await page.click('.dialog button:has-text("Vytvořit kopii")');
 await page.waitForSelector('h1:has-text("(kopie)")');
-await page.click('button:has-text("Archivovat")');
+await page.click('summary:has-text("Další")'); await page.click('button:has-text("Archivovat")');
 await page.click('.dialog button:has-text("Archivovat")');
 await page.waitForSelector('.badge:has-text("Archivováno")');
 

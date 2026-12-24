@@ -40,13 +40,13 @@ export function NativeSim({ building, buildingName, scenario, model, plan, name,
       try {
         // Styly a HTML simulátoru se vkládají mimo správu Reactu (React je při překreslení nepřepíše)
         if (!document.getElementById('pyron-sim-css')) {
-          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=12';
+          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=13';
           await new Promise<void>((res) => { l.onload = () => res(); l.onerror = () => res(); document.head.appendChild(l); });
         }
         if (!alive || !rootRef.current) return;
         rootRef.current.innerHTML = SIM_MARKUP;
         if (!window.PyronThree) await loadScript('/legacy/evakuace/assets/vendor/three-bundle.min.js', 'pyron-three');
-        await loadScript('/sim/sim.js?v=12', 'pyron-sim-js');
+        await loadScript('/sim/sim.js?v=13', 'pyron-sim-js');
         if (!alive || !window.__pyronSim) return;
         if (model) window.__pyronSim.adopt(model); else if (plan) { window.__pyronSim.adopt(structuredClone(plan.model)); toast('Model je převzatý z půdorysů budovy.'); } else window.__pyronSim.newModel(name, buildingName);
         setReady(true);
@@ -71,8 +71,8 @@ export function NativeSim({ building, buildingName, scenario, model, plan, name,
 
   return (
     <>
-      {plan && plan.notes.length > 0 && !model && <ul className="notice small" style={{ paddingLeft: 30 }}>{plan.notes.map((n) => <li key={n}>{n}</li>)}</ul>}
-      <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 12 }}>
+      <div className="row" style={{ marginBottom: 12 }}>
+        <details className="dd grow"><summary className="small muted" style={{ cursor: 'pointer' }}>Orientační výpočet, nenahrazuje odborné posouzení. Jak se počítá?</summary><div className="notice warn small" style={{ marginTop: 8 }}>Lidé se pohybují po mřížce 0,25 m, každé patro se počítá zvlášť. Výsledky nejsou ověřené proti validačním případům.{plan && !model && plan.notes.length > 0 && <ul style={{ margin: '6px 0 0', paddingLeft: 18 }}>{plan.notes.map((n) => <li key={n}>{n}</li>)}</ul>}</div></details>
         {plan && model != null && <button className="btn" disabled={!ready} onClick={() => { if (window.confirm('Načíst geometrii znovu z půdorysů? Neuložené změny scénáře se ztratí.')) window.__pyronSim?.adopt(structuredClone(plan.model)); }}><RefreshCw size={16} />Načíst půdorysy</button>}
         <button className="btn" onClick={() => window.__pyronSim?.importFile()} disabled={!ready}><Upload size={16} />Importovat 3D model</button>
         {canSave && <button className="btn" onClick={save} disabled={!ready || saving}><Save size={16} />{saving ? 'Ukládám…' : 'Uložit scénář'}</button>}
