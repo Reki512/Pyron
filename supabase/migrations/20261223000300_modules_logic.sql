@@ -320,8 +320,7 @@ create or replace function public.plan_version() returns trigger language plpgsq
 begin
   if tg_when = 'BEFORE' then if new.data is distinct from old.data then new.revision := old.revision + 1; new.updated_by := auth.uid(); end if; return new; end if;
   if tg_op = 'INSERT' or new.revision <> old.revision then
-    insert into plan_versions(organization_id, plan_id, revision, data, note) values (new.organization_id, new.id, new.revision, new.data, nullif(current_setting('pyron.change_reason', true), ''));
-    delete from plan_versions where plan_id = new.id and note is null and revision < new.revision - 50; end if;
+    insert into plan_versions(organization_id, plan_id, revision, data, note) values (new.organization_id, new.id, new.revision, new.data, nullif(current_setting('pyron.change_reason', true), '')); end if;
   return new;
 end $$;
 create trigger d_rev before update on public.floor_plans for each row execute function public.plan_version();
@@ -541,7 +540,7 @@ create or replace function public.refresh_my_due(p_org uuid) returns boolean lan
 begin if not is_member(p_org) or exists (select 1 from organizations where id = p_org and due_checked_at > now() - interval '1 hour') then return false; end if;
   perform refresh_due(p_org); return true; end $$;
 create or replace function public.refresh_all_due() returns int language plpgsql security definer set search_path = public as $$
-declare o uuid; n int := 0; begin for o in select id from organizations loop perform refresh_due(o); n := n + 1; end loop; delete from rate_limits where started_at < now() - interval '1 day'; delete from app_errors where created_at < now() - interval '90 days'; return n; end $$;
+declare o uuid; n int := 0; begin for o in select id from organizations loop perform refresh_due(o); n := n + 1; end loop; return n; end $$;
 
 -- ============ Funkce pro stroje (volá jen aplikační server; přístup přes hash tokenu) ============
 create or replace function public.secret_ok(k text, s text) returns boolean language sql stable security definer set search_path = public as $$ select exists (select 1 from platform_secrets where key = k and hash = encode(sha256(convert_to(s,'UTF8')),'hex')) $$;
@@ -610,7 +609,7 @@ declare t calendar_tokens; begin
     limit 2000) x), '[]'); end $$;
 
 -- ============ RLS ============
-create or replace function public.pyron_rls(t text, r text, w text, d text, mode text, extra text default null) returns void language plpgsql as $$
+create or replace function pg_temp.pyron_rls(t text, r text, w text, d text, mode text, extra text default null) returns void language plpgsql as $$
 declare rd text; begin
   execute format('alter table public.%I enable row level security', t);
   rd := format('organization_id = any((select orgs_with_perm(%L))::uuid[])', r);
@@ -622,68 +621,68 @@ declare rd text; begin
     execute format('create policy %I on public.%I for update to authenticated using (organization_id = any((select orgs_with_perm(%L))::uuid[]) and organization_id = any((select unscoped_orgs())::uuid[])) with check (organization_id = any((select orgs_with_perm(%L))::uuid[]))', t || '_update', t, w, w); end if;
   if d is not null then execute format('create policy %I on public.%I for delete to authenticated using (organization_id = any((select orgs_with_perm(%L))::uuid[]) and organization_id = any((select unscoped_orgs())::uuid[]))', t || '_delete', t, d); end if;
 end $$;
-select pyron_rls('assets','assets.read','assets.write','assets.delete','scoped');
-select pyron_rls('asset_events','assets.read','assets.write','assets.delete','scoped');
-select pyron_rls('inspection_templates','inspections.read','inspections.write','inspections.delete','org');
-select pyron_rls('inspections','inspections.read','inspections.write','inspections.delete','scoped');
-select pyron_rls('inspection_assets','inspections.read','inspections.write','inspections.write','scoped');
-select pyron_rls('incidents','incidents.read','incidents.write','incidents.delete','scoped');
-select pyron_rls('evacuation_drills','incidents.read','incidents.write','incidents.delete','scoped');
-select pyron_rls('defects','defects.read','defects.write','defects.delete','scoped');
-select pyron_rls('risk_methods','risks.read','risks.approve','risks.delete','all');
-select pyron_rls('risk_library','risks.read','risks.write','risks.write','org');
-select pyron_rls('risks','risks.read','risks.write','risks.delete','scoped','status in (''schvaleno'',''archivovano'')');
-select pyron_rls('risk_measures','risks.read','risks.write','risks.write','scoped');
-select pyron_rls('risk_assessments','risks.read',null,null,'org');
-select pyron_rls('tasks','tasks.read','tasks.write','tasks.delete','org');
+select pg_temp.pyron_rls('assets','assets.read','assets.write','assets.delete','scoped');
+select pg_temp.pyron_rls('asset_events','assets.read','assets.write','assets.delete','scoped');
+select pg_temp.pyron_rls('inspection_templates','inspections.read','inspections.write','inspections.delete','org');
+select pg_temp.pyron_rls('inspections','inspections.read','inspections.write','inspections.delete','scoped');
+select pg_temp.pyron_rls('inspection_assets','inspections.read','inspections.write','inspections.write','scoped');
+select pg_temp.pyron_rls('incidents','incidents.read','incidents.write','incidents.delete','scoped');
+select pg_temp.pyron_rls('evacuation_drills','incidents.read','incidents.write','incidents.delete','scoped');
+select pg_temp.pyron_rls('defects','defects.read','defects.write','defects.delete','scoped');
+select pg_temp.pyron_rls('risk_methods','risks.read','risks.approve','risks.delete','all');
+select pg_temp.pyron_rls('risk_library','risks.read','risks.write','risks.write','org');
+select pg_temp.pyron_rls('risks','risks.read','risks.write','risks.delete','scoped','status in (''schvaleno'',''archivovano'')');
+select pg_temp.pyron_rls('risk_measures','risks.read','risks.write','risks.write','scoped');
+select pg_temp.pyron_rls('risk_assessments','risks.read',null,null,'org');
+select pg_temp.pyron_rls('tasks','tasks.read','tasks.write','tasks.delete','org');
 create policy tasks_own on public.tasks for select to authenticated using (assignee_id = (select auth.uid()) and organization_id = any((select my_orgs())::uuid[]));
 create policy tasks_own_update on public.tasks for update to authenticated using (assignee_id = (select auth.uid()) and organization_id = any((select my_orgs())::uuid[])) with check (assignee_id = (select auth.uid()));
-select pyron_rls('calendar_events','tasks.read','tasks.write','tasks.write','org');
-select pyron_rls('fire_compartments','plans.read','plans.write','plans.delete','scoped');
-select pyron_rls('floor_plans','plans.read','plans.write','plans.delete','scoped');
-select pyron_rls('plan_versions','plans.read',null,null,'org');
+select pg_temp.pyron_rls('calendar_events','tasks.read','tasks.write','tasks.write','org');
+select pg_temp.pyron_rls('fire_compartments','plans.read','plans.write','plans.delete','scoped');
+select pg_temp.pyron_rls('floor_plans','plans.read','plans.write','plans.delete','scoped');
+select pg_temp.pyron_rls('plan_versions','plans.read',null,null,'org');
 create policy plan_versions_note on public.plan_versions for update to authenticated using (organization_id = any((select orgs_with_perm('plans.write'))::uuid[]));
-select pyron_rls('models_3d','plans.read','plans.write','plans.delete','scoped');
-select pyron_rls('bim_elements','plans.read','plans.write','plans.write','scoped');
-select pyron_rls('materials','materials.read','materials.write','materials.delete','org');
-select pyron_rls('simulation_projects','simulations.read','simulations.run','simulations.run','scoped');
-select pyron_rls('simulation_scenarios','simulations.read','simulations.run','simulations.run','scoped');
-select pyron_rls('simulation_jobs','simulations.read',null,'simulations.run','scoped','status = ''dokonceno''');
+select pg_temp.pyron_rls('models_3d','plans.read','plans.write','plans.delete','scoped');
+select pg_temp.pyron_rls('bim_elements','plans.read','plans.write','plans.write','scoped');
+select pg_temp.pyron_rls('materials','materials.read','materials.write','materials.delete','org');
+select pg_temp.pyron_rls('simulation_projects','simulations.read','simulations.run','simulations.run','scoped');
+select pg_temp.pyron_rls('simulation_scenarios','simulations.read','simulations.run','simulations.run','scoped');
+select pg_temp.pyron_rls('simulation_jobs','simulations.read',null,'simulations.run','scoped','status = ''dokonceno''');
 create policy simulation_jobs_insert on public.simulation_jobs for insert to authenticated with check (organization_id = any((select orgs_with_perm('simulations.run'))::uuid[]) and organization_id = any((select unscoped_orgs())::uuid[]));
-select pyron_rls('simulation_files','simulations.read',null,null,'scoped');
-select pyron_rls('compute_workers','integrations.manage','integrations.manage','integrations.manage','org');
-select pyron_rls('pbr_projects','pbr.read','pbr.write','pbr.delete','scoped','status = ''schvaleny''');
-select pyron_rls('calculation_results','pbr.read','pbr.write','pbr.write','org');
-select pyron_rls('document_templates','templates.read','templates.write','templates.delete','org');
-select pyron_rls('report_definitions','reports.read','reports.write','reports.delete','org');
-select pyron_rls('employees','employees.read','employees.write','employees.delete','org');
+select pg_temp.pyron_rls('simulation_files','simulations.read',null,null,'scoped');
+select pg_temp.pyron_rls('compute_workers','integrations.manage','integrations.manage','integrations.manage','org');
+select pg_temp.pyron_rls('pbr_projects','pbr.read','pbr.write','pbr.delete','scoped','status = ''schvaleny''');
+select pg_temp.pyron_rls('calculation_results','pbr.read','pbr.write','pbr.write','org');
+select pg_temp.pyron_rls('document_templates','templates.read','templates.write','templates.delete','org');
+select pg_temp.pyron_rls('report_definitions','reports.read','reports.write','reports.delete','org');
+select pg_temp.pyron_rls('employees','employees.read','employees.write','employees.delete','org');
 create policy employees_self on public.employees for select to authenticated using (user_id = (select auth.uid()));
-select pyron_rls('courses','academy.read','academy.write','academy.delete','org');
+select pg_temp.pyron_rls('courses','academy.read','academy.write','academy.delete','org');
 create policy courses_mine on public.courses for select to authenticated using (id = any((select my_courses())::uuid[]));
-select pyron_rls('course_lessons','academy.read','academy.write','academy.write','org');
+select pg_temp.pyron_rls('course_lessons','academy.read','academy.write','academy.write','org');
 create policy course_lessons_mine on public.course_lessons for select to authenticated using (course_id = any((select my_courses())::uuid[]));
-select pyron_rls('course_questions','academy.write','academy.write','academy.write','org');
-select pyron_rls('training_assignments','academy.read','academy.write','academy.delete','org');
+select pg_temp.pyron_rls('course_questions','academy.write','academy.write','academy.write','org');
+select pg_temp.pyron_rls('training_assignments','academy.read','academy.write','academy.delete','org');
 create policy training_mine on public.training_assignments for select to authenticated using (employee_id = any((select my_employees())::uuid[]));
-select pyron_rls('training_attempts','academy.read',null,null,'org');
+select pg_temp.pyron_rls('training_attempts','academy.read',null,null,'org');
 create policy attempts_mine on public.training_attempts for select to authenticated using (is_my_assignment(assignment_id));
-select pyron_rls('certificates','academy.read',null,null,'org');
+select pg_temp.pyron_rls('certificates','academy.read',null,null,'org');
 create policy certificates_mine on public.certificates for select to authenticated using (is_my_assignment(assignment_id));
 create policy certificates_revoke on public.certificates for update to authenticated using (organization_id = any((select orgs_with_perm('academy.write'))::uuid[]));
-select pyron_rls('jobs','crm.read','crm.write','crm.delete','org');
-select pyron_rls('time_entries','crm.read',null,null,'org');
+select pg_temp.pyron_rls('jobs','crm.read','crm.write','crm.delete','org');
+select pg_temp.pyron_rls('time_entries','crm.read',null,null,'org');
 create policy time_insert on public.time_entries for insert to authenticated with check (organization_id = any((select orgs_with_perm('crm.read'))::uuid[]) and organization_id = any((select unscoped_orgs())::uuid[]) and (user_id = (select auth.uid()) or organization_id = any((select orgs_with_perm('crm.write'))::uuid[])));
 create policy time_delete on public.time_entries for delete to authenticated using (user_id = (select auth.uid()) or organization_id = any((select orgs_with_perm('crm.write'))::uuid[]));
-select pyron_rls('quotes','quotes.read','quotes.write','quotes.delete','scoped','status <> ''koncept''');
-select pyron_rls('contracts','crm.read','crm.write','crm.delete','org');
-select pyron_rls('invoices','finance.read','finance.write',null,'scoped','status <> ''koncept''');
+select pg_temp.pyron_rls('quotes','quotes.read','quotes.write','quotes.delete','scoped','status <> ''koncept''');
+select pg_temp.pyron_rls('contracts','crm.read','crm.write','crm.delete','org');
+select pg_temp.pyron_rls('invoices','finance.read','finance.write',null,'scoped','status <> ''koncept''');
 create policy invoices_delete on public.invoices for delete to authenticated using (status = 'koncept' and organization_id = any((select orgs_with_perm('finance.delete'))::uuid[]));
-select pyron_rls('payments','finance.read','finance.write','finance.write','scoped');
-select pyron_rls('integration_sources','assets.read','integrations.manage','integrations.manage','scoped');
-select pyron_rls('telemetry_events','assets.read',null,null,'scoped');
-select pyron_rls('custom_fields','objects.read','org.manage','org.manage','all');
-select pyron_rls('document_categories','documents.read','org.manage','org.manage','all');
-select pyron_rls('acknowledgements','documents.read',null,null,'scoped');
+select pg_temp.pyron_rls('payments','finance.read','finance.write','finance.write','scoped');
+select pg_temp.pyron_rls('integration_sources','assets.read','integrations.manage','integrations.manage','scoped');
+select pg_temp.pyron_rls('telemetry_events','assets.read',null,null,'scoped');
+select pg_temp.pyron_rls('custom_fields','objects.read','org.manage','org.manage','all');
+select pg_temp.pyron_rls('document_categories','documents.read','org.manage','org.manage','all');
+select pg_temp.pyron_rls('acknowledgements','documents.read',null,null,'scoped');
 create policy ack_insert on public.acknowledgements for insert to authenticated with check (user_id = (select auth.uid()) and exists (select 1 from documents d where d.id = document_id and d.organization_id = acknowledgements.organization_id and d.current_version = version));
 
 alter table public.asset_categories enable row level security;
@@ -759,22 +758,15 @@ language sql stable security definer set search_path = public as $$
   where m.organization_id = p_org and is_member(p_org) and (client_scope_ok(p_org, null) or m.client_id is null or m.user_id = auth.uid()) order by u.email $$;
 create or replace function public.client_scope_ok(org uuid, cli uuid) returns boolean language sql stable security definer set search_path = public as $$
   select coalesce((select m.client_id is null or coalesce(m.client_id = cli, false) from organization_members m where m.organization_id = org and m.user_id = auth.uid()), false) $$;
-drop policy members_select on public.organization_members;
-create policy members_select on public.organization_members for select to authenticated using (user_id = (select auth.uid()) or organization_id = any((select unscoped_orgs())::uuid[]) or (client_id is null and organization_id = any((select my_orgs())::uuid[])));
+alter policy members_select on public.organization_members using (user_id = (select auth.uid()) or organization_id = any((select unscoped_orgs())::uuid[]) or (client_id is null and organization_id = any((select my_orgs())::uuid[])));
 
 -- Úklid koše podle politiky uchovávání: vrátí klíče souborů, které lze odstranit z úložiště
-create or replace function public.purge_trash(p_org uuid) returns text[] language plpgsql security definer set search_path = public as $$
-declare d int; ks text[]; begin
-  if not has_perm(p_org, 'org.manage') then raise exception 'Chybí oprávnění org.manage' using errcode = '42501'; end if;
-  select retention_days into d from organizations where id = p_org; if d is null then raise exception 'Nejdřív nastavte dobu uchování' using errcode = '22023'; end if;
-  select coalesce(array_agg(v.storage_key), '{}') into ks from document_versions v join documents x on x.id = v.document_id where x.organization_id = p_org and x.deleted_at < now() - make_interval(days => d);
-  delete from documents where organization_id = p_org and deleted_at < now() - make_interval(days => d); return ks; end $$;
+
 create or replace function public.can_upload(p_org uuid) returns boolean language sql stable security definer set search_path = public as $$
   select exists (select 1 from organization_members m where m.organization_id = p_org and m.user_id = auth.uid() and (m.client_id is not null or exists (select 1 from role_permissions rp where rp.role_id = m.role_id and (rp.permission_key like '%.write' or rp.permission_key in ('org.manage','simulations.run'))))) $$;
 create or replace function public.can_see_file(p_key text) returns boolean language sql stable security invoker set search_path = public as $$
   select exists (select 1 from document_versions where storage_key = p_key) or exists (select 1 from attachments where storage_key = p_key) $$;
 
-drop function public.pyron_rls(text,text,text,text,text,text);
 revoke all on all tables in schema public from anon;
 revoke all on public.counters, public.rate_limits, public.platform_secrets from authenticated;
 revoke insert, update, delete on public.app_errors, public.risk_assessments, public.simulation_files, public.telemetry_events, public.training_attempts, public.audit_logs, public.permissions, public.platform_admins from authenticated;
@@ -797,3 +789,6 @@ insert into public.regulations(organization_id, kind, number, title, area, issue
  (null,'vyhlaska','246/2001 Sb.','Vyhláška o stanovení podmínek požární bezpečnosti a výkonu státního požárního dozoru (vyhláška o požární prevenci)','Požární prevence','2001-06-29','2001-07-23','Změny: 221/2014, 19/2021, 377/2021, 467/2025 Sb. Aktuální znění vždy ověřte v e-Sbírce.','https://www.e-sbirka.cz/sb/2001/246', array['kontroly','zarizeni','academy','pbr'],'2026-12-23',null),
  (null,'vyhlaska','23/2008 Sb.','Vyhláška o technických podmínkách požární ochrany staveb','Požární bezpečnost staveb','2008-01-29','2008-07-01','Změny: 268/2011, 232/2023 Sb. Aktuální znění vždy ověřte v e-Sbírce.','https://www.e-sbirka.cz/sb/2008/23', array['pbr'],'2026-12-23',null),
  (null,'vyhlaska','460/2021 Sb.','Vyhláška o kategorizaci staveb z hlediska požární bezpečnosti a ochrany obyvatelstva','Požární bezpečnost staveb','2021-12-06','2021-12-11','Aktuální znění vždy ověřte v e-Sbírce.','https://www.e-sbirka.cz/sb/2021/460', array['pbr'],'2026-12-23',null);
+
+-- Triggerové funkce nemá kdo volat přímo přes API
+do $$ declare f record; begin for f in select p.oid::regprocedure sig from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prorettype = 'trigger'::regtype loop execute format('revoke execute on function %s from public, anon, authenticated', f.sig); end loop; end $$;

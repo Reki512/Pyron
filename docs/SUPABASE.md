@@ -16,7 +16,21 @@
 | `DATABASE_URL` | ano | připojení role `pyron_app` |
 | `SUPABASE_URL`, `SUPABASE_ANON_KEY` | ano | přihlášení a úložiště |
 | `SESSION_SECRET`, `FILE_SIGNING_SECRET` | ano | podpisy |
-| `CRON_SECRET` | ne | hodinové odesílání e-mailových oznámení |
+| `CRON_SECRET` | ne | odesílání e-mailových oznámení (3× denně) |
+| `DB_LIMIT_MB`, `FILES_LIMIT_MB` | ne | meze místa, výchozí 500 a 1024 |
 | `RESEND_API_KEY`, `EMAIL_FROM` | ne | e-mailová oznámení |
 
 Servisní klíč Supabase aplikace nepotřebuje a nesmí být v prostředí.
+
+## Bezplatný provoz
+
+Aplikace je nastavená tak, aby se vešla do bezplatných tarifů. Při vyčerpání se nic neúčtuje, služba se omezí.
+
+| Služba | Bezplatný limit | Jak s ním aplikace zachází |
+|---|---|---|
+| Netlify | 300 kreditů měsíčně: nasazení 15, 1 GB přenosu 20, 10 000 požadavků 2, 1 GB-hodina výpočtu 10. Po vyčerpání se web do dalšího měsíce pozastaví. | Nasazovat změny najednou; worker bez práce zpomalí na dotaz jednou za 2 minuty; plánovač e-mailů běží 3× denně |
+| Supabase | databáze 500 MB, soubory 1 GB, přenos 5 GB, soubor do 50 MB. Po týdnu bez použití se projekt uspí, obnoví se ručně v administraci. | Využití ukazuje Správa platformy; při nedostatku místa nejde spustit nový výpočet |
+| Resend | 3 000 e-mailů měsíčně, 100 denně, vlastní doména | volitelné |
+| FDS, Node.js, OpenStreetMap | zdarma | |
+
+Ověřeno 24. 12. 2026 na stránkách poskytovatelů. Limity se mohou změnit.

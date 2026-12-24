@@ -24,7 +24,7 @@ source ~/FDS/FDS6/bin/FDS6VARS.sh
 PYRON_WORKER_TOKEN=VAS_TOKEN node pyron-worker.mjs --url https://pyron-app.netlify.app --fds "$(command -v fds)"
 ```
 
-Nechte okno otevřené. V PYRONu se u workeru zobrazí *Online*. Worker ukončíte klávesami Ctrl+C.
+Worker stačí zapnout, když chcete počítat. Okno nechte otevřené. V PYRONu se u workeru zobrazí *Online*. Worker ukončíte klávesami Ctrl+C.
 
 | Přepínač | Proměnná | Význam |
 |---|---|---|
@@ -34,7 +34,7 @@ Nechte okno otevřené. V PYRONu se u workeru zobrazí *Online*. Worker ukončí
 | `--mpi` | `MPIEXEC` | cesta k mpiexec, potřeba pro úlohy s více sítěmi |
 | `--cores` | `PYRON_CORES` | kolik jader smí použít |
 | `--dir` | `PYRON_WORKDIR` | pracovní složka |
-| | `PYRON_POLL_S` | jak často se ptá na úlohy (výchozí 15 s) |
+| | `PYRON_POLL_S` | jak často se ptá na úlohy (výchozí 15 s; bez práce se interval prodlouží až na 2 minuty, aby šetřil bezplatný limit hostingu) |
 | | `PYRON_KEEP=1` | nemazat pracovní soubory |
 | `--once` | | zpracuje jednu úlohu a skončí |
 

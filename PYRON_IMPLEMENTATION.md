@@ -85,4 +85,4 @@ Migrace jen přidávají. Ověřeno na prázdné databázi i na databázi s daty
 
 ## 9. Nasazení
 
-https://pyron-app.netlify.app, automaticky z větve `main`. Databáze Supabase `pyron` (eu-central-1). Postup a proměnné: `docs/SUPABASE.md`.
+https://pyron-app.netlify.app, automaticky z větve `main`. Databáze Supabase `pyron` (eu-central-1). Vše běží na bezplatných tarifech; limity, postup a proměnné: `docs/SUPABASE.md`.
