@@ -7,15 +7,12 @@ export const metadata: Metadata = {
   description: 'PYRON – Fire Safety Management & Simulation Platform',
   icons: { icon: '/brand/favicon.svg' },
 };
-export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F5F5F7' };
+export const viewport: Viewport = { width: 'device-width', initialScale: 1, themeColor: '#F8F4F1' };
 
-// Nastaví téma před vykreslením (bez probliknutí). Hodnota je jen 'light' | 'dark' | systém.
-const themeScript = `try{var t=localStorage.getItem('pyron.theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="cs" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
+    <html lang="cs">
       <body>{children}</body>
     </html>
   );

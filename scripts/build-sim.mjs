@@ -10,7 +10,7 @@ import ts from 'typescript';
 
 const SRC = 'public/legacy/evakuace';
 // Třídy, které se jmenují stejně jako v design systému PYRONu: v simulátoru se přejmenují (izolace stylů)
-const CLASH = ['btn', 'row', 'card', 'chart', 'empty', 'kv', 'bars'];
+const CLASH = ['btn', 'row', 'card', 'chart', 'empty', 'kv', 'bars', 'ev'];
 const CLASH_RE = new RegExp(`\\.(${CLASH.join('|')})(?![\\w-])`, 'g');
 const renameTokens = (v) => v.split(/(\s+)/).map((t) => (CLASH.includes(t) ? 'ps-' + t : t)).join('');
 // class="…", class='…' a class=\"…\" (v řetězcích JS)
@@ -32,7 +32,7 @@ css.walkRules((rule) => {
     if (/^(html|body)\s/.test(s)) return s.replace(/^(html|body)/, ROOT);
     return `${ROOT} ${s}`;
   }).map((s) => s.replace(CLASH_RE, '.ps-$1'));
-  // Barvy rozhraní přebírá z design systému PYRON (světlý i tmavý režim)
+  // Barvy rozhraní přebírá z design systému PYRON 
   if (rule.selector === ROOT) rule.walkDecls((d) => { if (OWN_VARS.has(d.prop)) d.remove(); });
 });
 css.walkAtRules('font-face', (a) => a.remove());
@@ -47,16 +47,14 @@ ${ROOT} #mods{display:none}
 ${ROOT} .hud{background:var(--surface);border-color:var(--line);box-shadow:var(--shadow)}
 ${ROOT} .hud:before,${ROOT} .hud:after{display:none}
 ${ROOT} .ps-btn{background:var(--surface-3);color:var(--ink);border-color:transparent}
-${ROOT} .ps-btn.pri{background:var(--accent);color:#fff}
+${ROOT} .ps-btn.pri{background:var(--primary);color:#fff}
 ${ROOT} input,${ROOT} select,${ROOT} textarea{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
 ${ROOT} .tag,${ROOT} .legend,${ROOT} .hint{background:color-mix(in srgb,var(--surface) 86%,transparent);color:var(--ink-2)}
 ${ROOT} .seg,${ROOT} .steps nav{background:var(--surface-3)}
 ${ROOT} .seg button.on,${ROOT} .steps nav button.on{background:var(--surface);color:var(--ink)}
-${ROOT} #toast{background:rgba(29,29,31,.94);color:#fff}
+${ROOT} #toast{background:rgba(46,28,29,.94);color:#fff}
 ${ROOT} .callout{background:color-mix(in srgb,var(--surface) 92%,transparent);color:var(--ink)}
 ${ROOT} .callout span,${ROOT} .callout small{color:var(--muted)}
-:root[data-theme=dark] ${ROOT}{--p-bg:#151517;--p-grid:#242428;--p-room:#1E1E22;--p-ink:#F5F5F7;--p-muted:#A1A1A6;--p-wall:#E5E5EA;--p-edge:#1A1A1D;--p-bg3d:#141416;--p-floor3:#26262B;--p-room3:#2C2C31;--p-wall3:#6E7880;--under-filter:grayscale(1) invert(.85)}
-@media (prefers-color-scheme: dark){:root:not([data-theme=light]) ${ROOT}{--p-bg:#151517;--p-grid:#242428;--p-room:#1E1E22;--p-ink:#F5F5F7;--p-muted:#A1A1A6;--p-wall:#E5E5EA;--p-edge:#1A1A1D;--p-bg3d:#141416;--p-floor3:#26262B;--p-room3:#2C2C31;--p-wall3:#6E7880;--under-filter:grayscale(1) invert(.85)}}
 @container pyronsim (max-width:820px){${ROOT}{height:auto;min-height:0;overflow:visible}}
 /* Tablet a menší notebook (plocha 821–1180 px): užší panely, méně popisků */
 @container pyronsim (min-width:821px) and (max-width:1180px){
@@ -85,10 +83,7 @@ must("window.addEventListener('keyup',", "__on('keyup',");
 must('function loop(ts){', 'function loop(ts){ if(__dead) return;');
 must("window.matchMedia&&matchMedia('(max-width:820px)').matches", '(SIMROOT.clientWidth<=820)');
 must("'Knihovna Three.js není načtena (assets/vendor/three-bundle.min.js).'", "'Knihovna Three.js není načtena.'");
-must('window.__evak={', `// Přepnutí světlého/tmavého režimu PYRONu: překreslit barvy plánu
-var __mo=new MutationObserver(function(){ loadPal(); try{ if(scene) scene.background=new TH.Color(PAL.bg3d); }catch(e){} redraw=true; dirty3d=true; peopleVer++; });
-__mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-// Změna šířky (otočení tabletu, zúžení okna): na úzké ploše jen jeden pohled, překreslení plátna
+must('window.__evak={', `// Změna šířky (otočení tabletu, zúžení okna): na úzké ploše jen jeden pohled, překreslení plátna
 var __ro=new ResizeObserver(function(){ if(__dead) return; if(SIMROOT.clientWidth<=820&&viewMode==='split') setView('2d'); resize2d(); fitView(); redraw=true; });
 __ro.observe(SIMROOT);
 window.__pyronSim={
@@ -104,9 +99,15 @@ window.__pyronSim={
   run:function(){ $('runBtn').click(); },
   importFile:function(){ $('fileIn').click(); },
   toast:toast,
-  destroy:function(){ __dead=true; __mo.disconnect(); __ro.disconnect(); __ls.forEach(function(x){ window.removeEventListener(x[0],x[1]); }); try{ if(V3.ok&&renderer){ renderer.dispose(); } }catch(e){} }
+  destroy:function(){ __dead=true; __ro.disconnect(); __ls.forEach(function(x){ window.removeEventListener(x[0],x[1]); }); try{ if(V3.ok&&renderer){ renderer.dispose(); } }catch(e){} }
 };
 window.__evak={`);
+// Vzorový rodinný dům (stejná data jako v aplikaci) vedle ukázkové budovy v panelu Projekty
+const { load } = await import('../tests/ts.mjs'); const { sampleHouse } = await load('sample-house'); const { planToSim } = await load('plan-sim');
+const house = planToSim(sampleHouse().map((f) => ({ id: f.name, name: f.name, level: f.level, height: f.height, els: f.els })), 'Rodinný dům (ukázka)', 'vzorový příklad · 3 podlaží').model;
+must('id="pDemo">Ukázková budova</button>', 'id="pDemo">Ukázková budova</button><button class="pbtn" id="pHouse">Vzorový rodinný dům</button>');
+must("$('pNew').onclick=", "$('pHouse').onclick=function(){ adoptModel(JSON.parse(HOUSE)); renderProj(); };\n  $('pNew').onclick=");
+must('function demoModel(){', `var HOUSE=${JSON.stringify(JSON.stringify(house))};\nfunction demoModel(){`);
 // ---------- Low-poly postavy, zařízení a vybavení (stejný zdroj jako 3D studio) ----------
 const low = ts.transpileModule(fs.readFileSync('src/components/studio/lowpoly.ts', 'utf8'), { compilerOptions: { module: 'ESNext', target: 'ES2019' } }).outputText.replace(/^import .*$/gm, '').replace(/^export (const|function)/gm, '$1').replace(/^export \{\};?$/gm, '');
 must('/* ================= 3D ================= */', `/* ================= LOW-POLY ================= */\nvar LOWLIB=(function(){\n${low}\nreturn {createLowpoly:createLowpoly,SHIRTS:SHIRTS,PANTS:PANTS,HAIR:HAIR,SKIN:SKIN}; })();\nvar LOW=null, PP=null, HEAD=null;\nvar ITEQ={ks:'detektor',kt:'detektor',th:'eps',sp:'sprinkler',hp:'hasicak',hy:'hydrant',nl:'osvetleni',ot:'otk',si:'sirena'};\n/* ================= 3D ================= */`);
@@ -119,7 +120,7 @@ fnSwap('buildPeople', `function buildPeople(list){
   PP={all:all,lim:list,torso:im(P.torso,n),head:im(P.head,n),hair:im(P.hair,n),arm:im(P.arm,2*n),hand:im(P.hand,2*n),leg:im(P.leg,2*n),shoe:im(P.shoe,2*n),chair:null};
   if(wn){ PP.chair=im(LOW.wheelchair(),wn); PP.chair.material.vertexColors=true; PP.chair.material.needsUpdate=true; }
   HEAD=new Float32Array(n); var L=LOWLIB; function col(m,i,c){ C.set(c); m.setColorAt(i,C); }
-  list.forEach(function(lim,i){ HEAD[i]=((i*2.399)%6.283); var sh=lim?PAL.lim:L.SHIRTS[(i*7+3)%L.SHIRTS.length], pa=L.PANTS[(i*3+1)%L.PANTS.length], sk=L.SKIN[(i*5+2)%L.SKIN.length], ha=L.HAIR[(i*11+1)%L.HAIR.length]; col(PP.torso,i,sh); col(PP.head,i,sk); col(PP.hair,i,ha); for(var k=0;k<2;k++){ col(PP.arm,2*i+k,sh); col(PP.hand,2*i+k,sk); col(PP.leg,2*i+k,pa); col(PP.shoe,2*i+k,'#1D1D1F'); } });
+  list.forEach(function(lim,i){ HEAD[i]=((i*2.399)%6.283); var sh=lim?PAL.lim:L.SHIRTS[(i*7+3)%L.SHIRTS.length], pa=L.PANTS[(i*3+1)%L.PANTS.length], sk=L.SKIN[(i*5+2)%L.SKIN.length], ha=L.HAIR[(i*11+1)%L.HAIR.length]; col(PP.torso,i,sh); col(PP.head,i,sk); col(PP.hair,i,ha); for(var k=0;k<2;k++){ col(PP.arm,2*i+k,sh); col(PP.hand,2*i+k,sk); col(PP.leg,2*i+k,pa); col(PP.shoe,2*i+k,'#2E1C1D'); } });
   all.forEach(function(m){ if(m.instanceColor) m.instanceColor.needsUpdate=true; }); agentsMesh=PP.torso;
 }
 /* Umístí všechny postavy: at(i) vrací [x,y,z,dx,dy] nebo null, když osoba už budovu opustila. */
@@ -143,8 +144,8 @@ must("if(agentsMesh) agentsMesh.visible=!simView||$('lPeople').checked;", "if(PP
     if(q.mount==='wall'){ var best=1.2, ws=M.walls.concat(M.doors,M.exits); ws.forEach(function(s){ var ds=distSeg(it.x,it.y,s.a,s.b); if(ds<best){ best=ds; var l2=Math.pow(len(s),2)||1, u=Math.max(0,Math.min(1,((it.x-s.a[0])*(s.b[0]-s.a[0])+(it.y-s.a[1])*(s.b[1]-s.a[1]))/l2)), nx=s.a[0]+u*(s.b[0]-s.a[0]), ny=s.a[1]+u*(s.b[1]-s.a[1]), dx=it.x-nx, dy=it.y-ny, l=Math.hypot(dx,dy); if(l<0.02){ dx=-(s.b[1]-s.a[1]); dy=s.b[0]-s.a[0]; l=Math.hypot(dx,dy)||1; } x=nx+dx/l*0.11; y=ny+dy/l*0.11; ry=Math.atan2(dx,dy); } }); }
     var m=new TH.Mesh(q.build(),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:on?col:new TH.Color('#000000'),emissiveIntensity:on?0.45:0})); m.scale.setScalar(on?1.7:1.35); m.rotation.y=ry; m.castShadow=true;
     m.position.set(x,q.mount==='ceil'?Math.max(z0,2.7)+0.12:z0,y); ` + js.slice(z); }
-must("box(s,2.1,1.05,0.05,s.fire?fdMat:doorMat);", "leaf(s,s.fire?'#C4161C':'#A8815A',s.fire?'pozarni':'dvere');");
-must("box(s,2.1,1.05,0.08,exitMat);", "leaf(s,'#1E8E3E','vychod');");
+must("box(s,2.1,1.05,0.05,s.fire?fdMat:doorMat);", "leaf(s,s.fire?'#A13730':'#A8815A',s.fire?'pozarni':'dvere');");
+must("box(s,2.1,1.05,0.08,exitMat);", "leaf(s,'#3B7D4A','vychod');");
 must("  M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });", `  function leaf(s,c,k){ var l=len(s); if(l<0.2) return; var m=new TH.Mesh(LOW.door(l,2.1,c,k),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.8,emissive:k==='vychod'?'#0F5B25':'#000000',emissiveIntensity:.5})); m.position.set((s.a[0]+s.b[0])/2,0,(s.a[1]+s.b[1])/2); m.rotation.y=-Math.atan2(s.b[1]-s.a[1],s.b[0]-s.a[0]); m.castShadow=true; modelG.add(m); }
   (M.furn||[]).forEach(function(f,i){ var m=new TH.Mesh(LOW.furniture(f.fk||'jine',f.w,f.d,f.h||.75,i),new TH.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.85})); m.position.set(f.x,0,f.y); m.rotation.y=-(f.rot||0)*Math.PI/180; m.castShadow=true; m.receiveShadow=true; m.userData.noPick=true; modelG.add(m); });
   M.walls.forEach(function(s){ box(s,3,1.5,0.2,wmat(s.mat)); });`);

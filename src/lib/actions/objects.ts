@@ -1,6 +1,7 @@
 'use server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { SAMPLE_CLIENT, SAMPLE_NAME, SAMPLE_SITE, sampleHouse } from '../sample-house';
 import { dbErrorMessage } from '../db';
 import { q } from '../org';
 import { flash } from '../flash';
@@ -185,4 +186,30 @@ export async function addRoomAction(_: FormState, fd: FormData): Promise<FormSta
 export async function deleteRoomAction(fd: FormData) {
   try { await q((tx) => tx.query('delete from rooms where id=$1', [String(fd.get('id'))])); await flash('Místnost byla smazána.'); } catch (e) { await flash(dbErrorMessage(e)); }
   revalidatePath(`/objekty/${String(fd.get('building'))}`);
+}
+
+// ============ Vzorový objekt ============
+/** Vloží ukázkový třípodlažní rodinný dům (jen jednou; podruhé otevře ten stávající). */
+export async function sampleHouseAction(base: string): Promise<{ error?: string; redirect?: string }> {
+  const to = ['/studio/pudorys', '/studio/3d', '/studio/dvojce', '/studio/evakuace'].includes(base) ? base : '/studio/3d';
+  try {
+    const id = await q(async (tx, ctx) => {
+      const o = ctx.org.id, have = (await tx.query('select b.id from buildings b where b.organization_id=$1 and b.name=$2 and b.archived_at is null and exists (select 1 from floor_plans p where p.building_id=b.id) limit 1', [o, SAMPLE_NAME])).rows[0];
+      if (have) return have.id as string;
+      const one = async (sql: string, args: unknown[]) => (await tx.query(sql, args)).rows[0]?.id as string | undefined;
+      const client = await one('select id from clients where organization_id=$1 and name=$2 and archived_at is null limit 1', [o, SAMPLE_CLIENT]) || await one('insert into clients(organization_id,name,note) values ($1,$2,$3) returning id', [o, SAMPLE_CLIENT, 'Vzorová data. Můžete je kdykoli archivovat a smazat.']);
+      const site = await one('select id from sites where client_id=$1 and name=$2 and archived_at is null limit 1', [client, SAMPLE_SITE]) || await one('insert into sites(organization_id,client_id,name) values ($1,$2,$3) returning id', [o, client, SAMPLE_SITE]);
+      const house = sampleHouse(), persons = house.flatMap((f) => f.rooms).reduce((a, r) => a + r.persons, 0);
+      const b = await one(`insert into buildings(organization_id,site_id,name,building_type,purpose,floors_above,floors_below,floor_area_m2,capacity_persons,note) values ($1,$2,$3,'Rodinný dům','Bydlení',3,0,$4,$5,'Vzorový příklad pro vyzkoušení aplikace. Dům je smyšlený a není podkladem pro posouzení.') returning id`, [o, site, SAMPLE_NAME, house.reduce((a, f) => a + f.area, 0), persons]);
+      for (const f of house) {
+        const fl = await one('insert into floors(organization_id,building_id,name,level,height_m,area_m2) values ($1,$2,$3,$4,$5,$6) returning id', [o, b, f.name, f.level, f.height, f.area]); const ref: Record<string, string> = {};
+        for (const r of f.rooms) ref[r.id] = (await one('insert into rooms(organization_id,floor_id,code,name,area_m2,capacity_persons) values ($1,$2,$3,$4,$5,$6) returning id', [o, fl, r.code, r.name, r.area, r.persons]))!;
+        const elements = f.els.map((e) => ref[e.id] ? { ...e, ref: { t: 'rooms', id: ref[e.id] } } : e);
+        await tx.query('insert into floor_plans(organization_id,building_id,floor_id,data) values ($1,$2,$3,$4) on conflict (floor_id) do update set data=excluded.data', [o, b, fl, JSON.stringify({ v: 1, elements, layers: {}, underlay: null })]);
+      }
+      return b!;
+    });
+    revalidatePath('/objekty'); revalidatePath('/studio', 'layout');
+    return { redirect: `${to}?budova=${id}` };
+  } catch (e) { return { error: dbErrorMessage(e) }; }
 }

@@ -14,7 +14,7 @@ export function OrgForm({ o, disabled }: { o: Org; disabled: boolean }) {
         <div className="cols">{T('bank_account', 'Číslo účtu', { help: 'např. 123456789/0100' })}{T('iban', 'IBAN', { help: 'Pro QR platbu na faktuře.' })}</div>
         <label className="check"><input type="checkbox" name="vat_payer" value="1" defaultChecked={!!o.vat_payer} />Plátce DPH</label>
         <h3 className="sec">Dokumenty a uchovávání dat</h3>
-        <div className="cols">{T('document_footer', 'Zápatí dokumentů')}<Field label="Barva dokumentů" name="brand_color"><Input name="brand_color" type="color" defaultValue={String(o.brand_color || '#0071E3')} /></Field>{T('retention_days', 'Uchovávat smazané dokumenty (dnů)', { help: 'Po uplynutí je lze v sekci Data a zálohy trvale odstranit.' })}</div>
+        <div className="cols">{T('document_footer', 'Zápatí dokumentů')}<Field label="Barva dokumentů" name="brand_color"><Input name="brand_color" type="color" defaultValue={String(o.brand_color || '#B94A25')} /></Field>{T('retention_days', 'Uchovávat smazané dokumenty (dnů)', { help: 'Po uplynutí je lze v sekci Data a zálohy trvale odstranit.' })}</div>
         {!disabled && <div className="form-actions"><Submit>Uložit</Submit></div>}
       </fieldset>
     </ActionForm>

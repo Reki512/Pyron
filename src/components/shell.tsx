@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   LayoutDashboard, Building2, Users, FileText, Flame, Settings, Search, Menu, PanelLeftClose, PanelLeftOpen,
-  Moon, Sun, LogOut, ChevronDown, Shield, History, UserCog, Plus, Bell, CalendarDays, CheckSquare, FireExtinguisher, ClipboardCheck, TriangleAlert, ShieldAlert,
+  LogOut, ChevronDown, Shield, History, UserCog, Plus, Bell, CalendarDays, CheckSquare, FireExtinguisher, ClipboardCheck, TriangleAlert, ShieldAlert,
   Siren, Timer, Ruler, Box, Layers, Wind, GitCompare, FileCheck, Package, Scale, FileStack, ChartColumn, Briefcase, FileSignature, Receipt, IdCard, GraduationCap, Plug, MessageSquare, QrCode, HardHat, Grid2x2, CircleHelp,
  } from 'lucide-react';
 import { CommandPalette } from './palette';
@@ -33,12 +33,11 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
   const [navOpen, setNavOpen] = useState(false);
   const [palette, setPalette] = useState(false);
   const [menu, setMenu] = useState<null | 'user' | 'org' | 'add'>(null);
-  const [theme, setTheme] = useState<'light' | 'dark' | null>(null);
   const [closed, setClosed] = useState<string[]>(['Studio', 'Dokumentace', 'Tým a obchod', 'Systém']);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    try { const c = localStorage.getItem('pyron.nav'); if (c) setClosed(JSON.parse(c)); setCollapsed(localStorage.getItem('pyron.sidebar') === '1'); const t = localStorage.getItem('pyron.theme'); if (t === 'light' || t === 'dark') setTheme(t); } catch {}
+    try { const c = localStorage.getItem('pyron.nav'); if (c) setClosed(JSON.parse(c)); setCollapsed(localStorage.getItem('pyron.sidebar') === '1'); } catch {}
   }, []);
   useEffect(() => { setNavOpen(false); setMenu(null); }, [path]);
   useEffect(() => {
@@ -53,10 +52,6 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
   }, []);
 
   const toggleCollapse = useCallback(() => setCollapsed((c) => { try { localStorage.setItem('pyron.sidebar', c ? '0' : '1'); } catch {} return !c; }), []);
-  const applyTheme = (t: 'light' | 'dark') => {
-    setTheme(t); document.documentElement.dataset.theme = t; try { localStorage.setItem('pyron.theme', t); } catch {}
-  };
-  const isDark = theme === 'dark' || (theme === null && typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches);
 
   const best = nav.filter((n) => path === n.href || path.startsWith(n.href + '/')).sort((a, b) => b.href.length - a.href.length)[0]?.href;
   const isOn = (h: string) => h === best;
@@ -107,7 +102,6 @@ export function AppShell({ nav, user, org, orgs, roleName, children, unread, add
             {add.length > 0 && <div className="rel desktop-only"><button className="btn primary sm" onClick={() => setMenu(menu === 'add' ? null : 'add')} aria-haspopup="menu" aria-expanded={menu === 'add'}><Plus />Přidat</button>{menu === 'add' && <div className="menu" role="menu">{add.map((a) => <Link key={a.href} href={a.href} role="menuitem">{a.label}</Link>)}</div>}</div>}
             <Link className="btn icon ghost bell" href="/oznameni" aria-label={unread ? `Oznámení, ${unread} nepřečtených` : 'Oznámení'} title="Oznámení"><Bell size={18} />{unread > 0 && <span className="cnt">{unread > 99 ? '99+' : unread}</span>}</Link>
             <Link className="btn icon ghost desktop-only" href={help} aria-label="Nápověda k této stránce" title="Nápověda k této stránce"><CircleHelp size={18} /></Link>
-            <button className="btn icon ghost" onClick={() => applyTheme(isDark ? 'light' : 'dark')} aria-label={isDark ? 'Světlý režim' : 'Tmavý režim'} title={isDark ? 'Světlý režim' : 'Tmavý režim'}>{isDark ? <Sun size={18} /> : <Moon size={18} />}</button>
             <div className="rel">
               <button className="avatar" onClick={() => setMenu(menu === 'user' ? null : 'user')} aria-label="Uživatelský účet" aria-haspopup="menu" aria-expanded={menu === 'user'}>{initials || '?'}</button>
               {menu === 'user' && (

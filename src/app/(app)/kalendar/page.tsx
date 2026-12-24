@@ -8,7 +8,7 @@ import { TZ } from '@/lib/format';
 
 export const metadata = { title: 'Kalendář' };
 type Ev = { d: string; end?: string; t: string; time?: string; href: string; k: string; done?: boolean };
-const K: Record<string, [string, string]> = { ukol: ['Úkoly', '#0071E3'], kontrola: ['Kontroly a revize', '#1E8E3E'], zavada: ['Závady', '#D70015'], udalost: ['Události', '#7A4DD8'], skoleni: ['Školení', '#B25E00'], zakazka: ['Zakázky', '#3A7CA5'], cviceni: ['Cvičení', '#C2185B'], dokument: ['Platnost dokumentů', '#8E8E93'] };
+const K: Record<string, [string, string]> = { ukol: ['Úkoly', '#E8925A'], kontrola: ['Kontroly a revize', '#3B7D4A'], zavada: ['Závady', '#A13730'], udalost: ['Události', '#4A2C2E'], skoleni: ['Školení', '#D9A72B'], zakazka: ['Zakázky', '#5C7F8E'], cviceni: ['Cvičení', '#8A5A9A'], dokument: ['Platnost dokumentů', '#9A857F'] };
 const add = (d: string, n: number) => { const x = new Date(d + 'T12:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); };
 const local = (s: string) => new Date(s).toLocaleDateString('sv-SE', { timeZone: TZ }); const hm = (s: string) => new Date(s).toLocaleTimeString('cs-CZ', { timeZone: TZ, hour: '2-digit', minute: '2-digit' });
 const step = (d: string, r: string, n: number) => { if (r === 'denne') return add(d, n); if (r === 'tydne') return add(d, 7 * n); const [y, m, dd] = d.split('-').map(Number); const mm = m - 1 + n * (r === 'mesicne' ? 1 : r === 'ctvrtletne' ? 3 : 12); const last = new Date(Date.UTC(y, mm + 1, 0)).getUTCDate(); return new Date(Date.UTC(y, mm, Math.min(dd, last), 12)).toISOString().slice(0, 10); };

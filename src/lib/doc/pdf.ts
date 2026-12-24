@@ -5,7 +5,7 @@ import { bounds, planPrims } from '../plan';
 import { niceMax, PALETTE, pieColor, rich, type Block, type Chart, type Doc } from './model';
 
 const R = Buffer.from(REG, 'base64'), B = Buffer.from(BOLD, 'base64');
-const INK = '#1D1D1F', MUTED = '#6E6E73', LINE = '#E3E3E8', SOFT = '#F5F5F7';
+const INK = '#2E1C1D', MUTED = '#7A6460', LINE = '#E3E3E8', SOFT = '#F8F4F1';
 
 /** Vykreslí dokument do PDF (A4, česká diakritika, číslování stran, obsah). */
 export async function renderPdf(doc: Doc): Promise<Buffer> {
@@ -15,7 +15,7 @@ export async function renderPdf(doc: Doc): Promise<Buffer> {
 }
 type Head = { text: string; l: number; page: number };
 async function pass(doc: Doc, toc: Head[] | null): Promise<{ buf: Buffer; heads: Head[] }> {
-  const m = doc.meta, color = m.org.color || '#0071E3';
+  const m = doc.meta, color = m.org.color || '#B94A25';
   const pdf = new PDFDocument({ size: 'A4', layout: m.landscape ? 'landscape' : 'portrait', margins: { top: 64, bottom: 62, left: 54, right: 54 }, bufferPages: true, font: R as unknown as string, info: { Title: m.title, Author: m.org.name, Creator: 'PYRON' }, lang: 'cs' });
   pdf.registerFont('r', R).registerFont('b', B).font('r');
   const chunks: Buffer[] = []; pdf.on('data', (c: Buffer) => chunks.push(c)); const done = new Promise<void>((r) => pdf.on('end', () => r()));
@@ -75,7 +75,7 @@ async function pass(doc: Doc, toc: Head[] | null): Promise<{ buf: Buffer; heads:
     case 'kv': for (const [k, v] of b.rows) { pdf.font('r').fontSize(9.5); const h = Math.max(pdf.heightOfString(v || '—', { width: W - 165, lineGap: 2 }), pdf.heightOfString(k, { width: 150 })) + 5; if (h < 400) need(h); const y = pdf.y; text(k, X, { w: 150, color: MUTED }); const y1 = pdf.y; pdf.y = y; text(v || '—', X + 165, { w: W - 165 }); pdf.y = Math.max(y1, pdf.y) + 3; } pdf.x = X; pdf.moveDown(0.5); break;
     case 'table': table(b); break; case 'chart': chart(b); break; case 'plan': plan(b); break;
     case 'img': if (b.data) { need(230); const y = pdf.y; try { pdf.image(b.data, X, y, { fit: [W, 210] }); pdf.y = y + 216; } catch { pdf.y = y; } if (b.caption) text(b.caption, X, { size: 8.5, color: MUTED }); pdf.moveDown(0.6); } break;
-    case 'note': { pdf.font('r').fontSize(8.8); const h = pdf.heightOfString(b.text, { width: W - 24, lineGap: 2 }) + 16; need(h); const y = pdf.y; pdf.roundedRect(X, y, W, h, 6).fill(b.tone === 'warn' ? '#FFF4E0' : '#EAF3FE'); pdf.fillColor(INK).text(b.text, X + 12, y + 8, { width: W - 24, lineGap: 2 }); pdf.x = X; pdf.y = y + h + 8; break; }
+    case 'note': { pdf.font('r').fontSize(8.8); const h = pdf.heightOfString(b.text, { width: W - 24, lineGap: 2 }) + 16; need(h); const y = pdf.y; pdf.roundedRect(X, y, W, h, 6).fill(b.tone === 'warn' ? '#FBF1DC' : '#FAEBE4'); pdf.fillColor(INK).text(b.text, X + 12, y + 8, { width: W - 24, lineGap: 2 }); pdf.x = X; pdf.y = y + h + 8; break; }
     case 'br': pdf.addPage(); break;
     case 'toc': text('Obsah', X, { b: true, size: 16 }); pdf.moveDown(0.5); if (toc) for (const t of toc.filter((x) => x.l < 3)) { need(16); const y = pdf.y; text(t.text, X + (t.l - 1) * 16, { w: W - 60 - (t.l - 1) * 16, b: t.l === 1 }); const y1 = pdf.y; pdf.y = y; text(String(t.page), X, { align: 'right', color: MUTED }); pdf.y = y1 + 3; } else for (const x of doc.blocks) if (x.t === 'h' && x.l < 3) { need(16); text(x.text, X, { w: W - 60 }); pdf.y += 3; } pdf.addPage(); break;
     case 'sign': { need(100); pdf.moveDown(1); const w = W / Math.max(2, b.lines.length), y = pdf.y; b.lines.forEach((l, i) => { const x = X + i * w; if (l.svg) { pdf.save().translate(x, y).scale(0.35); try { pdf.path(l.svg).lineWidth(4).strokeColor(INK).stroke(); } catch { /* neplatná křivka */ } pdf.restore(); } pdf.moveTo(x, y + 52).lineTo(x + w - 24, y + 52).lineWidth(0.6).strokeColor(MUTED).stroke(); pdf.font('b').fontSize(9).fillColor(INK).text(l.name || ' ', x, y + 57, { width: w - 24 }); pdf.font('r').fontSize(8.5).fillColor(MUTED).text(l.label, x, y + 70, { width: w - 24 }); }); pdf.x = X; pdf.y = y + 90; break; }
@@ -83,7 +83,7 @@ async function pass(doc: Doc, toc: Head[] | null): Promise<{ buf: Buffer; heads:
   const range = pdf.bufferedPageRange();
   for (let i = range.start; i < range.start + range.count; i++) { pdf.switchToPage(i); const mb = pdf.page.margins.bottom; pdf.page.margins.bottom = 0;
     if (!(m.cover && i === 0)) { pdf.font('r').fontSize(7.8).fillColor(MUTED); const y = pdf.page.height - 38; pdf.text(m.org.footer || `${m.org.name} · vytvořeno v PYRON`, X, y, { width: W - 70, height: 10, ellipsis: true, lineBreak: false }); pdf.text(`${i + 1} / ${range.count}`, X, y, { width: W, align: 'right', lineBreak: false }); }
-    if (m.draft) { pdf.save(); pdf.rotate(-45, { origin: [pdf.page.width / 2, pdf.page.height / 2] }); pdf.font('b').fontSize(84).fillColor('#1D1D1F').fillOpacity(0.05).text('KONCEPT', 0, pdf.page.height / 2 - 50, { width: pdf.page.width, align: 'center', lineBreak: false }); pdf.restore(); pdf.fillOpacity(1); }
+    if (m.draft) { pdf.save(); pdf.rotate(-45, { origin: [pdf.page.width / 2, pdf.page.height / 2] }); pdf.font('b').fontSize(84).fillColor('#2E1C1D').fillOpacity(0.05).text('KONCEPT', 0, pdf.page.height / 2 - 50, { width: pdf.page.width, align: 'center', lineBreak: false }); pdf.restore(); pdf.fillOpacity(1); }
     pdf.page.margins.bottom = mb; }
   pdf.end(); await done; return { buf: Buffer.concat(chunks), heads };
 }

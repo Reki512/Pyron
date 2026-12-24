@@ -8,9 +8,9 @@ export type Block =
   | { t: 'img'; url?: string; data?: Buffer; caption?: string } | { t: 'note'; text: string; tone?: 'warn' } | { t: 'br' } | { t: 'toc' } | { t: 'sign'; lines: { label: string; name?: string; svg?: string }[] };
 export type DocMeta = { title: string; subtitle?: string; code?: string; org: { name: string; address?: string | null; ico?: string | null; color?: string | null; footer?: string | null; logo?: Buffer | null }; author?: string; date?: string; status?: string; cover?: boolean; draft?: boolean; landscape?: boolean };
 export type Doc = { meta: DocMeta; blocks: Block[] };
-export const PALETTE = ['#0071E3', '#1E8E3E', '#B25E00', '#D70015', '#7A4DD8', '#3A7CA5', '#8E8E93', '#C2185B'];
+export const PALETTE = ['#E06B45', '#4A2C2E', '#C99A6B', '#A13730', '#3B7D4A', '#5C7F8E', '#9A857F', '#7B4B6A'];
 /** Barva výseče: významové popisky mají pevnou barvu, ostatní jdou podle palety. */
-const TONE: Record<string, string> = { Kritická: '#A3001A', Vysoká: '#E0412F', Střední: '#E8A317', Nízká: '#8E8E93', Platné: '#1E8E3E', Probíhá: '#0071E3', 'Po termínu': '#E8A317', Prošlé: '#E0412F', Neúspěšné: '#7A4DD8' };
+const TONE: Record<string, string> = { Kritická: '#A3001A', Vysoká: '#C8452E', Střední: '#D99A2B', Nízká: '#9A857F', Platné: '#3B7D4A', Probíhá: '#B94A25', 'Po termínu': '#D99A2B', Prošlé: '#C8452E', Neúspěšné: '#7B4B6A' };
 export const pieColor = (label: string, i: number) => TONE[label] || PALETTE[i % PALETTE.length];
 /** Rozdělí text na úseky podle **tučně**. */
 export const rich = (s: string) => s.split(/(\*\*[^*]+\*\*)/).filter(Boolean).map((x) => x.startsWith('**') && x.endsWith('**') && x.length > 4 ? { b: true, s: x.slice(2, -2) } : { b: false, s: x });

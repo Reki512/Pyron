@@ -40,13 +40,13 @@ export function NativeSim({ building, buildingName, scenario, model, plan, name,
       try {
         // Styly a HTML simulátoru se vkládají mimo správu Reactu (React je při překreslení nepřepíše)
         if (!document.getElementById('pyron-sim-css')) {
-          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=11';
+          const l = document.createElement('link'); l.id = 'pyron-sim-css'; l.rel = 'stylesheet'; l.href = '/sim/sim.css?v=12';
           await new Promise<void>((res) => { l.onload = () => res(); l.onerror = () => res(); document.head.appendChild(l); });
         }
         if (!alive || !rootRef.current) return;
         rootRef.current.innerHTML = SIM_MARKUP;
         if (!window.PyronThree) await loadScript('/legacy/evakuace/assets/vendor/three-bundle.min.js', 'pyron-three');
-        await loadScript('/sim/sim.js?v=11', 'pyron-sim-js');
+        await loadScript('/sim/sim.js?v=12', 'pyron-sim-js');
         if (!alive || !window.__pyronSim) return;
         if (model) window.__pyronSim.adopt(model); else if (plan) { window.__pyronSim.adopt(structuredClone(plan.model)); toast('Model je převzatý z půdorysů budovy.'); } else window.__pyronSim.newModel(name, buildingName);
         setReady(true);

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { q } from '@/lib/org';
 import { PageHead, Empty, Badge } from '@/components/page';
+import { SampleButton } from '@/components/studio/sample-button';
 import { BUILDING_TYPES, fmtNum } from '@/lib/format';
 
 export const metadata = { title: 'Objekty' };
@@ -42,7 +43,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
         </form>
         {d.rows.length === 0 ? (
           <Empty title={term || client || type || archived ? 'Žádná budova neodpovídá filtru' : 'Zatím nemáte žádné objekty'}
-            action={!term && !client && !type && !archived && d.ctx.can('objects.write') ? <Link className="btn primary" href={d.clients.length ? '/objekty/novy' : '/klienti?novy=1'}>{d.clients.length ? 'Přidat budovu' : 'Začít klientem'}</Link> : undefined} />
+            action={!term && !client && !type && !archived && d.ctx.can('objects.write') ? <div className="row" style={{ justifyContent: 'center' }}><Link className="btn primary" href={d.clients.length ? '/objekty/novy' : '/klienti?novy=1'}>{d.clients.length ? 'Přidat budovu' : 'Začít klientem'}</Link>{d.ctx.can('plans.write') && d.ctx.can('clients.write') && <SampleButton />}</div> : undefined} />
         ) : (
           <div className="table-wrap"><table className="table">
             <thead><tr><th>Budova</th><th>Klient · areál</th><th>Typ</th><th className="num">Podlaží</th><th className="num">Plocha m²</th><th className="num">Kapacita</th><th className="num">Dokumenty</th></tr></thead>

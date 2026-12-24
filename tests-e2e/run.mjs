@@ -226,11 +226,9 @@ await p2.goto(BASE + '/objekty?archiv=1');
 await p2.waitForSelector('a:has-text("Administrativní budova A")');
 const csv2 = await p2.request.get(BASE + '/api/export/objekty?format=csv'); assert.equal(csv2.status(), 403);
 
-step('Tmavý režim a mobil');
+step('Jen světlý vzhled a mobil');
 await page.goto(BASE + '/prehled');
-await page.click('button[aria-label="Tmavý režim"]');
-await shot(page, '14-dashboard-tmavy');
-await page.click('button[aria-label="Světlý režim"]');
+if (await page.locator('button[aria-label*="režim"]').count()) throw new Error('Přepínač vzhledu má být odstraněný');
 const mctx = await browser.newContext({ ...devices['iPhone 13'], deviceScaleFactor: 1 });
 await mctx.addCookies((await ctx.cookies()));
 const mp = await mctx.newPage();

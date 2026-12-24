@@ -6,6 +6,8 @@ import { NativeSim } from '@/components/native-sim';
 import { ConfirmButton } from '@/components/confirm';
 import { deleteScenarioAction } from '@/lib/actions/sim';
 import { fmtDateTime, fmtNum, mmss } from '@/lib/format';
+import { SAMPLE_NAME } from '@/lib/sample-house';
+import { SampleButton } from '@/components/studio/sample-button';
 import { planToSim } from '@/lib/plan-sim';
 import type { PlanData } from '@/lib/plan';
 
@@ -24,7 +26,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
     const buildings = (await tx.query(`select b.id, b.name, c.name client from buildings b join clients c on c.id=b.client_id where b.organization_id=$1 and b.archived_at is null order by c.name, b.name`, [ctx.org.id])).rows;
     const pl = building && ctx.can('plans.read') ? (await tx.query("select f.id, f.name, f.level, coalesce(f.height_m,3) height, p.data from floors f join floor_plans p on p.floor_id=f.id where f.building_id=$1 order by f.level", [building.id])).rows.map((x) => ({ id: x.id, name: x.name, level: x.level, height: Number(x.height), els: (x.data as PlanData).elements })) : [];
     const cap = pl.length ? Object.fromEntries((await tx.query('select r.id, r.capacity_persons n from rooms r join floors f on f.id=r.floor_id where f.building_id=$1 and r.capacity_persons>0', [building.id])).rows.map((x) => [x.id, x.n])) : {};
-    return { scen, building, list, buildings, ctx, plan: pl.length ? planToSim(pl, `Scénář – ${building.name}`, building.name, cap) : null };
+    return { sample: ctx.can('objects.write') && ctx.can('plans.write') && ctx.can('clients.write') && !ctx.clientScope && !buildings.some((b) => b.name === SAMPLE_NAME), scen, building, list, buildings, ctx, plan: pl.length ? planToSim(pl, `Scénář – ${building.name}`, building.name, cap) : null };
   });
   if (!d.ctx.can('simulations.read')) notFound();
   if ((sp.scenar && !d.scen) || (sp.budova && !d.building)) notFound();
@@ -55,6 +57,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
                 <button className="btn primary" type="submit">Otevřít simulátor</button>
               </form>
             )}
+            {d.sample && <div style={{ marginTop: 10 }}><SampleButton base="/studio/evakuace" className="btn sm" /></div>}
           </section>
         )}
         <section className="card span2">
